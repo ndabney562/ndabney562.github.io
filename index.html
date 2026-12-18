@@ -1,0 +1,1298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Noah Dabney — Engineering &amp; AI Systems Portfolio</title>
+  <meta name="description" content="Native Apple apps, continuous-scale 3D worlds, arcade games, and local multi-AI engineering systems built by Noah Dabney." />
+  <meta property="og:title" content="Noah Dabney — Engineering &amp; AI Systems Portfolio" />
+  <meta property="og:description" content="Native Apple apps, continuous-scale 3D worlds, arcade games, and local multi-AI engineering systems." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://ndabney562.github.io/" />
+  <style>
+    :root {
+      --bg: #0b0e14;
+      --bg-elev: #121722;
+      --bg-card: #151b28;
+      --bg-card-hover: #1a2233;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f5f9;
+      --text-muted: #9aa5b8;
+      --text-subtle: #6e7b91;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.12);
+      --green: #34d399;
+      --green-soft: rgba(52, 211, 153, 0.12);
+      --amber: #fbbf24;
+      --amber-soft: rgba(251, 191, 36, 0.12);
+      --purple: #a78bfa;
+      --purple-soft: rgba(167, 139, 250, 0.12);
+      --shadow: 0 12px 36px rgba(0, 0, 0, 0.35);
+      --radius: 14px;
+      --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: "SF Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f7f8fb;
+      --bg-elev: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f1f4f9;
+      --border: rgba(15, 23, 42, 0.09);
+      --border-strong: rgba(15, 23, 42, 0.18);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-subtle: #64748b;
+      --accent: #0284c7;
+      --accent-soft: rgba(2, 132, 199, 0.1);
+      --green: #059669;
+      --green-soft: rgba(5, 150, 105, 0.1);
+      --amber: #b45309;
+      --amber-soft: rgba(180, 83, 9, 0.1);
+      --purple: #6d28d9;
+      --purple-soft: rgba(109, 40, 217, 0.1);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      background: color-mix(in srgb, var(--bg) 82%, transparent);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 64px;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 650;
+      font-size: 0.98rem;
+      letter-spacing: -0.01em;
+    }
+    .brand-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 10px var(--green);
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .nav-links a:hover { color: var(--text); }
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 550;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elev);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      color: #06131f;
+      border-color: transparent;
+      font-weight: 650;
+    }
+    html[data-theme="light"] .btn-primary { color: #ffffff; }
+    .btn-primary:hover { filter: brightness(1.08); background: var(--accent); border-color: transparent; }
+    .icon-btn {
+      width: 36px;
+      height: 36px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .hero { padding: 72px 0 44px; }
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 20px;
+      letter-spacing: 0.02em;
+    }
+    .hero h1 {
+      font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+      max-width: 820px;
+      margin-bottom: 18px;
+    }
+    .hero p {
+      font-size: 1.08rem;
+      color: var(--text-muted);
+      max-width: 680px;
+      margin-bottom: 28px;
+    }
+    .hero-cta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+    }
+    .stat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+    }
+    .stat-value {
+      font-size: 1.55rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      line-height: 1.2;
+    }
+    .stat-label {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    section { padding: 48px 0; }
+    .section-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+      flex-wrap: wrap;
+    }
+    .section-head h2 {
+      font-size: 1.65rem;
+      letter-spacing: -0.025em;
+    }
+    .section-head p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      max-width: 620px;
+      margin-top: 4px;
+    }
+
+    .flagship-list {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .flagship-card {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 28px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px;
+      box-shadow: var(--shadow);
+      align-items: center;
+    }
+    .flagship-media {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #070a10;
+      aspect-ratio: 16 / 10;
+    }
+    .flagship-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .media-tabs {
+      position: absolute;
+      bottom: 10px;
+      left: 10px;
+      display: flex;
+      gap: 6px;
+      background: rgba(9, 13, 20, 0.78);
+      backdrop-filter: blur(8px);
+      padding: 4px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+    .media-tab {
+      border: none;
+      background: transparent;
+      color: #cbd5e1;
+      font-size: 0.74rem;
+      font-family: var(--font-mono);
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .media-tab.active {
+      background: #38bdf8;
+      color: #06131f;
+      font-weight: 650;
+    }
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+    .badge-live { color: var(--green); background: var(--green-soft); border-color: color-mix(in srgb, var(--green) 30%, transparent); }
+    .badge-open { color: var(--accent); background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 30%, transparent); }
+    .badge-private { color: var(--purple); background: var(--purple-soft); border-color: color-mix(in srgb, var(--purple) 30%, transparent); }
+    .badge-local { color: var(--amber); background: var(--amber-soft); border-color: color-mix(in srgb, var(--amber) 30%, transparent); }
+
+    .flagship-body h3 {
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .flagship-body p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-bottom: 14px;
+    }
+    .bullet-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-bottom: 18px;
+      font-size: 0.89rem;
+      color: var(--text-muted);
+    }
+    .bullet-list li {
+      position: relative;
+      padding-left: 16px;
+    }
+    .bullet-list li::before {
+      content: "→";
+      position: absolute;
+      left: 0;
+      color: var(--accent);
+      font-family: var(--font-mono);
+    }
+    .stack-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .pill {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .case-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+    .case-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 16px;
+      cursor: pointer;
+      transition: border-color 0.16s ease, transform 0.16s ease, background 0.16s ease;
+    }
+    .case-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-card-hover);
+      transform: translateY(-2px);
+    }
+    .case-num {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .case-card h3 {
+      font-size: 1.12rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 8px;
+    }
+    .case-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+    .case-link {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .filter-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .filter-btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-muted);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 550;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .filter-btn:hover { color: var(--text); border-color: var(--border-strong); }
+    .filter-btn.active {
+      background: var(--accent);
+      color: #06131f;
+      border-color: transparent;
+      font-weight: 650;
+    }
+    html[data-theme="light"] .filter-btn.active { color: #ffffff; }
+    .search-input {
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.88rem;
+      min-width: 240px;
+      outline: none;
+    }
+    .search-input:focus { border-color: var(--accent); }
+
+    .project-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .project-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .project-card:hover { border-color: var(--border-strong); background: var(--bg-card-hover); }
+    .project-card h3 {
+      font-size: 1.04rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 6px;
+    }
+    .project-card p {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 10px;
+    }
+    .project-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      font-size: 0.83rem;
+      font-weight: 600;
+    }
+    .project-links a, .project-links button {
+      color: var(--accent);
+      background: none;
+      border: none;
+      padding: 0;
+      font: inherit;
+      cursor: pointer;
+    }
+    .project-links a:hover, .project-links button:hover { text-decoration: underline; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(4, 7, 13, 0.72);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--bg-elev);
+      border: 1px solid var(--border-strong);
+      border-radius: 18px;
+      max-width: 820px;
+      width: 100%;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 28px 30px;
+      box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55);
+    }
+    .modal-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    .modal-head h2 {
+      font-size: 1.45rem;
+      letter-spacing: -0.02em;
+    }
+    .modal-body h4 {
+      font-size: 0.96rem;
+      margin: 18px 0 8px;
+      color: var(--text);
+    }
+    .modal-body p, .modal-body li {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+    }
+    .modal-body ul {
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .diagram-box {
+      margin: 16px 0;
+      padding: 16px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      overflow-x: auto;
+    }
+    .diagram-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 0 48px;
+      margin-top: 32px;
+      color: var(--text-subtle);
+      font-size: 0.88rem;
+    }
+    .footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    @media (max-width: 920px) {
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+      .flagship-card { grid-template-columns: 1fr; }
+      .case-grid { grid-template-columns: 1fr; }
+      .project-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 620px) {
+      .nav-links { display: none; }
+      .project-grid { grid-template-columns: 1fr; }
+      .hero { padding: 48px 0 28px; }
+      .modal { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>Noah Dabney</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#flagships">Flagships</a>
+        <a href="#case-studies">Architecture</a>
+        <a href="#catalog">All Projects</a>
+      </nav>
+      <div class="nav-actions">
+        <button class="btn icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark mode">◐</button>
+        <a class="btn btn-primary" href="https://github.com/ndabney562" target="_blank" rel="noopener">GitHub ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top" class="container">
+    <section class="hero">
+      <div class="eyebrow">PERSONAL &amp; ENGINEERING PORTFOLIO · BROOKLYN, NY</div>
+      <h1>Native Apple apps, living 3D worlds, and local multi-AI systems.</h1>
+      <p>
+        Everything here is built with a multi-AI engineering workflow on a single 16 GB Apple Silicon MacBook Pro—spanning Rust/WASM simulations, a shared SwiftUI app family, Blender/MCP 3D tooling, and zero-API-cost local ML pipelines.
+      </p>
+      <div class="hero-cta">
+        <a class="btn btn-primary" href="#flagships">Explore Flagship Builds</a>
+        <a class="btn" href="#case-studies">Read Architecture Case Studies</a>
+        <a class="btn" href="#catalog">Browse All 16 Projects</a>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-value">16</div>
+          <div class="stat-label">Personal &amp; engineering builds</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">6 Apps + 2 Packages</div>
+          <div class="stat-label">Native Swift 6 / SwiftUI Hive family</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">5-AI Stack</div>
+          <div class="stat-label">Claim-locked, cross-reviewed local workflow</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-value">$0 API</div>
+          <div class="stat-label">Local MLX, Ollama, &amp; zero-disk hybrid 3D</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="flagships">
+      <div class="section-head">
+        <div>
+          <h2>Flagship Builds</h2>
+          <p>The largest interactive systems—with live browser demos and real screenshots.</p>
+        </div>
+      </div>
+
+      <div class="flagship-list">
+        <article class="flagship-card">
+          <div class="flagship-media">
+            <img id="ws-img" src="assets/screenshots/world-earth.jpg" alt="World Simulator 3D Earth view" />
+            <div class="media-tabs" role="tablist" aria-label="World Simulator scales">
+              <button class="media-tab" type="button" data-src="assets/screenshots/world-cell.jpg" data-alt="World Simulator 63 micron human cell">63 µm Cell</button>
+              <button class="media-tab active" type="button" data-src="assets/screenshots/world-earth.jpg" data-alt="World Simulator Planet Earth">Planet Earth</button>
+              <button class="media-tab" type="button" data-src="assets/screenshots/world-solar.jpg" data-alt="World Simulator 11 AU solar system">11 AU Solar</button>
+            </div>
+          </div>
+          <div class="flagship-body">
+            <div class="badge-row">
+              <span class="badge badge-live">● Live in Browser</span>
+              <span class="badge badge-open">Open Source</span>
+            </div>
+            <h3>World Simulator</h3>
+            <p>Continuous-scale 3D Earth simulation zooming smoothly across 18 orders of magnitude—from a 63 µm human cell and NIH Visible Human organ portals to a Bay Ridge, Brooklyn block, Planet Earth, and the 11 AU solar system.</p>
+            <ul class="bullet-list">
+              <li>Rust/WASM simulation core driving CesiumJS globe views and Three.js street/micro scenes.</li>
+              <li>All 11 human organ-system 3D stencil portals plus PBR street matter worlds (plant, concrete, water, rock).</li>
+              <li>Animated street residents following daily schedules across homes, shops, schools, and transit.</li>
+            </ul>
+            <div class="stack-row">
+              <span class="pill">Rust / WASM</span>
+              <span class="pill">CesiumJS</span>
+              <span class="pill">Three.js</span>
+              <span class="pill">WebGL</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="https://ndabney562.github.io/world-simulator/" target="_blank" rel="noopener">Launch Live ↗</a>
+              <a class="btn" href="https://github.com/ndabney562/world-simulator" target="_blank" rel="noopener">Source Repo</a>
+              <button class="btn" type="button" data-case="world-simulator">Architecture Notes</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="flagship-card">
+          <div class="flagship-media">
+            <img id="hive-img" src="assets/screenshots/hivetempo-ios.jpg" alt="HiveMind AI / HiveTempo iOS interface" />
+            <div class="media-tabs" role="tablist" aria-label="Hive screenshots">
+              <button class="media-tab active" type="button" data-src="assets/screenshots/hivetempo-ios.jpg" data-alt="HiveTempo Studio iOS view">HiveTempo iOS</button>
+              <button class="media-tab" type="button" data-src="assets/screenshots/hivemind-iphone-ui.jpg" data-alt="HiveMind multi-AI iPhone router">HiveMind Router</button>
+            </div>
+          </div>
+          <div class="flagship-body">
+            <div class="badge-row">
+              <span class="badge badge-open">Shared Packages Public</span>
+              <span class="badge badge-private">Apps Private · Case Study</span>
+            </div>
+            <h3>HiveMind AI &amp; the Hive Apple Family</h3>
+            <p>A unified suite of 6 native Swift 6 / SwiftUI apps sharing one design system (<code>HiveDesign</code>) and one CloudKit/Keychain/CLI core (<code>HiveKit</code>)—from daily planning and local multi-AI routing to music practice and 3D project worlds.</p>
+            <ul class="bullet-list">
+              <li><strong>HiveMind AI / HiveTempo:</strong> Daily planner, OAuth publishing studio, 3D MiniMe companion, and local Ollama/Claude/Codex router.</li>
+              <li><strong>Specialist Apps:</strong> <code>HiveBeat</code> (musician tuner/metronome/drone), <code>HiveScore</code> (repo &amp; TestFlight scorecard), <code>HiveRounds</code> (citation-grounded clinical drafts), <code>HiveWorld</code> (SceneKit hex map).</li>
+              <li><strong>Open-Source Core:</strong> <code>HiveDesign</code> and <code>HiveKit</code> Swift packages keep every app visually and architecturally consistent.</li>
+            </ul>
+            <div class="stack-row">
+              <span class="pill">Swift 6</span>
+              <span class="pill">SwiftUI</span>
+              <span class="pill">CloudKit</span>
+              <span class="pill">SceneKit</span>
+              <span class="pill">Python / MCP</span>
+            </div>
+            <div class="card-actions">
+              <button class="btn btn-primary" type="button" data-case="hive-ecosystem">Read Case Study</button>
+              <a class="btn" href="https://github.com/ndabney562/hive-design" target="_blank" rel="noopener">HiveDesign</a>
+              <a class="btn" href="https://github.com/ndabney562/hive-kit" target="_blank" rel="noopener">HiveKit</a>
+              <a class="btn" href="https://ndabney562.github.io/hivemind-app/" target="_blank" rel="noopener">HiveMind App ↗</a>
+            </div>
+          </div>
+        </article>
+
+        <article class="flagship-card">
+          <div class="flagship-media">
+            <img src="assets/screenshots/eugeneicks-title.jpg" alt="EUGENEICKS urgent-care arcade game" />
+          </div>
+          <div class="flagship-body">
+            <div class="badge-row">
+              <span class="badge badge-live">● Playable in Browser</span>
+              <span class="badge badge-open">Open Source</span>
+            </div>
+            <h3>EUGENEICKS</h3>
+            <p>Comedic urgent-care wave-survival arcade game built to run identically in desktop/mobile browsers and as a native iPhone &amp; iPad app.</p>
+            <ul class="bullet-list">
+              <li>Fast 60 fps Phaser 2D arcade loop wrapped cleanly for iOS via Capacitor and SwiftUI shell.</li>
+              <li>Touch-first controls, wave progression, and crisp custom HUD designed for short sessions.</li>
+            </ul>
+            <div class="stack-row">
+              <span class="pill">TypeScript</span>
+              <span class="pill">Phaser</span>
+              <span class="pill">Capacitor</span>
+              <span class="pill">SwiftUI</span>
+            </div>
+            <div class="card-actions">
+              <a class="btn btn-primary" href="https://ndabney562.github.io/eugeneicks/" target="_blank" rel="noopener">Play in Browser ↗</a>
+              <a class="btn" href="https://github.com/ndabney562/eugeneicks" target="_blank" rel="noopener">Source Repo</a>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="case-studies">
+      <div class="section-head">
+        <div>
+          <h2>Architecture &amp; How I Build with AI</h2>
+          <p>Public deep-dives into the systems behind private repos—concrete mechanics, zero hand-waving.</p>
+        </div>
+      </div>
+
+      <div class="case-grid">
+        <article class="case-card" data-case="5ai-control-plane" tabindex="0" role="button">
+          <div>
+            <div class="case-num">CASE STUDY 01 · AI INFRASTRUCTURE</div>
+            <h3>5-AI Local Engineering Control Plane</h3>
+            <p>How Claude, Codex, Gemini, and Antigravity coordinate across dozens of repos with claim locks, cross-model review, a 3-lane macOS LaunchAgent runner, and a stdlib stdio MCP bridge—at $0 API cost.</p>
+          </div>
+          <span class="case-link">Open architecture diagram →</span>
+        </article>
+
+        <article class="case-card" data-case="hive-ecosystem" tabindex="0" role="button">
+          <div>
+            <div class="case-num">CASE STUDY 02 · APPLE ECOSYSTEM</div>
+            <h3>Sharing SwiftUI &amp; CloudKit Across 6 Apps</h3>
+            <p>How open-source <code>HiveDesign</code> and <code>HiveKit</code> eliminate boilerplate across HiveTempo, HiveBeat, HiveScore, HiveRounds, and HiveWorld while keeping every build native Swift 6.</p>
+          </div>
+          <span class="case-link">Open architecture diagram →</span>
+        </article>
+
+        <article class="case-card" data-case="world-simulator" tabindex="0" role="button">
+          <div>
+            <div class="case-num">CASE STUDY 03 · 3D &amp; SIMULATION</div>
+            <h3>Continuous-Scale 3D &amp; Zero-Disk 3D Assets</h3>
+            <p>Bridging 63 µm cells to 11 AU orbits in Rust/WASM + Three.js + CesiumJS, paired with <code>LocalTripo3D</code> for automated Blender 5.3 cleanup, QuadriFlow retopo, and <code>.glb/.usdz</code> export.</p>
+          </div>
+          <span class="case-link">Open architecture diagram →</span>
+        </article>
+      </div>
+    </section>
+
+    <section id="catalog">
+      <div class="section-head">
+        <div>
+          <h2>Complete Personal &amp; Engineering Index</h2>
+          <p>Filter by domain or search by stack across every personal app, package, simulation, and AI tool.</p>
+        </div>
+      </div>
+
+      <div class="controls">
+        <div class="filter-pills" role="tablist" aria-label="Project categories">
+          <button class="filter-btn active" type="button" data-filter="all">All (16)</button>
+          <button class="filter-btn" type="button" data-filter="3d">3D &amp; Simulation</button>
+          <button class="filter-btn" type="button" data-filter="apple">Native Apple</button>
+          <button class="filter-btn" type="button" data-filter="ai">AI Systems</button>
+          <button class="filter-btn" type="button" data-filter="web">Web &amp; Games</button>
+          <button class="filter-btn" type="button" data-filter="mac">Local ML &amp; Mac</button>
+        </div>
+        <input class="search-input" id="search-input" type="search" placeholder="Search projects or stack (e.g. Swift, Rust, MCP)..." aria-label="Search projects" />
+      </div>
+
+      <div class="project-grid" id="project-grid"></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container footer-inner">
+      <span>Noah Dabney · Brooklyn, NY · Built with zero external frameworks</span>
+      <div style="display:flex;gap:16px;">
+        <a href="https://github.com/ndabney562" target="_blank" rel="noopener">GitHub Profile</a>
+        <a href="https://github.com/ndabney562/ndabney562" target="_blank" rel="noopener">Profile Repo</a>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-backdrop" id="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal">
+      <div class="modal-head">
+        <div>
+          <div class="case-num" id="modal-eyebrow"></div>
+          <h2 id="modal-title"></h2>
+        </div>
+        <button class="btn icon-btn" id="modal-close" type="button" aria-label="Close modal">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    const rootEl = document.documentElement;
+    const savedTheme = localStorage.getItem("nd-theme");
+    if (savedTheme) {
+      rootEl.setAttribute("data-theme", savedTheme);
+    } else if (window.matchMedia("(prefers-color-scheme: light)").matches) {
+      rootEl.setAttribute("data-theme", "light");
+    }
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      const next = rootEl.getAttribute("data-theme") === "light" ? "dark" : "light";
+      rootEl.setAttribute("data-theme", next);
+      localStorage.setItem("nd-theme", next);
+    });
+
+    document.querySelectorAll(".flagship-media").forEach(box => {
+      const img = box.querySelector("img");
+      box.querySelectorAll(".media-tab").forEach(btn => {
+        btn.addEventListener("click", () => {
+          box.querySelectorAll(".media-tab").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          img.src = btn.dataset.src;
+          img.alt = btn.dataset.alt;
+        });
+      });
+    });
+
+    const PROJECTS = [
+      {
+        name: "World Simulator",
+        category: "3d",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Continuous-scale 3D simulation from a 63 µm human cell and 11 organ-system portals to Bay Ridge, Brooklyn, Planet Earth, and the 11 AU solar system.",
+        stack: ["Rust", "WASM", "CesiumJS", "Three.js", "WebGL"],
+        links: [
+          { label: "Live Demo ↗", href: "https://ndabney562.github.io/world-simulator/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/world-simulator" },
+          { label: "Case Study", caseId: "world-simulator" }
+        ]
+      },
+      {
+        name: "LocalTripo3D",
+        category: "3d",
+        badges: [{ text: "Open Source", cls: "badge-open" }, { text: "0 GB Weights", cls: "badge-local" }],
+        summary: "Zero-disk hybrid 3D asset studio (port 7865) + Blender 5.3 add-on (Clean/Smooth/Floor, QuadriFlow Retopo, 3-Point Studio Rig, .glb/.usdz export) + stdio MCP bridge.",
+        stack: ["Python", "Blender API", "WebGL", "MCP", "Swift"],
+        links: [
+          { label: "GitHub", href: "https://github.com/ndabney562/local-tripo-3d" },
+          { label: "Case Study", caseId: "world-simulator" }
+        ]
+      },
+      {
+        name: "Plane Boarding Sim",
+        category: "3d",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Interactive 144-passenger airplane boarding simulator comparing Back-to-Front, Random, Window-Middle-Aisle, and Steffen Optimal boarding algorithms in real time.",
+        stack: ["HTML5", "Canvas", "JavaScript", "Simulation"],
+        links: [
+          { label: "Live Demo ↗", href: "https://ndabney562.github.io/plane-boarding-sim/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/plane-boarding-sim" }
+        ]
+      },
+      {
+        name: "EUGENEICKS",
+        category: "web",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Comedic urgent-care wave-survival arcade game for iPhone, iPad, and web built with TypeScript, Phaser, Capacitor, and SwiftUI.",
+        stack: ["TypeScript", "Phaser", "Capacitor", "SwiftUI"],
+        links: [
+          { label: "Play Live ↗", href: "https://ndabney562.github.io/eugeneicks/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/eugeneicks" }
+        ]
+      },
+      {
+        name: "Agent Builder",
+        category: "web",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Interactive Cloudflare Workers web app where beginners hatch and evolve a custom AI companion in ~10 minutes with guided persona and instruction generation.",
+        stack: ["TypeScript", "Cloudflare Workers", "Web App"],
+        links: [
+          { label: "Try Live ↗", href: "https://agent-builder.drapery-21-land.workers.dev" },
+          { label: "GitHub", href: "https://github.com/ndabney562/agent-builder" }
+        ]
+      },
+      {
+        name: "HiveMind AI / HiveTempo",
+        category: "apple",
+        badges: [{ text: "Private · Case Study", cls: "badge-private" }, { text: "Live Site", cls: "badge-live" }],
+        summary: "Flagship native iOS/macOS personal command center combining daily planning, local multi-AI routing (Ollama/Claude/Codex), OAuth Studio publishing, and a 3D MiniMe companion.",
+        stack: ["Swift 6", "SwiftUI", "CloudKit", "Python", "MCP"],
+        links: [
+          { label: "Case Study", caseId: "hive-ecosystem" },
+          { label: "Landing Site ↗", href: "https://ndabney562.github.io/hivetempo-site/" }
+        ]
+      },
+      {
+        name: "HiveDesign",
+        category: "apple",
+        badges: [{ text: "Open Source", cls: "badge-open" }],
+        summary: "Shared SwiftUI Look A design system providing typography roles, surface tokens, spacing scales, and reusable components for every app in the Hive family.",
+        stack: ["Swift", "SwiftUI", "SwiftPM", "iOS / macOS"],
+        links: [
+          { label: "GitHub", href: "https://github.com/ndabney562/hive-design" },
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "HiveKit",
+        category: "apple",
+        badges: [{ text: "Open Source", cls: "badge-open" }],
+        summary: "Shared Swift core handling Keychain sign-in, CloudKit sync, JSON data stores, feed synchronization, and companion CLI utilities across all Hive apps.",
+        stack: ["Swift", "CloudKit", "Keychain", "SwiftPM"],
+        links: [
+          { label: "GitHub", href: "https://github.com/ndabney562/hive-kit" },
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "HiveMind App (PWA + Shortcut)",
+        category: "apple",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Phone-first web app and iOS Shortcut that routes prompts to on-device Apple Intelligence, Claude, and ChatGPT from a single private screen.",
+        stack: ["JavaScript", "PWA", "iOS Shortcuts", "Apple Intelligence"],
+        links: [
+          { label: "Open App ↗", href: "https://ndabney562.github.io/hivemind-app/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/hivemind-app" }
+        ]
+      },
+      {
+        name: "HiveBeat",
+        category: "apple",
+        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
+        summary: "AI-assisted musician practice companion for iOS with real-time chromatic tuner, metronome, pitch drone, and music theory/guitar reference tools.",
+        stack: ["Swift 6", "SwiftUI", "AVFoundation", "SwiftPM"],
+        links: [
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "HiveScore",
+        category: "apple",
+        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
+        summary: "Personal engineering scorecard tracking repository health, TestFlight readiness, and daily shipping momentum across active projects.",
+        stack: ["Swift 6", "SwiftUI", "CloudKit"],
+        links: [
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "HiveRounds",
+        category: "apple",
+        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
+        summary: "Clinical evidence-to-social drafting assistant for healthcare providers with verified primary-source citations and overnight digest refresh.",
+        stack: ["Swift 6", "SwiftUI", "BGAppRefresh", "SwiftPM"],
+        links: [
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "HiveWorld",
+        category: "apple",
+        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
+        summary: "Interactive hexagon project map and 3D MiniMe companion SwiftUI module embedded directly inside HiveMind AI.",
+        stack: ["Swift 6", "SwiftUI", "SceneKit", "3D"],
+        links: [
+          { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "Auto AI Gen & 5-AI Control Plane",
+        category: "ai",
+        badges: [{ text: "Open Source", cls: "badge-open" }, { text: "Case Study", cls: "badge-private" }],
+        summary: "Durable multi-model engineering control plane plus local git claim locks, cross-model review hooks, 3-lane macOS LaunchAgent job runner, and stdio MCP bridge.",
+        stack: ["Python", "MCP", "launchd", "Git Hooks", "Multi-Agent"],
+        links: [
+          { label: "Auto AI Gen Repo", href: "https://github.com/ndabney562/auto-ai-gen" },
+          { label: "Case Study", caseId: "5ai-control-plane" }
+        ]
+      },
+      {
+        name: "Local Trainer (Apple MLX)",
+        category: "mac",
+        badges: [{ text: "Open Source", cls: "badge-open" }, { text: "$0 Cloud Cost", cls: "badge-local" }],
+        summary: "Apple Silicon MLX fine-tuning pipelines for small open-weight language models running locally on a 16 GB Mac with zero cloud GPU fees.",
+        stack: ["Python", "Apple MLX", "LoRA", "Apple Silicon"],
+        links: [
+          { label: "GitHub", href: "https://github.com/ndabney562/local-trainer" }
+        ]
+      },
+      {
+        name: "Weekly Cleanup",
+        category: "mac",
+        badges: [{ text: "Open Source", cls: "badge-open" }],
+        summary: "1-minute macOS security & hygiene audit checking local backups, leaked secrets, git cleanliness, and SSD headroom.",
+        stack: ["Shell", "HTML", "macOS", "Security"],
+        links: [
+          { label: "GitHub", href: "https://github.com/ndabney562/weekly-cleanup" }
+        ]
+      }
+    ];
+
+    const gridEl = document.getElementById("project-grid");
+    const searchEl = document.getElementById("search-input");
+    let activeFilter = "all";
+
+    function renderCatalog() {
+      const q = searchEl.value.trim().toLowerCase();
+      const filtered = PROJECTS.filter(p => {
+        const catOk = activeFilter === "all" || p.category === activeFilter;
+        const hay = (p.name + " " + p.summary + " " + p.stack.join(" ")).toLowerCase();
+        return catOk && (!q || hay.includes(q));
+      });
+
+      gridEl.innerHTML = filtered.map(p => `
+        <article class="project-card">
+          <div>
+            <div class="badge-row">
+              ${p.badges.map(b => `<span class="badge ${b.cls}">${b.text}</span>`).join("")}
+            </div>
+            <h3>${p.name}</h3>
+            <p>${p.summary}</p>
+            <div class="stack-row">
+              ${p.stack.map(s => `<span class="pill">${s}</span>`).join("")}
+            </div>
+          </div>
+          <div class="project-links">
+            ${p.links.map(l => l.caseId
+              ? `<button type="button" data-case="${l.caseId}">${l.label} →</button>`
+              : `<a href="${l.href}" target="_blank" rel="noopener">${l.label}</a>`
+            ).join("")}
+          </div>
+        </article>
+      `).join("") || `<p style="color:var(--text-muted);grid-column:1/-1;">No matching projects.</p>`;
+
+      gridEl.querySelectorAll("[data-case]").forEach(btn => {
+        btn.addEventListener("click", () => openCaseStudy(btn.dataset.case));
+      });
+    }
+
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeFilter = btn.dataset.filter;
+        renderCatalog();
+      });
+    });
+    searchEl.addEventListener("input", renderCatalog);
+    renderCatalog();
+
+    const CASE_STUDIES = {
+      "5ai-control-plane": {
+        eyebrow: "CASE STUDY 01 · AI INFRASTRUCTURE",
+        title: "5-AI Local Engineering Control Plane",
+        html: `
+          <p>Running multiple AI coding assistants across dozens of repositories normally causes merge conflicts, duplicated work, and runaway API bills. This architecture coordinates Claude, Codex, Gemini, and Antigravity on one 16 GB MacBook Pro with zero API overhead.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5-AI Local Engineering Control Plane diagram">
+              <defs>
+                <style>
+                  .box { fill: #161e2e; stroke: #38bdf8; stroke-width: 1.4; rx: 10; }
+                  .box2 { fill: #161e2e; stroke: #a78bfa; stroke-width: 1.4; rx: 10; }
+                  .box3 { fill: #161e2e; stroke: #34d399; stroke-width: 1.4; rx: 10; }
+                  .t1 { fill: #f3f5f9; font: 600 13px -apple-system, sans-serif; }
+                  .t2 { fill: #9aa5b8; font: 400 11px ui-monospace, monospace; }
+                  .arr { stroke: #64748b; stroke-width: 1.6; fill: none; }
+                </style>
+              </defs>
+              <rect class="box" x="14" y="20" width="190" height="72" />
+              <text class="t1" x="30" y="46">5-AI Teammates</text>
+              <text class="t2" x="30" y="66">Claude · Codex · Gemini</text>
+              <text class="t2" x="30" y="81">Antigravity · Local Ollama</text>
+
+              <rect class="box2" x="260" y="20" width="220" height="72" />
+              <text class="t1" x="276" y="46">Coordination Layer</text>
+              <text class="t2" x="276" y="66">claim.py repo locks</text>
+              <text class="t2" x="276" y="81">branch isolation + cross-review</text>
+
+              <rect class="box3" x="536" y="20" width="210" height="72" />
+              <text class="t1" x="552" y="46">3-Lane macOS Runner</text>
+              <text class="t2" x="552" y="66">fast (git/gh) · io (curl/zip)</text>
+              <text class="t2" x="552" y="81">heavy (xcode/cargo/pytest)</text>
+
+              <rect class="box3" x="140" y="128" width="480" height="62" />
+              <text class="t1" x="160" y="154">Stdio MCP Bridge &amp; Health Scorecards</text>
+              <text class="t2" x="160" y="174">stdlib Python JSON-RPC 2.0 · live repo state · secret &amp; disk checks</text>
+
+              <path class="arr" d="M204 56 L260 56" />
+              <path class="arr" d="M480 56 L536 56" />
+              <path class="arr" d="M370 92 L370 128" />
+              <path class="arr" d="M640 92 L640 158 L620 158" />
+            </svg>
+          </div>
+          <h4>Key Engineering Decisions</h4>
+          <ul>
+            <li><strong>Repo Claim Locks (<code>claim.py</code>):</strong> Before editing any repository, an agent acquires a lightweight lock and works on a scoped branch, preventing concurrent collisions.</li>
+            <li><strong>3-Lane Native macOS LaunchAgent Runner:</strong> Heavy builds (<code>xcodebuild</code>, <code>cargo</code>, <code>blender</code>, <code>pytest</code>) serialize in a 1-worker <code>heavy</code> lane so a 16 GB Mac never swaps, while <code>fast</code> (<code>git</code>, <code>gh</code>) and <code>io</code> lanes run concurrently.</li>
+            <li><strong>Zero-Dependency Stdio MCP Bridge:</strong> Built in pure Python stdlib (JSON-RPC 2.0) to expose live runner status, queue health, and project telemetry without fragile runtime dependencies.</li>
+            <li><strong>Cross-Model Review &amp; Guardrails:</strong> Changes are reviewed by a different model family before merge, paired with automated secret-leak and disk-headroom checks.</li>
+          </ul>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="https://github.com/ndabney562/auto-ai-gen" target="_blank" rel="noopener">View Auto AI Gen Repo ↗</a>
+            <a class="btn" href="https://github.com/ndabney562/weekly-cleanup" target="_blank" rel="noopener">View Weekly Cleanup ↗</a>
+          </div>
+        `
+      },
+      "hive-ecosystem": {
+        eyebrow: "CASE STUDY 02 · APPLE ECOSYSTEM",
+        title: "The Hive Family: Sharing SwiftUI & CloudKit Across 6 Apps",
+        html: `
+          <p>Instead of rebuilding navigation, typography, Keychain auth, and CloudKit sync for every personal iOS/macOS app, the Hive family factors shared UI and infrastructure into two open-source Swift packages that power six focused apps.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hive Family Swift Package architecture">
+              <defs>
+                <style>
+                  .pkg { fill: #161e2e; stroke: #38bdf8; stroke-width: 1.5; rx: 10; }
+                  .app { fill: #161e2e; stroke: #a78bfa; stroke-width: 1.3; rx: 9; }
+                  .t1 { fill: #f3f5f9; font: 600 13px -apple-system, sans-serif; }
+                  .t2 { fill: #9aa5b8; font: 400 11px ui-monospace, monospace; }
+                  .line { stroke: #64748b; stroke-width: 1.4; }
+                </style>
+              </defs>
+              <rect class="pkg" x="60" y="18" width="290" height="66" />
+              <text class="t1" x="78" y="44">HiveDesign (Open Source)</text>
+              <text class="t2" x="78" y="64">Look A tokens · Typography · SwiftUI UI</text>
+
+              <rect class="pkg" x="410" y="18" width="290" height="66" />
+              <text class="t1" x="428" y="44">HiveKit (Open Source)</text>
+              <text class="t2" x="428" y="64">CloudKit · Keychain · JSON Stores · CLI</text>
+
+              <line class="line" x1="205" y1="84" x2="205" y2="122" />
+              <line class="line" x1="555" y1="84" x2="555" y2="122" />
+              <line class="line" x1="76" y1="122" x2="684" y2="122" />
+
+              <rect class="app" x="14" y="138" width="126" height="58" />
+              <text class="t1" x="26" y="162">HiveTempo</text>
+              <text class="t2" x="26" y="180">Planner &amp; Studio</text>
+
+              <rect class="app" x="154" y="138" width="126" height="58" />
+              <text class="t1" x="166" y="162">HiveBeat</text>
+              <text class="t2" x="166" y="180">Musician Tools</text>
+
+              <rect class="app" x="294" y="138" width="126" height="58" />
+              <text class="t1" x="306" y="162">HiveScore</text>
+              <text class="t2" x="306" y="180">Repo Scorecard</text>
+
+              <rect class="app" x="434" y="138" width="126" height="58" />
+              <text class="t1" x="446" y="162">HiveRounds</text>
+              <text class="t2" x="446" y="180">Clinical Drafts</text>
+
+              <rect class="app" x="574" y="138" width="172" height="58" />
+              <text class="t1" x="586" y="162">HiveWorld + App</text>
+              <text class="t2" x="586" y="180">3D MiniMe &amp; Router</text>
+            </svg>
+          </div>
+          <h4>What Each Layer Handles</h4>
+          <ul>
+            <li><strong><code>HiveDesign</code>:</strong> Enforces one cohesive visual language across iPhone, iPad, and Mac—surface hierarchy, dynamic type roles, and reusable cards/sheets.</li>
+            <li><strong><code>HiveKit</code>:</strong> Shared Swift 6 data layer for AppGroup/CloudKit persistence, Keychain credentials, feed sync, and command-line inspection.</li>
+            <li><strong><code>HiveMind AI / HiveTempo</code>:</strong> Integrates daily planning, OAuth publishing, <code>HiveWorld</code>'s SceneKit 3D MiniMe companion, and a local Python/Ollama multi-AI router that picks the cheapest capable model.</li>
+            <li><strong><code>HiveBeat</code>, <code>HiveScore</code>, <code>HiveRounds</code>:</strong> Focused single-purpose native apps (AVFoundation tuner/drone, TestFlight/repo health tracker, and citation-backed clinical drafting) that ship rapidly on top of the shared packages.</li>
+          </ul>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="https://github.com/ndabney562/hive-design" target="_blank" rel="noopener">HiveDesign Repo ↗</a>
+            <a class="btn" href="https://github.com/ndabney562/hive-kit" target="_blank" rel="noopener">HiveKit Repo ↗</a>
+            <a class="btn" href="https://ndabney562.github.io/hivemind-app/" target="_blank" rel="noopener">HiveMind App ↗</a>
+          </div>
+        `
+      },
+      "world-simulator": {
+        eyebrow: "CASE STUDY 03 · 3D & SIMULATION",
+        title: "Continuous-Scale 3D on the Web & Zero-Disk 3D Assets",
+        html: `
+          <p><code>World Simulator</code> renders a continuous camera journey spanning 18 orders of magnitude in the browser, while <code>LocalTripo3D</code> solves the 3D asset bottleneck on a 16 GB Apple Silicon Mac without storing gigabytes of local model weights.</p>
+          <div class="diagram-box">
+            <svg viewBox="0 0 760 190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="World Simulator scale pipeline">
+              <defs>
+                <style>
+                  .s { fill: #161e2e; stroke: #38bdf8; stroke-width: 1.4; rx: 9; }
+                  .s2 { fill: #161e2e; stroke: #34d399; stroke-width: 1.4; rx: 9; }
+                  .t1 { fill: #f3f5f9; font: 600 12.5px -apple-system, sans-serif; }
+                  .t2 { fill: #9aa5b8; font: 400 10.5px ui-monospace, monospace; }
+                  .arr { stroke: #64748b; stroke-width: 1.5; }
+                </style>
+              </defs>
+              <rect class="s" x="14" y="24" width="165" height="64" />
+              <text class="t1" x="28" y="48">63 µm → Organ</text>
+              <text class="t2" x="28" y="67">NIH Visible Human 3D</text>
+
+              <rect class="s" x="204" y="24" width="165" height="64" />
+              <text class="t1" x="218" y="48">Street Block</text>
+              <text class="t2" x="218" y="67">Bay Ridge PBR + Agents</text>
+
+              <rect class="s" x="394" y="24" width="165" height="64" />
+              <text class="t1" x="408" y="48">Planet Earth</text>
+              <text class="t2" x="408" y="67">CesiumJS Globe</text>
+
+              <rect class="s" x="584" y="24" width="162" height="64" />
+              <text class="t1" x="598" y="48">11 AU Solar</text>
+              <text class="t2" x="598" y="67">Orbital Mechanics</text>
+
+              <line class="arr" x1="179" y1="56" x2="204" y2="56" />
+              <line class="arr" x1="369" y1="56" x2="394" y2="56" />
+              <line class="arr" x1="559" y1="56" x2="584" y2="56" />
+
+              <rect class="s2" x="110" y="116" width="540" height="54" />
+              <text class="t1" x="130" y="140">LocalTripo3D Asset Pipeline (0 GB Local Weights)</text>
+              <text class="t2" x="130" y="157">Drop .GLB Studio (7865) → Blender 5.3 Clean/Retopo/Rig (9877) → .glb / .usdz</text>
+            </svg>
+          </div>
+          <h4>Technical Highlights</h4>
+          <ul>
+            <li><strong>Rust/WASM Simulation Core:</strong> Keeps entity schedules, physics transitions, and scale handoffs deterministic and fast in browser WebGL.</li>
+            <li><strong>Anatomical &amp; Matter Portals:</strong> Integrates NIH Visible Human 3D atlas geometry with 11 organ-system stencil portals alongside PBR non-human cityscape matter worlds (plant, concrete, water, rock).</li>
+            <li><strong>LocalTripo3D Zero-Disk Pipeline:</strong> Drops generated <code>.glb</code> meshes into a local turntable studio, pushes straight to open Blender 5.3 over localhost, automates smoothing, QuadriFlow retopology, and 3-point lighting, and exports ready-to-use <code>.glb</code> and <code>.usdz</code> files for both Three.js and RealityKit.</li>
+          </ul>
+          <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
+            <a class="btn btn-primary" href="https://ndabney562.github.io/world-simulator/" target="_blank" rel="noopener">Launch World Simulator ↗</a>
+            <a class="btn" href="https://github.com/ndabney562/world-simulator" target="_blank" rel="noopener">World Simulator Repo ↗</a>
+            <a class="btn" href="https://github.com/ndabney562/local-tripo-3d" target="_blank" rel="noopener">LocalTripo3D Repo ↗</a>
+          </div>
+        `
+      }
+    };
+
+    const backdrop = document.getElementById("modal-backdrop");
+    const modalEyebrow = document.getElementById("modal-eyebrow");
+    const modalTitle = document.getElementById("modal-title");
+    const modalBody = document.getElementById("modal-body");
+
+    function openCaseStudy(id) {
+      const cs = CASE_STUDIES[id];
+      if (!cs) return;
+      modalEyebrow.textContent = cs.eyebrow;
+      modalTitle.textContent = cs.title;
+      modalBody.innerHTML = cs.html;
+      backdrop.classList.add("open");
+      document.body.style.overflow = "hidden";
+      history.replaceState(null, "", "#case-study/" + id);
+    }
+
+    function closeCaseStudy() {
+      backdrop.classList.remove("open");
+      document.body.style.overflow = "";
+      if (location.hash.startsWith("#case-study/")) {
+        history.replaceState(null, "", "#case-studies");
+      }
+    }
+
+    document.querySelectorAll("[data-case]").forEach(el => {
+      el.addEventListener("click", () => openCaseStudy(el.dataset.case));
+      el.addEventListener("keydown", e => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCaseStudy(el.dataset.case);
+        }
+      });
+    });
+    document.getElementById("modal-close").addEventListener("click", closeCaseStudy);
+    backdrop.addEventListener("click", e => { if (e.target === backdrop) closeCaseStudy(); });
+    document.addEventListener("keydown", e => { if (e.key === "Escape") closeCaseStudy(); });
+
+    if (location.hash.startsWith("#case-study/")) {
+      const id = location.hash.replace("#case-study/", "");
+      if (CASE_STUDIES[id]) openCaseStudy(id);
+    }
+  </script>
+</body>
+</html>
