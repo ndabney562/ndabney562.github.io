@@ -614,22 +614,22 @@
       <div class="eyebrow">PERSONAL &amp; ENGINEERING PORTFOLIO · BROOKLYN, NY</div>
       <h1>Native Apple apps, living 3D worlds, and local multi-AI systems.</h1>
       <p>
-        Everything here is built with a multi-AI engineering workflow on a single 16 GB Apple Silicon MacBook Pro—spanning Rust/WASM simulations, a shared SwiftUI app family, Blender/MCP 3D tooling, and zero-API-cost local ML pipelines.
+        Everything here is built with a multi-AI engineering workflow on a single 16 GB Apple Silicon MacBook Pro—spanning Rust/WASM simulations, one native iPhone and Mac app, Blender/MCP 3D tooling, and zero-API-cost local ML pipelines.
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#flagships">Explore Flagship Builds</a>
         <a class="btn" href="#case-studies">Read Architecture Case Studies</a>
-        <a class="btn" href="#catalog">Browse All 16 Projects</a>
+        <a class="btn" href="#catalog">Browse All Projects</a>
       </div>
 
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-value">16</div>
+          <div class="stat-value" id="project-count">13</div>
           <div class="stat-label">Personal &amp; engineering builds</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">6 Apps + 2 Packages</div>
-          <div class="stat-label">Native Swift 6 / SwiftUI Hive family</div>
+          <div class="stat-value">1 App + 2 Packages</div>
+          <div class="stat-label">HiveMind AI and its open-source Swift code</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">5-AI Stack</div>
@@ -656,33 +656,35 @@
       <div class="flagship-list">
         <article class="flagship-card">
           <div class="flagship-media">
-            <img id="ws-img" src="assets/screenshots/world-earth.jpg" alt="World Simulator 3D Earth view" />
+            <img id="ws-img" src="assets/screenshots/world-simulator.jpg" alt="Four views from one zoom in the new build: the solar system, Earth, a New York street and an atom's nucleus" />
             <div class="media-tabs" role="tablist" aria-label="World Simulator scales">
-              <button class="media-tab" type="button" data-src="assets/screenshots/world-cell.jpg" data-alt="World Simulator 63 micron human cell">63 µm Cell</button>
-              <button class="media-tab active" type="button" data-src="assets/screenshots/world-earth.jpg" data-alt="World Simulator Planet Earth">Planet Earth</button>
-              <button class="media-tab" type="button" data-src="assets/screenshots/world-solar.jpg" data-alt="World Simulator 11 AU solar system">11 AU Solar</button>
+              <button class="media-tab active" type="button" data-src="assets/screenshots/world-simulator.jpg" data-alt="Four views from one zoom in the new build: the solar system, Earth, a New York street and an atom's nucleus">New build</button>
+              <button class="media-tab" type="button" data-src="assets/screenshots/world-cell.jpg" data-alt="World Simulator 63 micron human cell">Web: cell</button>
+              <button class="media-tab" type="button" data-src="assets/screenshots/world-earth.jpg" data-alt="World Simulator Planet Earth">Web: Earth</button>
+              <button class="media-tab" type="button" data-src="assets/screenshots/world-solar.jpg" data-alt="World Simulator 11 AU solar system">Web: solar</button>
             </div>
           </div>
           <div class="flagship-body">
             <div class="badge-row">
-              <span class="badge badge-live">● Live in Browser</span>
+              <span class="badge badge-live">● Earlier Version in Browser</span>
               <span class="badge badge-open">Open Source</span>
             </div>
             <h3>World Simulator</h3>
-            <p>Continuous-scale 3D Earth simulation zooming smoothly across 18 orders of magnitude—from a 63 µm human cell and NIH Visible Human organ portals to a Bay Ridge, Brooklyn block, Planet Earth, and the 11 AU solar system.</p>
+            <p>Continuous-scale 3D Earth simulation zooming smoothly across 18 orders of magnitude—from a 63 µm human cell and NIH Visible Human organ portals to a Bay Ridge, Brooklyn block, Planet Earth, and the 11 AU solar system. A new version is being built in Godot; the browser link opens the earlier web version.</p>
             <ul class="bullet-list">
-              <li>Rust/WASM simulation core driving CesiumJS globe views and Three.js street/micro scenes.</li>
+              <li>Web version: Rust/WASM simulation core driving CesiumJS globe views and Three.js street/micro scenes.</li>
               <li>All 11 human organ-system 3D stencil portals plus PBR street matter worlds (plant, concrete, water, rock).</li>
               <li>Animated street residents following daily schedules across homes, shops, schools, and transit.</li>
             </ul>
             <div class="stack-row">
+              <span class="pill">Godot</span>
               <span class="pill">Rust / WASM</span>
               <span class="pill">CesiumJS</span>
               <span class="pill">Three.js</span>
               <span class="pill">WebGL</span>
             </div>
             <div class="card-actions">
-              <a class="btn btn-primary" href="https://ndabney562.github.io/world-simulator/" target="_blank" rel="noopener">Launch Live ↗</a>
+              <a class="btn btn-primary" href="https://ndabney562.github.io/world-simulator/" target="_blank" rel="noopener">Try the Web Version ↗</a>
               <a class="btn" href="https://github.com/ndabney562/world-simulator" target="_blank" rel="noopener">Source Repo</a>
               <button class="btn" type="button" data-case="world-simulator">Architecture Notes</button>
             </div>
@@ -691,23 +693,19 @@
 
         <article class="flagship-card">
           <div class="flagship-media">
-            <img id="hive-img" src="assets/screenshots/hivetempo-ios.jpg" alt="HiveMind AI / HiveTempo iOS interface" />
-            <div class="media-tabs" role="tablist" aria-label="Hive screenshots">
-              <button class="media-tab active" type="button" data-src="assets/screenshots/hivetempo-ios.jpg" data-alt="HiveTempo Studio iOS view">HiveTempo iOS</button>
-              <button class="media-tab" type="button" data-src="assets/screenshots/hivemind-iphone-ui.jpg" data-alt="HiveMind multi-AI iPhone router">HiveMind Router</button>
-            </div>
+            <img src="assets/screenshots/hivemind-ai.jpg" alt="Three HiveMind AI iPhone screens showing sample data: social media numbers, today's plan and a restaurant order" />
           </div>
           <div class="flagship-body">
             <div class="badge-row">
-              <span class="badge badge-open">Shared Packages Public</span>
-              <span class="badge badge-private">Apps Private · Case Study</span>
+              <span class="badge badge-open">Shared Code Public</span>
+              <span class="badge badge-private">Private Beta</span>
             </div>
-            <h3>HiveMind AI &amp; the Hive Apple Family</h3>
-            <p>A unified suite of 6 native Swift 6 / SwiftUI apps sharing one design system (<code>HiveDesign</code>) and one CloudKit/Keychain/CLI core (<code>HiveKit</code>)—from daily planning and local multi-AI routing to music practice and 3D project worlds.</p>
+            <h3>HiveMind AI</h3>
+            <p>One iPhone and Mac app that plans the day, answers with whichever AI fits the question, and runs social media accounts.</p>
             <ul class="bullet-list">
-              <li><strong>HiveMind AI / HiveTempo:</strong> Daily planner, OAuth publishing studio, 3D MiniMe companion, and local Ollama/Claude/Codex router.</li>
-              <li><strong>Specialist Apps:</strong> <code>HiveBeat</code> (musician tuner/metronome/drone), <code>HiveScore</code> (repo &amp; TestFlight scorecard), <code>HiveRounds</code> (citation-grounded clinical drafts), <code>HiveWorld</code> (SceneKit hex map).</li>
-              <li><strong>Open-Source Core:</strong> <code>HiveDesign</code> and <code>HiveKit</code> Swift packages keep every app visually and architecturally consistent.</li>
+              <li><strong>Today:</strong> one plan for the day, with a small 3D companion.</li>
+              <li><strong>Studio:</strong> plan, post and measure social media from one tab.</li>
+              <li><strong>Also inside:</strong> project scorecard, project map, music practice tools and restaurant menu help.</li>
             </ul>
             <div class="stack-row">
               <span class="pill">Swift 6</span>
@@ -720,14 +718,13 @@
               <button class="btn btn-primary" type="button" data-case="hive-ecosystem">Read Case Study</button>
               <a class="btn" href="https://github.com/ndabney562/hive-design" target="_blank" rel="noopener">HiveDesign</a>
               <a class="btn" href="https://github.com/ndabney562/hive-kit" target="_blank" rel="noopener">HiveKit</a>
-              <a class="btn" href="https://ndabney562.github.io/hivemind-app/" target="_blank" rel="noopener">HiveMind App ↗</a>
             </div>
           </div>
         </article>
 
         <article class="flagship-card">
           <div class="flagship-media">
-            <img src="assets/screenshots/eugeneicks-title.jpg" alt="EUGENEICKS urgent-care arcade game" />
+            <img src="assets/screenshots/eugeneicks.jpg" alt="EUGENEICKS: first-person view of a clinic lobby, holding a blue sprayer" />
           </div>
           <div class="flagship-body">
             <div class="badge-row">
@@ -735,16 +732,15 @@
               <span class="badge badge-open">Open Source</span>
             </div>
             <h3>EUGENEICKS</h3>
-            <p>Comedic urgent-care wave-survival arcade game built to run identically in desktop/mobile browsers and as a native iPhone &amp; iPad app.</p>
+            <p>A funny first-person 3D game: you run an urgent-care clinic and spray your way through waves of germs.</p>
             <ul class="bullet-list">
-              <li>Fast 60 fps Phaser 2D arcade loop wrapped cleanly for iOS via Capacitor and SwiftUI shell.</li>
-              <li>Touch-first controls, wave progression, and crisp custom HUD designed for short sessions.</li>
+              <li>Real-time 3D in the browser with three.js. Nothing to install.</li>
+              <li>The original 2D version is still included as 2D Classic.</li>
             </ul>
             <div class="stack-row">
               <span class="pill">TypeScript</span>
-              <span class="pill">Phaser</span>
-              <span class="pill">Capacitor</span>
-              <span class="pill">SwiftUI</span>
+              <span class="pill">three.js</span>
+              <span class="pill">Phaser (2D Classic)</span>
             </div>
             <div class="card-actions">
               <a class="btn btn-primary" href="https://ndabney562.github.io/eugeneicks/" target="_blank" rel="noopener">Play in Browser ↗</a>
@@ -805,8 +801,8 @@
         <article class="case-card" data-case="hive-ecosystem" tabindex="0" role="button">
           <div>
             <div class="case-num">CASE STUDY 02 · APPLE ECOSYSTEM</div>
-            <h3>Sharing SwiftUI &amp; CloudKit Across 6 Apps</h3>
-            <p>How open-source <code>HiveDesign</code> and <code>HiveKit</code> eliminate boilerplate across HiveTempo, HiveBeat, HiveScore, HiveRounds, and HiveWorld while keeping every build native Swift 6.</p>
+            <h3>One App, Two Shared Packages</h3>
+            <p>How several separate Apple apps became one, HiveMind AI, with its design and data code split into the open-source <code>HiveDesign</code> and <code>HiveKit</code>.</p>
           </div>
           <span class="case-link">Open architecture diagram →</span>
         </article>
@@ -832,7 +828,7 @@
 
       <div class="controls">
         <div class="filter-pills" role="tablist" aria-label="Project categories">
-          <button class="filter-btn active" type="button" data-filter="all">All (16)</button>
+          <button class="filter-btn active" type="button" data-filter="all">All (13)</button>
           <button class="filter-btn" type="button" data-filter="3d">3D &amp; Simulation</button>
           <button class="filter-btn" type="button" data-filter="apple">Native Apple</button>
           <button class="filter-btn" type="button" data-filter="ai">AI Systems</button>
@@ -901,7 +897,7 @@
         category: "3d",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "Continuous-scale 3D simulation from a 63 µm human cell and 11 organ-system portals to Bay Ridge, Brooklyn, Planet Earth, and the 11 AU solar system.",
-        stack: ["Rust", "WASM", "CesiumJS", "Three.js", "WebGL"],
+        stack: ["Godot", "Rust", "WASM", "CesiumJS", "Three.js"],
         links: [
           { label: "Live Demo ↗", href: "https://ndabney562.github.io/world-simulator/" },
           { label: "GitHub", href: "https://github.com/ndabney562/world-simulator" },
@@ -945,8 +941,8 @@
         name: "EUGENEICKS",
         category: "web",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
-        summary: "Comedic urgent-care wave-survival arcade game for iPhone, iPad, and web built with TypeScript, Phaser, Capacitor, and SwiftUI.",
-        stack: ["TypeScript", "Phaser", "Capacitor", "SwiftUI"],
+        summary: "A funny first-person 3D game about running an urgent-care clinic. Includes the original 2D version.",
+        stack: ["TypeScript", "three.js", "Phaser"],
         links: [
           { label: "Play Live ↗", href: "https://ndabney562.github.io/eugeneicks/" },
           { label: "GitHub", href: "https://github.com/ndabney562/eugeneicks" }
@@ -964,21 +960,20 @@
         ]
       },
       {
-        name: "HiveMind AI / HiveTempo",
+        name: "HiveMind AI",
         category: "apple",
-        badges: [{ text: "Private · Case Study", cls: "badge-private" }, { text: "Live Site", cls: "badge-live" }],
-        summary: "Flagship native iOS/macOS personal command center combining daily planning, local multi-AI routing (Ollama/Claude/Codex), OAuth Studio publishing, and a 3D MiniMe companion.",
+        badges: [{ text: "Private Beta", cls: "badge-private" }],
+        summary: "One iPhone and Mac app: daily plan, multi-AI chat, social media studio, project scorecard and map, music practice tools and menu help.",
         stack: ["Swift 6", "SwiftUI", "CloudKit", "Python", "MCP"],
         links: [
-          { label: "Case Study", caseId: "hive-ecosystem" },
-          { label: "Landing Site ↗", href: "https://ndabney562.github.io/hivegrind-site/" }
+          { label: "Case Study", caseId: "hive-ecosystem" }
         ]
       },
       {
         name: "HiveDesign",
         category: "apple",
         badges: [{ text: "Open Source", cls: "badge-open" }],
-        summary: "Shared SwiftUI Look A design system providing typography roles, surface tokens, spacing scales, and reusable components for every app in the Hive family.",
+        summary: "Shared SwiftUI Look A design system providing typography roles, surface tokens, spacing scales, and reusable components for HiveMind AI.",
         stack: ["Swift", "SwiftUI", "SwiftPM", "iOS / macOS"],
         links: [
           { label: "GitHub", href: "https://github.com/ndabney562/hive-design" },
@@ -989,7 +984,7 @@
         name: "HiveKit",
         category: "apple",
         badges: [{ text: "Open Source", cls: "badge-open" }],
-        summary: "Shared Swift core handling Keychain sign-in, CloudKit sync, JSON data stores, feed synchronization, and companion CLI utilities across all Hive apps.",
+        summary: "Shared Swift core handling Keychain sign-in, CloudKit sync, JSON data stores, feed synchronization, and companion command-line tools for HiveMind AI.",
         stack: ["Swift", "CloudKit", "Keychain", "SwiftPM"],
         links: [
           { label: "GitHub", href: "https://github.com/ndabney562/hive-kit" },
@@ -997,54 +992,14 @@
         ]
       },
       {
-        name: "HiveMind App (PWA + Shortcut)",
-        category: "apple",
+        name: "Great Mathematical Texts",
+        category: "web",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
-        summary: "Phone-first web app and iOS Shortcut that routes prompts to on-device Apple Intelligence, Claude, and ChatGPT from a single private screen.",
-        stack: ["JavaScript", "PWA", "iOS Shortcuts", "Apple Intelligence"],
+        summary: "Ten famous math books, from Euclid to Turing, turned into things you can drag and play with.",
+        stack: ["HTML5", "Canvas", "JavaScript"],
         links: [
-          { label: "Open App ↗", href: "https://ndabney562.github.io/hivemind-app/" },
-          { label: "GitHub", href: "https://github.com/ndabney562/hivemind-app" }
-        ]
-      },
-      {
-        name: "HiveBeat",
-        category: "apple",
-        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
-        summary: "AI-assisted musician practice companion for iOS with real-time chromatic tuner, metronome, pitch drone, and music theory/guitar reference tools.",
-        stack: ["Swift 6", "SwiftUI", "AVFoundation", "SwiftPM"],
-        links: [
-          { label: "Case Study", caseId: "hive-ecosystem" }
-        ]
-      },
-      {
-        name: "HiveScore",
-        category: "apple",
-        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
-        summary: "Personal engineering scorecard tracking repository health, TestFlight readiness, and daily shipping momentum across active projects.",
-        stack: ["Swift 6", "SwiftUI", "CloudKit"],
-        links: [
-          { label: "Case Study", caseId: "hive-ecosystem" }
-        ]
-      },
-      {
-        name: "HiveRounds",
-        category: "apple",
-        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
-        summary: "Clinical evidence-to-social drafting assistant for healthcare providers with verified primary-source citations and overnight digest refresh.",
-        stack: ["Swift 6", "SwiftUI", "BGAppRefresh", "SwiftPM"],
-        links: [
-          { label: "Case Study", caseId: "hive-ecosystem" }
-        ]
-      },
-      {
-        name: "HiveWorld",
-        category: "apple",
-        badges: [{ text: "Private · Case Study", cls: "badge-private" }],
-        summary: "Interactive hexagon project map and 3D MiniMe companion SwiftUI module embedded directly inside HiveMind AI.",
-        stack: ["Swift 6", "SwiftUI", "SceneKit", "3D"],
-        links: [
-          { label: "Case Study", caseId: "hive-ecosystem" }
+          { label: "Open It ↗", href: "https://ndabney562.github.io/great-math-texts/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/great-math-texts" }
         ]
       },
       {
@@ -1079,6 +1034,9 @@
         ]
       }
     ];
+
+    document.getElementById("project-count").textContent = PROJECTS.length;
+    document.querySelector('.filter-btn[data-filter="all"]').textContent = `All (${PROJECTS.length})`;
 
     const gridEl = document.getElementById("project-grid");
     const searchEl = document.getElementById("search-input");
@@ -1187,11 +1145,11 @@
       },
       "hive-ecosystem": {
         eyebrow: "CASE STUDY 02 · APPLE ECOSYSTEM",
-        title: "The Hive Family: Sharing SwiftUI & CloudKit Across 6 Apps",
+        title: "HiveMind AI: One App, Two Shared Packages",
         html: `
-          <p>Instead of rebuilding navigation, typography, Keychain auth, and CloudKit sync for every personal iOS/macOS app, the Hive family factors shared UI and infrastructure into two open-source Swift packages that power six focused apps.</p>
+          <p>HiveMind AI began as separate apps for planning, project scores and music practice. Two of them kept answering the same question, so they became tabs in one app. The design and data code they shared lives in two open-source Swift packages.</p>
           <div class="diagram-box">
-            <svg viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hive Family Swift Package architecture">
+            <svg viewBox="0 0 760 215" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two Swift packages feeding one app, HiveMind AI, with five parts">
               <defs>
                 <style>
                   .pkg { fill: #161e2e; stroke: #38bdf8; stroke-width: 1.5; rx: 10; }
@@ -1214,37 +1172,35 @@
               <line class="line" x1="76" y1="122" x2="684" y2="122" />
 
               <rect class="app" x="14" y="138" width="126" height="58" />
-              <text class="t1" x="26" y="162">HiveTempo</text>
-              <text class="t2" x="26" y="180">Planner &amp; Studio</text>
+              <text class="t1" x="26" y="162">Today</text>
+              <text class="t2" x="26" y="180">Daily plan</text>
 
               <rect class="app" x="154" y="138" width="126" height="58" />
-              <text class="t1" x="166" y="162">HiveBeat</text>
-              <text class="t2" x="166" y="180">Musician Tools</text>
+              <text class="t1" x="166" y="162">Studio</text>
+              <text class="t2" x="166" y="180">Social media</text>
 
               <rect class="app" x="294" y="138" width="126" height="58" />
-              <text class="t1" x="306" y="162">HiveScore</text>
-              <text class="t2" x="306" y="180">Repo Scorecard</text>
+              <text class="t1" x="306" y="162">Ask</text>
+              <text class="t2" x="306" y="180">Multi-AI chat</text>
 
               <rect class="app" x="434" y="138" width="126" height="58" />
-              <text class="t1" x="446" y="162">HiveRounds</text>
-              <text class="t2" x="446" y="180">Clinical Drafts</text>
+              <text class="t1" x="446" y="162">Score</text>
+              <text class="t2" x="446" y="180">Project health</text>
 
               <rect class="app" x="574" y="138" width="172" height="58" />
-              <text class="t1" x="586" y="162">HiveWorld + App</text>
-              <text class="t2" x="586" y="180">3D MiniMe &amp; Router</text>
+              <text class="t1" x="586" y="162">World and Beat</text>
+              <text class="t2" x="586" y="180">Map, music tools</text>
             </svg>
           </div>
           <h4>What Each Layer Handles</h4>
           <ul>
             <li><strong><code>HiveDesign</code>:</strong> Enforces one cohesive visual language across iPhone, iPad, and Mac—surface hierarchy, dynamic type roles, and reusable cards/sheets.</li>
             <li><strong><code>HiveKit</code>:</strong> Shared Swift 6 data layer for AppGroup/CloudKit persistence, Keychain credentials, feed sync, and command-line inspection.</li>
-            <li><strong><code>HiveMind AI / HiveTempo</code>:</strong> Integrates daily planning, OAuth publishing, <code>HiveWorld</code>'s SceneKit 3D MiniMe companion, and a local Python/Ollama multi-AI router that picks the cheapest capable model.</li>
-            <li><strong><code>HiveBeat</code>, <code>HiveScore</code>, <code>HiveRounds</code>:</strong> Focused single-purpose native apps (AVFoundation tuner/drone, TestFlight/repo health tracker, and citation-backed clinical drafting) that ship rapidly on top of the shared packages.</li>
+            <li><strong>HiveMind AI:</strong> The app itself: daily plan, social media studio, project scorecard and map, music tools, and a router that picks the cheapest AI able to do the job.</li>
           </ul>
           <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
             <a class="btn btn-primary" href="https://github.com/ndabney562/hive-design" target="_blank" rel="noopener">HiveDesign Repo ↗</a>
             <a class="btn" href="https://github.com/ndabney562/hive-kit" target="_blank" rel="noopener">HiveKit Repo ↗</a>
-            <a class="btn" href="https://ndabney562.github.io/hivemind-app/" target="_blank" rel="noopener">HiveMind App ↗</a>
           </div>
         `
       },
