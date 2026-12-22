@@ -4,6 +4,10 @@ Live site: **[ndabney562.github.io](https://ndabney562.github.io/)**
 
 Zero-dependency static portfolio showcasing personal engineering builds, native Apple apps (Hive family), interactive 3D simulations, and public architecture case studies for private AI systems.
 
+## In plain English
+
+The portfolio website: a tour of the apps, games and tools built here.
+
 ## Highlights
 - **Flagship Builds:** World Simulator (3-scale interactive preview), HiveMind AI & the Hive Apple Family, and EUGENEICKS.
 - **Public Architecture Case Studies:** Deep-linkable write-ups with inline SVG diagrams for:
