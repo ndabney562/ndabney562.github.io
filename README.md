@@ -1,5 +1,10 @@
 # Noah Dabney — Engineering & AI Systems Portfolio
 
+<picture>
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-light.svg">
+  <img alt="Noah Dabney portfolio" src="https://raw.githubusercontent.com/ndabney562/ndabney562/main/assets/families/web-apps-dark.svg" width="100%">
+</picture>
+
 Live site: **[ndabney562.github.io](https://ndabney562.github.io/)**
 
 Zero-dependency static portfolio showcasing personal engineering builds, native Apple apps (Hive family), interactive 3D simulations, and public architecture case studies for private AI systems.
