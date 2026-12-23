@@ -412,6 +412,7 @@
       flex-wrap: wrap;
       gap: 8px;
     }
+    .kind-label { color: var(--text-muted); font-size: 0.8rem; font-weight: 600; margin: -4px 0 8px; }
     .filter-btn {
       border: 1px solid var(--border);
       background: var(--bg-card);
@@ -827,11 +828,12 @@
       <div class="controls">
         <div class="filter-pills" role="tablist" aria-label="Project categories">
           <button class="filter-btn active" type="button" data-filter="all">All (12)</button>
+          <button class="filter-btn" type="button" data-filter="games">Games</button>
           <button class="filter-btn" type="button" data-filter="3d">3D &amp; Simulation</button>
-          <button class="filter-btn" type="button" data-filter="apple">Native Apple</button>
-          <button class="filter-btn" type="button" data-filter="ai">AI Systems</button>
-          <button class="filter-btn" type="button" data-filter="web">Web &amp; Games</button>
-          <button class="filter-btn" type="button" data-filter="mac">Local ML &amp; Mac</button>
+          <button class="filter-btn" type="button" data-filter="web">Web Tools &amp; Learning</button>
+          <button class="filter-btn" type="button" data-filter="apps">iPhone &amp; Mac Apps</button>
+          <button class="filter-btn" type="button" data-filter="ai">AI Tools &amp; Training</button>
+          <button class="filter-btn" type="button" data-filter="mac">Mac Utilities</button>
         </div>
         <input class="search-input" id="search-input" type="search" placeholder="Search projects or stack (e.g. Swift, Rust, MCP)..." aria-label="Search projects" />
       </div>
@@ -893,6 +895,7 @@
       {
         name: "World Simulator",
         category: "3d",
+        kind: "Science simulation",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "Continuous-scale 3D simulation from a 63 µm human cell and 11 organ-system portals to Bay Ridge, Brooklyn, Planet Earth, and the 11 AU solar system.",
         stack: ["Godot", "Rust", "WASM", "CesiumJS", "Three.js"],
@@ -905,17 +908,18 @@
       {
         name: "LocalTripo3D",
         category: "3d",
+        kind: "3D model maker",
         badges: [{ text: "Open Source", cls: "badge-open" }, { text: "0 GB Weights", cls: "badge-local" }],
         summary: "Zero-disk hybrid 3D asset studio (port 7865) + Blender 5.3 add-on (Clean/Smooth/Floor, QuadriFlow Retopo, 3-Point Studio Rig, .glb/.usdz export) + stdio MCP bridge.",
         stack: ["Python", "Blender API", "WebGL", "MCP", "Swift"],
         links: [
-          { label: "GitHub", href: "https://github.com/ndabney562/local-tripo-3d" },
-          { label: "Case Study", caseId: "world-simulator" }
+          { label: "GitHub", href: "https://github.com/ndabney562/local-tripo-3d" }
         ]
       },
       {
         name: "Captain's Log",
-        category: "3d",
+        category: "games",
+        kind: "Drone flying game",
         badges: [{ text: "Playable 3D", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "3D photorealistic FPV drone delivery simulator built in Godot 4.8 with 6-DOF flight, ballistic drop arc, 90s Rush blitz mode, and mobile touch + controller support.",
         stack: ["Godot 4.8", "GDScript", "Metal", "WebGL2", "iOS"],
@@ -927,6 +931,7 @@
       {
         name: "CourtBracket",
         category: "web",
+        kind: "Tournament tool",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "Free pickleball tournament builder: seeded 4 to 16 team knockout brackets, live score advancement, a bronze match and printable court signs. Works offline, no login.",
         stack: ["HTML5", "JavaScript"],
@@ -937,7 +942,8 @@
       },
       {
         name: "EUGENEICKS",
-        category: "web",
+        category: "games",
+        kind: "Clinic comedy game",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "A funny first-person 3D game about running an urgent-care clinic. Includes the original 2D version.",
         stack: ["TypeScript", "three.js", "Phaser"],
@@ -949,6 +955,7 @@
       {
         name: "Agent Builder",
         category: "web",
+        kind: "Beginner AI lesson",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "Interactive Cloudflare Workers web app where beginners hatch and evolve a custom AI companion in ~10 minutes with guided persona and instruction generation.",
         stack: ["TypeScript", "Cloudflare Workers", "Web App"],
@@ -959,7 +966,8 @@
       },
       {
         name: "HiveMind AI",
-        category: "apple",
+        category: "apps",
+        kind: "Daily planner and AI app",
         badges: [{ text: "Private Beta", cls: "badge-private" }],
         summary: "One iPhone and Mac app: daily plan, multi-AI chat, social media studio, project scorecard and map, music practice tools and menu help.",
         stack: ["Swift 6", "SwiftUI", "CloudKit", "Python", "MCP"],
@@ -970,6 +978,7 @@
       {
         name: "Great Mathematical Texts",
         category: "web",
+        kind: "Interactive math lessons",
         badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
         summary: "Ten famous math books, from Euclid to Turing, turned into things you can drag and play with.",
         stack: ["HTML5", "Canvas", "JavaScript"],
@@ -981,6 +990,7 @@
       {
         name: "Auto AI Gen & 5-AI Control Plane",
         category: "ai",
+        kind: "Multi-AI coordination",
         badges: [{ text: "Open Source", cls: "badge-open" }, { text: "Case Study", cls: "badge-private" }],
         summary: "Durable multi-model engineering control plane plus local git claim locks, cross-model review hooks, 3-lane macOS LaunchAgent job runner, and stdio MCP bridge.",
         stack: ["Python", "MCP", "launchd", "Git Hooks", "Multi-Agent"],
@@ -991,7 +1001,8 @@
       },
       {
         name: "Local Trainer (Apple MLX)",
-        category: "mac",
+        category: "ai",
+        kind: "On-device model training",
         badges: [{ text: "Open Source", cls: "badge-open" }, { text: "$0 Cloud Cost", cls: "badge-local" }],
         summary: "Apple Silicon MLX fine-tuning pipelines for small open-weight language models running locally on a 16 GB Mac with zero cloud GPU fees.",
         stack: ["Python", "Apple MLX", "LoRA", "Apple Silicon"],
@@ -1002,6 +1013,7 @@
       {
         name: "Weekly Cleanup",
         category: "mac",
+        kind: "Mac security check",
         badges: [{ text: "Open Source", cls: "badge-open" }],
         summary: "1-minute macOS security & hygiene audit checking local backups, leaked secrets, git cleanliness, and SSD headroom.",
         stack: ["Shell", "HTML", "macOS", "Security"],
@@ -1033,6 +1045,7 @@
               ${p.badges.map(b => `<span class="badge ${b.cls}">${b.text}</span>`).join("")}
             </div>
             <h3>${p.name}</h3>
+            <div class="kind-label">${p.kind}</div>
             <p>${p.summary}</p>
             <div class="stack-row">
               ${p.stack.map(s => `<span class="pill">${s}</span>`).join("")}
