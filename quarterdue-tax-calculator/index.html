@@ -6,7 +6,7 @@
   <title>QuarterDue — Free Quarterly Tax &amp; US State LLC Annual Report Deadline Calculator (2026–2027)</title>
   <meta name="description" content="Free offline calculator for IRS 1040-ES, HMRC Self Assessment, ATO BAS, CRA Instalments, German ESt-Vorauszahlungen, and Top-15 US State LLC Annual Reports with official .gov links and .ics export." />
   <meta property="og:type" content="website">
-  <meta property="og:title" content="QuarterDue — Free Quarterly Tax &amp;amp; US State LLC Annual Report Deadline Calculator (2026–2027)">
+  <meta property="og:title" content="QuarterDue — Free Quarterly Tax &amp; US State LLC Annual Report Deadline Calculator (2026–2027)">
   <meta property="og:description" content="Free offline calculator for IRS 1040-ES, HMRC Self Assessment, ATO BAS, CRA Instalments, German ESt-Vorauszahlungen, and Top-15 US State LLC Annual Reports with official .gov links and .ics export.">
   <meta property="og:url" content="https://ndabney562.github.io/quarterdue-tax-calculator/">
   <link rel="canonical" href="https://ndabney562.github.io/quarterdue-tax-calculator/" />
@@ -233,7 +233,7 @@
   <meta property="og:image" content="https://ndabney562.github.io/quarterdue-tax-calculator/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="QuarterDue — Free Quarterly Tax &amp;amp; US State LLC Annual Report Deadline Calculator (2026–2027)">
+  <meta property="og:image:alt" content="QuarterDue — Free Quarterly Tax &amp; US State LLC Annual Report Deadline Calculator (2026–2027)">
   <meta name="twitter:image" content="https://ndabney562.github.io/quarterdue-tax-calculator/og.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -245,7 +245,7 @@
     <header>
       <span class="eyebrow">100% Client-Side &bull; Zero Sign-Up &bull; Verified 2026–2027 Rules</span>
       <h1>QuarterDue: Quarterly Tax &amp; US LLC Deadline Calculator</h1>
-      <p class="subtitle">Check your next statutory estimated tax due date across 5 countries (with weekend roll-forward) or look up your US State LLC annual report fee, penalty risk, and filing portal.</p>
+      <p class="subtitle">Check your next statutory estimated tax due date across 5 countries (with weekend roll-forward where the tax office allows it) or look up your US State LLC annual report fee, penalty risk, and filing portal.</p>
     </header>
 
     <div class="tabs" role="tablist">
@@ -330,6 +330,7 @@
       },
       UK: {
         name: "United Kingdom (HMRC Self Assessment)",
+        noRoll: true, // HMRC deadlines do not move for weekends
         url: "https://www.gov.uk/understand-self-assessment-bill/payments-on-account",
         label: "GOV.UK Payments on Account",
         specs: (y) => [
@@ -390,6 +391,8 @@
       { code: "OH", name: "Ohio", filing: "No Annual Report Required", fee: "Domestic Ohio LLCs are exempt ($0)", sched: ["exempt"], penalty: "None — beware third-party compliance mailer scams", url: "https://businesssearch.ohiosos.gov/" }
     ];
 
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`); }
+    function icsText(s) { return String(s).replace(/([\\;,])/g, "\\$1").replace(/\r?\n/g, "\\n"); }
     function utcDate(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
     function lastDay(y, m) { return new Date(Date.UTC(y, m, 0)); }
     function rollWeekend(d) {
@@ -430,7 +433,7 @@
       for (let y = startY; y <= startY + 2; y++) {
         for (const s of cfg.specs(y)) {
           const stat = utcDate(y, s.m, s.d);
-          const eff = rollWeekend(stat);
+          const eff = cfg.noRoll ? stat : rollWeekend(stat);
           if (eff < ref) continue;
           items.push({
             id: `${code}-${y}-${s.code}`,
@@ -516,7 +519,7 @@
       document.getElementById("llcResult").innerHTML = `
         <div class="deadline-item">
           <div class="deadline-top">
-            <div class="deadline-title">${entity} — ${rule.name} ${rule.filing}</div>
+            <div class="deadline-title">${escapeHtml(entity)} — ${rule.name} ${rule.filing}</div>
             <span class="badge ${due ? badgeClass(days) : "neutral"}">${due ? `${days} days left` : "Exempt ($0)"}</span>
           </div>
           <div class="due-date">${due ? `Next Statutory Due Date: ${fmtDate(due)}` : "No Annual Report Filing Required"}</div>
@@ -541,10 +544,10 @@
           `DTSTAMP:${stamp}`,
           `DTSTART;VALUE=DATE:${yyyymmdd(ev.due)}`,
           `DTEND;VALUE=DATE:${yyyymmdd(next)}`,
-          `SUMMARY:${ev.title}`,
-          `DESCRIPTION:${ev.summary} Source: ${ev.url}`,
-          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${ev.title}`, "TRIGGER:-P30D", "END:VALARM",
-          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${ev.title}`, "TRIGGER:-P7D", "END:VALARM",
+          `SUMMARY:${icsText(ev.title)}`,
+          `DESCRIPTION:${icsText(`${ev.summary} Source: ${ev.url}`)}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${icsText(ev.title)}`, "TRIGGER:-P30D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${icsText(ev.title)}`, "TRIGGER:-P7D", "END:VALARM",
           "END:VEVENT"
         );
       }

@@ -1698,6 +1698,12 @@
         elGameTo.value = String(state.gameTo);
         elBalanceSkill.checked = !!state.balanceSkill;
 
+        state.gameTo = parseInt(state.gameTo, 10) || 11;
+        state.rounds.forEach(function (rd, i) {
+          rd.round = parseInt(rd.round, 10) || i + 1;
+          (rd.matches || []).forEach(function (m, j) { m.court = parseInt(m.court, 10) || j + 1; });
+        });
+        elGameTo.value = String(state.gameTo);
         ensurePlayers(state.playerCount);
         if (!loaded || !state.rounds.length) {
           generateSchedule();

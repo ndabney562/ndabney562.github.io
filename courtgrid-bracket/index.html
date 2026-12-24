@@ -975,6 +975,9 @@
       }
 
       function matchOutcome(m) {
+        // Only round 1 has byes. Later on, an empty slot means the opponent isn't decided yet.
+        var isRound1 = !!state.rounds[0] && state.rounds[0].matches.indexOf(m) !== -1;
+        if (!isRound1 && (!m.seedA || !m.seedB)) return { winner: null, loser: null, isBye: false };
         if (m.seedA && !m.seedB) return { winner: m.seedA, loser: null, isBye: true };
         if (!m.seedA && m.seedB) return { winner: m.seedB, loser: null, isBye: true };
         if (!m.seedA || !m.seedB) return { winner: null, loser: null, isBye: false };
@@ -1188,6 +1191,8 @@
         elSignCount.value = String(state.signCount);
         elSignSubtitle.value = state.signSubtitle;
 
+        state.gameTo = parseInt(state.gameTo, 10) || 11;
+        elGameTo.value = String(state.gameTo);
         ensureTeams(state.teamCount);
         if (!loaded || !state.rounds.length) {
           buildBracket();

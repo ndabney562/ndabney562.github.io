@@ -1,7 +1,7 @@
 {
-  "name": "QuarterDue \u2014 Free Quarterly Tax &amp; US State LLC Annual Re",
+  "name": "QuarterDue — Free Quarterly Tax & US State LLC Annual Report Deadline Calculator (2026–2027)",
   "short_name": "QuarterDue",
-  "description": "Free offline calculator for IRS 1040-ES, HMRC Self Assessment, ATO BAS, CRA Instalments, German ESt-Vorauszahlungen, and Top-15 US State LLC Annual Reports with",
+  "description": "Free offline calculator for IRS 1040-ES, HMRC Self Assessment, ATO BAS, CRA Instalments, German ESt-Vorauszahlungen, and Top-15 US State LLC Annual Reports with official .gov links and .ics export.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0D1B2A",

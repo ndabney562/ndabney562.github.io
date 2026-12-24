@@ -114,10 +114,11 @@
 <script>
 const KEY = "cg_dupr_v1";
 let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+function esc(v) { return String(v == null ? "" : v).replace(/[&<>"']/g, c => "&#" + c.charCodeAt(0) + ";"); }
 function render() {
   localStorage.setItem(KEY, JSON.stringify(data));
   const tb = document.getElementById("rows");
-  tb.innerHTML = data.map(r => `<tr><td>${r.dt}</td><td>${r.res}</td><td>${r.dupr}</td><td>${r.ue}</td><td>${r.drop}%</td><td>${r.ret}%</td></tr>`).join("");
+  tb.innerHTML = data.map(r => `<tr><td>${esc(r.dt)}</td><td>${esc(r.res)}</td><td>${esc(r.dupr)}</td><td>${esc(r.ue)}</td><td>${esc(r.drop)}%</td><td>${esc(r.ret)}%</td></tr>`).join("");
   if (!data.length) { ["kWin","kUE","kDrop","kDupr"].forEach(i => document.getElementById(i).textContent = "—"); return; }
   const wins = data.filter(r => r.res === "W").length;
   document.getElementById("kWin").textContent = Math.round(100*wins/data.length) + "%";
@@ -126,6 +127,10 @@ function render() {
   document.getElementById("kDupr").textContent = data[data.length-1].dupr;
 }
 function addRow() {
+  if (!dt.value || [dupr, ue, drop, ret].some(f => f.value === "" || !Number.isFinite(Number(f.value)))) {
+    alert("Fill in the date and every number first.");
+    return;
+  }
   data.push({dt:dt.value, res:res.value, dupr:dupr.value, ue:ue.value, drop:drop.value, ret:ret.value});
   render();
 }
