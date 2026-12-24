@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CPA Exam 2027 Evolution Study Pace Calculator</title>
+<meta name="description" content="Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the CPA Evolution blueprint.">
+<style>
+  :root { --accent: #0d9488; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
+  .wrap { max-width: 720px; margin: 0 auto; }
+  .card { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+  h1 { margin: 0 0 8px; font-size: 1.65rem; }
+  .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.96rem; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
+  input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; }
+  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .kpi { background: #0f172a; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #334155; }
+  .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+  .bar-row { margin: 12px 0; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+  .bar-track { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
+  .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin-top: 10px; }
+  .cta:hover { opacity: 0.92; }
+  .foot { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <h1>CPA Exam 2027 Evolution Study Pace Calculator</h1>
+    <p class="sub">Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the CPA Evolution blueprint.</p>
+    <div class="grid">
+      <div><label for="hours">Total Target Study Hours</label><input id="hours" type="number" min="40" max="1200" value="400"></div>
+      <div><label for="weeks">Weeks Until Exam</label><input id="weeks" type="number" min="2" max="52" value="20"></div>
+      <div><label for="days">Study Days / Week</label><input id="days" type="number" min="1" max="7" value="6"></div>
+    </div>
+    <div class="kpi-row">
+      <div class="kpi"><div class="val" id="wkHrs">—</div><div class="lbl">Hours / Week</div></div>
+      <div class="kpi"><div class="val" id="dayHrs">—</div><div class="lbl">Hours / Study Day</div></div>
+      <div class="kpi"><div class="val" id="pace">—</div><div class="lbl">Pace Status</div></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Weekly Section Split</h2>
+    <div id="breakdown"></div>
+  </div>
+  <div class="card">
+    <a class="cta" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Get the Complete 2027 Exam Command Centers on Gumroad &rarr;</a>
+    <p class="foot">100% Free &bull; Runs Offline &bull; Zero Login Required</p>
+  </div>
+</div>
+<script>
+  const SECTIONS = [["FAR (Financial Accounting & Reporting)", 0.32], ["AUD (Auditing & Attestation)", 0.24], ["REG (Taxation & Regulation)", 0.24], ["Discipline Section (BAR / ISC / TCP)", 0.2]];
+  function update() {
+    const hours = Math.max(40, Number(document.getElementById('hours').value) || 400);
+    const weeks = Math.max(2, Number(document.getElementById('weeks').value) || 20);
+    const days = Math.min(7, Math.max(1, Number(document.getElementById('days').value) || 6));
+    const perWeek = hours / weeks;
+    const perDay = perWeek / days;
+    document.getElementById('wkHrs').textContent = perWeek.toFixed(1) + 'h';
+    document.getElementById('dayHrs').textContent = perDay.toFixed(1) + 'h';
+    document.getElementById('pace').textContent = perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk');
+    const el = document.getElementById('breakdown');
+    el.innerHTML = SECTIONS.map(([name, w]) => {
+      const sHrs = (perWeek * w).toFixed(1);
+      const pct = Math.round(w * 100);
+      return `<div class="bar-row"><div class="bar-head"><span>${name}</span><span>${sHrs}h/wk (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
+    }).join('');
+  }
+  ['hours','weeks','days'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  update();
+</script>
+</body>
+</html>

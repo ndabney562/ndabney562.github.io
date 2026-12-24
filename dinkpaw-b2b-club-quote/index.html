@@ -1,0 +1,2253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dink &amp; Paw Co — Custom Pickleball Club &amp; League Bulk Apparel Quote Calculator</title>
+  <style>
+    :root {
+      --forest: #1B4332;
+      --forest-dark: #122E22;
+      --forest-mid: #2D6A4F;
+      --sage-bg: #F3F7F4;
+      --sage-surface: #E8F0EB;
+      --sage-border: #D2E1D7;
+      --amber: #D97706;
+      --amber-hover: #B45309;
+      --amber-soft: #FEF3C7;
+      --amber-border: #FCD34D;
+      --white: #FFFFFF;
+      --ink: #11241B;
+      --ink-muted: #4A6357;
+      --ink-subtle: #6B8277;
+      --success: #15803D;
+      --success-soft: #DCFCE7;
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 22px;
+      --shadow-sm: 0 2px 8px rgba(17, 36, 27, 0.05);
+      --shadow-md: 0 10px 28px rgba(17, 36, 27, 0.09);
+      --shadow-lg: 0 18px 42px rgba(17, 36, 27, 0.14);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--sage-bg);
+      color: var(--ink);
+      line-height: 1.5;
+      min-height: 100vh;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button, input, textarea {
+      font-family: inherit;
+    }
+
+    /* Header */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--sage-border);
+    }
+
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 3px 10px rgba(27, 67, 50, 0.25);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .brand-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--forest);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--amber);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      border: 1px solid var(--sage-border);
+      background: var(--white);
+      color: var(--forest);
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .nav-pill:hover {
+      background: var(--sage-surface);
+      border-color: var(--forest-mid);
+    }
+
+    .nav-pill--accent {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--white);
+    }
+
+    .nav-pill--accent:hover {
+      background: var(--forest-dark);
+      border-color: var(--forest-dark);
+    }
+
+    /* Container */
+    .container {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 48px;
+    }
+
+    /* Hero */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(135deg, var(--forest) 0%, var(--forest-dark) 100%);
+      color: var(--white);
+      border-radius: var(--radius-lg);
+      padding: 28px 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .hero-court-lines {
+      position: absolute;
+      right: -30px;
+      top: -20px;
+      width: 340px;
+      height: 260px;
+      opacity: 0.1;
+      pointer-events: none;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 1;
+      max-width: 760px;
+    }
+
+    .hero-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(217, 119, 6, 0.22);
+      border: 1px solid rgba(252, 211, 77, 0.4);
+      color: #FDE68A;
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .hero h1 {
+      margin: 0 0 10px;
+      font-size: clamp(1.55rem, 3.6vw, 2.3rem);
+      font-weight: 850;
+      line-height: 1.15;
+      letter-spacing: -0.025em;
+    }
+
+    .hero p {
+      margin: 0 0 18px;
+      font-size: 0.98rem;
+      color: #D8E6DD;
+      max-width: 640px;
+    }
+
+    .hero-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--white);
+    }
+
+    .hero-badge svg {
+      color: #FBBF24;
+      flex-shrink: 0;
+    }
+
+    /* Main Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (min-width: 940px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1.38fr) minmax(340px, 0.92fr);
+      }
+      .summary-column {
+        position: sticky;
+        top: 78px;
+      }
+    }
+
+    .config-column {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Card */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 26px;
+      height: 26px;
+      border-radius: 8px;
+      background: var(--sage-surface);
+      color: var(--forest);
+      font-size: 0.82rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .card-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: var(--ink);
+      letter-spacing: -0.015em;
+    }
+
+    .card-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    /* Garment Grid */
+    .garment-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .garment-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .garment-card {
+      position: relative;
+      text-align: left;
+      background: var(--sage-bg);
+      border: 2px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 15px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.16s ease, background 0.16s ease, box-shadow 0.16s ease, transform 0.14s ease;
+    }
+
+    .garment-card:hover {
+      border-color: var(--forest-mid);
+      transform: translateY(-1px);
+    }
+
+    .garment-card.is-selected {
+      background: var(--white);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.12);
+    }
+
+    .garment-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .garment-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: var(--white);
+      border: 1px solid var(--sage-border);
+      color: var(--forest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .garment-card.is-selected .garment-icon {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--white);
+    }
+
+    .garment-price-pill {
+      font-size: 0.85rem;
+      font-weight: 800;
+      color: var(--forest);
+      background: var(--sage-surface);
+      padding: 4px 9px;
+      border-radius: 999px;
+    }
+
+    .garment-card.is-selected .garment-price-pill {
+      background: var(--amber-soft);
+      color: var(--amber-hover);
+    }
+
+    .garment-name {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.25;
+    }
+
+    .garment-desc {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      line-height: 1.35;
+    }
+
+    .garment-range {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px dashed var(--sage-border);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-subtle);
+    }
+
+    /* Quantity Controls */
+    .qty-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .qty-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .qty-step-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--sage-border);
+      background: var(--sage-bg);
+      color: var(--forest);
+      font-size: 1.2rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .qty-step-btn:hover {
+      background: var(--sage-surface);
+      border-color: var(--forest);
+    }
+
+    .qty-number-input {
+      width: 84px;
+      height: 40px;
+      text-align: center;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--forest);
+      border: 2px solid var(--forest);
+      border-radius: 10px;
+      background: var(--white);
+      outline: none;
+    }
+
+    .qty-number-input:focus {
+      box-shadow: 0 0 0 3px rgba(217, 119, 6, 0.22);
+      border-color: var(--amber);
+    }
+
+    .qty-unit-label {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+    }
+
+    .qty-presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .preset-btn {
+      padding: 6px 11px;
+      border-radius: 999px;
+      border: 1px solid var(--sage-border);
+      background: var(--white);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--forest);
+      color: var(--forest);
+    }
+
+    .preset-btn.is-active {
+      background: var(--forest);
+      border-color: var(--forest);
+      color: var(--white);
+    }
+
+    .slider-wrap {
+      margin: 10px 0 6px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--sage-surface);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 3px solid var(--white);
+      box-shadow: 0 2px 8px rgba(17, 36, 27, 0.28);
+      cursor: pointer;
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--amber);
+      border: 3px solid var(--white);
+      box-shadow: 0 2px 8px rgba(17, 36, 27, 0.28);
+      cursor: pointer;
+    }
+
+    .slider-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      margin-top: 6px;
+    }
+
+    .tier-nudge {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: var(--radius-sm);
+      background: var(--amber-soft);
+      border: 1px solid var(--amber-border);
+      color: #92400E;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .tier-nudge.is-max {
+      background: var(--success-soft);
+      border-color: #86EFAC;
+      color: #166534;
+    }
+
+    .nudge-action-btn {
+      background: var(--amber);
+      color: var(--white);
+      border: none;
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .nudge-action-btn:hover {
+      background: var(--amber-hover);
+    }
+
+    /* Tier Table */
+    .tier-table-wrap {
+      margin-top: 16px;
+      overflow-x: auto;
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+    }
+
+    .tier-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+    }
+
+    .tier-table th {
+      text-align: left;
+      padding: 10px 12px;
+      background: var(--sage-bg);
+      color: var(--ink-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid var(--sage-border);
+    }
+
+    .tier-table td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--sage-surface);
+      vertical-align: middle;
+    }
+
+    .tier-table tbody tr {
+      cursor: pointer;
+      transition: background 0.14s ease;
+    }
+
+    .tier-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .tier-table tbody tr:hover {
+      background: #F7FAF8;
+    }
+
+    .tier-table tbody tr.is-active-tier {
+      background: #ECFDF5;
+    }
+
+    .tier-table tbody tr.is-active-tier td {
+      font-weight: 700;
+      color: var(--forest-dark);
+    }
+
+    .tier-name-cell {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .active-tier-pill {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: var(--white);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .tier-save-tag {
+      display: inline-block;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sage-surface);
+      color: var(--forest);
+      font-size: 0.74rem;
+      font-weight: 700;
+    }
+
+    .tier-table tbody tr.is-active-tier .tier-save-tag {
+      background: var(--forest);
+      color: var(--white);
+    }
+
+    /* Design Toggle */
+    .design-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 600px) {
+      .design-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .design-card {
+      text-align: left;
+      background: var(--sage-bg);
+      border: 2px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 15px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .design-card:hover {
+      border-color: var(--forest-mid);
+    }
+
+    .design-card.is-selected {
+      background: var(--white);
+      border-color: var(--forest);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.12);
+    }
+
+    .design-card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .design-title {
+      font-size: 0.94rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .free-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--success-soft);
+      color: var(--success);
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      flex-shrink: 0;
+    }
+
+    .design-desc {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+
+    /* Pro-Shop Profit Estimator */
+    .toggle-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--forest);
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-track {
+      width: 42px;
+      height: 24px;
+      background: var(--sage-border);
+      border-radius: 999px;
+      position: relative;
+      transition: background 0.18s ease;
+    }
+
+    .toggle-track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--white);
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+      transition: transform 0.18s ease;
+    }
+
+    .toggle-switch input:checked + .toggle-track {
+      background: var(--forest);
+    }
+
+    .toggle-switch input:checked + .toggle-track::after {
+      transform: translateX(18px);
+    }
+
+    .resale-body.is-hidden {
+      display: none;
+    }
+
+    .retail-input-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px;
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .currency-input-wrap {
+      display: flex;
+      align-items: center;
+      background: var(--white);
+      border: 2px solid var(--sage-border);
+      border-radius: 10px;
+      padding: 0 10px;
+      height: 40px;
+      transition: border-color 0.15s ease;
+    }
+
+    .currency-input-wrap:focus-within {
+      border-color: var(--amber);
+    }
+
+    .currency-prefix {
+      font-weight: 800;
+      color: var(--ink-muted);
+      margin-right: 4px;
+    }
+
+    .currency-input {
+      width: 78px;
+      border: none;
+      outline: none;
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: var(--forest);
+      background: transparent;
+    }
+
+    .profit-kpis {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 520px) {
+      .profit-kpis {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-box {
+      background: var(--sage-bg);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .kpi-box--highlight {
+      background: #ECFDF5;
+      border-color: #A7F3D0;
+    }
+
+    .kpi-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-size: 1.28rem;
+      font-weight: 850;
+      color: var(--forest);
+      letter-spacing: -0.02em;
+    }
+
+    .kpi-box--highlight .kpi-value {
+      color: var(--success);
+    }
+
+    .kpi-value.is-negative {
+      color: #B91C1C;
+    }
+
+    .margin-bar-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    .margin-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--sage-surface);
+      overflow: hidden;
+      display: flex;
+    }
+
+    .margin-bar-cost {
+      background: var(--forest);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    .margin-bar-profit {
+      background: var(--amber);
+      height: 100%;
+      transition: width 0.25s ease;
+    }
+
+    /* Summary Column */
+    .summary-card {
+      background: var(--white);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-md);
+    }
+
+    .summary-hero {
+      background: linear-gradient(145deg, var(--forest) 0%, var(--forest-dark) 100%);
+      color: var(--white);
+      padding: 20px 22px;
+    }
+
+    .summary-top-line {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .summary-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #B7D4C3;
+    }
+
+    .summary-tier-badge {
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--amber);
+      color: var(--white);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .summary-total {
+      font-size: 2.35rem;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      margin-bottom: 6px;
+    }
+
+    .summary-subline {
+      font-size: 0.86rem;
+      color: #D8E6DD;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .summary-savings-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: rgba(254, 243, 199, 0.18);
+      color: #FDE68A;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 700;
+    }
+
+    .summary-body {
+      padding: 20px 22px;
+    }
+
+    .breakdown-list {
+      list-style: none;
+      margin: 0 0 18px;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 0.86rem;
+    }
+
+    .breakdown-list li {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--sage-border);
+    }
+
+    .breakdown-list li:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .bd-key {
+      color: var(--ink-muted);
+      font-weight: 600;
+    }
+
+    .bd-val {
+      color: var(--ink);
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .bd-val--green {
+      color: var(--success);
+    }
+
+    /* Form */
+    .form-section-title {
+      margin: 0 0 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--sage-border);
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--forest);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 16px;
+    }
+
+    @media (min-width: 520px) {
+      .form-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 11px;
+      }
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.77rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    .field input,
+    .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1.5px solid var(--sage-border);
+      border-radius: 10px;
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: var(--sage-bg);
+      outline: none;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      border-color: var(--forest);
+      background: var(--white);
+      box-shadow: 0 0 0 3px rgba(27, 67, 50, 0.1);
+    }
+
+    .field textarea {
+      resize: vertical;
+      min-height: 70px;
+    }
+
+    /* Action Buttons */
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn {
+      width: 100%;
+      min-height: 46px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 800;
+      border: none;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.99);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: var(--white);
+      box-shadow: 0 4px 14px rgba(217, 119, 6, 0.3);
+    }
+
+    .btn-primary:hover {
+      background: var(--amber-hover);
+      box-shadow: 0 6px 18px rgba(180, 83, 9, 0.35);
+    }
+
+    .btn-secondary {
+      background: var(--forest);
+      color: var(--white);
+      box-shadow: 0 4px 12px rgba(27, 67, 50, 0.2);
+    }
+
+    .btn-secondary:hover {
+      background: var(--forest-dark);
+    }
+
+    .action-footnote {
+      margin: 12px 0 0;
+      font-size: 0.76rem;
+      color: var(--ink-subtle);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    /* Ecosystem / Free Tools Section */
+    .ecosystem {
+      margin-top: 32px;
+    }
+
+    .ecosystem-title {
+      margin: 0 0 14px;
+      font-size: 1.12rem;
+      font-weight: 850;
+      color: var(--forest);
+      letter-spacing: -0.015em;
+    }
+
+    .ecosystem-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 720px) {
+      .ecosystem-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .eco-card {
+      background: var(--white);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s ease, transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .eco-card:hover {
+      border-color: var(--forest);
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .eco-tag {
+      display: inline-block;
+      align-self: flex-start;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--sage-surface);
+      color: var(--forest);
+    }
+
+    .eco-tag--amber {
+      background: var(--amber-soft);
+      color: var(--amber-hover);
+    }
+
+    .eco-card h3 {
+      margin: 0;
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .eco-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    .eco-link-cta {
+      margin-top: auto;
+      padding-top: 8px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: var(--amber-hover);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Footer */
+    .footer {
+      margin-top: 34px;
+      padding-top: 18px;
+      border-top: 1px solid var(--sage-border);
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--ink-subtle);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 22px;
+      transform: translateX(-50%) translateY(20px);
+      background: var(--forest-dark);
+      color: var(--white);
+      padding: 13px 18px;
+      border-radius: 12px;
+      box-shadow: var(--shadow-lg);
+      font-size: 0.86rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 100;
+      max-width: calc(100vw - 32px);
+      border: 1px solid rgba(252, 211, 77, 0.35);
+      transition: opacity 0.22s ease, transform 0.22s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: #FBBF24;
+      flex-shrink: 0;
+    }
+  
+    /* Embed Widget */
+    .embed-widget {
+      margin: 0 auto 14px;
+      padding: 12px 14px;
+      background: var(--white, #FFFFFF);
+      border: 1px solid var(--sage-border, #D2E1D7);
+      border-radius: 10px;
+      text-align: left;
+    }
+    .embed-widget-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .embed-widget-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--forest, #1B4332);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .embed-widget-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .embed-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid var(--forest, #1B4332);
+      background: var(--forest, #1B4332);
+      color: #FFFFFF;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .embed-btn:hover {
+      background: var(--forest-dark, #122E22);
+    }
+    .embed-btn.is-copied {
+      background: #15803d;
+      border-color: #15803d;
+    }
+    .embed-btn-ghost {
+      background: var(--sage-bg, #F3F7F4);
+      color: var(--forest, #1B4332);
+      border-color: var(--sage-border, #D2E1D7);
+    }
+    .embed-btn-ghost:hover {
+      background: var(--sage-surface, #E8F0EB);
+    }
+    .embed-snippet-wrap {
+      margin-top: 10px;
+    }
+    .embed-snippet-wrap[hidden] {
+      display: none;
+    }
+    .embed-code-box {
+      width: 100%;
+      min-height: 76px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--ink, #11241B);
+      background: var(--sage-bg, #F3F7F4);
+      border: 1px solid var(--sage-border, #D2E1D7);
+      border-radius: 8px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    @media print {
+      .embed-widget { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-lockup">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="2.5" width="11" height="13.5" rx="5.5" stroke="#FDE68A" stroke-width="2" />
+            <path d="M9.5 16V21.5" stroke="#FDE68A" stroke-width="2.2" stroke-linecap="round" />
+            <circle cx="9.5" cy="9.2" r="2.1" fill="#FDE68A" />
+            <circle cx="18.2" cy="7.5" r="2.6" stroke="#FFFFFF" stroke-width="1.8" />
+            <circle cx="18.2" cy="7.5" r="0.7" fill="#FFFFFF" />
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">Dink &amp; Paw Co</span>
+          <span class="brand-sub">Club &amp; League B2B Bulk</span>
+        </div>
+      </div>
+      <div class="topbar-actions">
+        <a class="nav-pill" href="#club-tools">Free Club Tools</a>
+        <a class="nav-pill nav-pill--accent" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener noreferrer">Retail Shop</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <svg class="hero-court-lines" viewBox="0 0 340 260" fill="none" aria-hidden="true">
+        <rect x="16" y="16" width="308" height="228" rx="12" stroke="#FFFFFF" stroke-width="3" />
+        <line x1="170" y1="16" x2="170" y2="244" stroke="#FDE68A" stroke-width="3" stroke-dasharray="8 8" />
+        <line x1="112" y1="16" x2="112" y2="244" stroke="#FFFFFF" stroke-width="2.5" />
+        <line x1="228" y1="16" x2="228" y2="244" stroke="#FFFFFF" stroke-width="2.5" />
+        <line x1="16" y1="130" x2="112" y2="130" stroke="#FFFFFF" stroke-width="2.5" />
+        <line x1="228" y1="130" x2="324" y2="130" stroke="#FFFFFF" stroke-width="2.5" />
+      </svg>
+      <div class="hero-content">
+        <div class="hero-eyebrow">Custom Pickleball Club &amp; League Apparel</div>
+        <h1>Instant Bulk Apparel Quote Calculator for Clubs, Leagues &amp; Pro Shops</h1>
+        <p>Price out custom court tees and club hoodies in seconds with live volume tier discounts, zero setup fees, and a built-in pro-shop resale margin estimator.</p>
+        <div class="hero-badges">
+          <span class="hero-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            10-Unit Low Minimum
+          </span>
+          <span class="hero-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            $0 Setup &amp; Free Digital Proof
+          </span>
+          <span class="hero-badge">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            Mix Sizes Freely in Any Batch
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <!-- Left Configurator Column -->
+      <div class="config-column">
+        <!-- Step 1: Garment Style -->
+        <section class="card" aria-labelledby="step1-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">1</span>
+              <div>
+                <h2 class="card-title" id="step1-heading">Choose Garment Style</h2>
+                <p class="card-subtitle">Select your club blank. Unit prices update automatically with your quantity.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="garment-grid" id="garmentGrid" role="radiogroup" aria-label="Garment Style">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+        <!-- Step 2: Quantity & Tier Table -->
+        <section class="card" aria-labelledby="step2-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">2</span>
+              <div>
+                <h2 class="card-title" id="step2-heading">Batch Quantity &amp; Volume Tiers</h2>
+                <p class="card-subtitle">Minimum 10 units. Click any tier row or slide to see live bulk savings.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="qty-top-row">
+            <div class="qty-input-group">
+              <button type="button" class="qty-step-btn" id="qtyMinus" aria-label="Decrease quantity by 1">&minus;</button>
+              <input type="number" id="qtyInput" class="qty-number-input" min="10" max="150" value="25" aria-label="Order quantity" />
+              <button type="button" class="qty-step-btn" id="qtyPlus" aria-label="Increase quantity by 1">+</button>
+              <span class="qty-unit-label">units</span>
+            </div>
+
+            <div class="qty-presets" id="qtyPresets" aria-label="Quick quantity presets">
+              <button type="button" class="preset-btn" data-qty="15">15</button>
+              <button type="button" class="preset-btn" data-qty="25">25</button>
+              <button type="button" class="preset-btn" data-qty="50">50</button>
+              <button type="button" class="preset-btn" data-qty="100">100</button>
+              <button type="button" class="preset-btn" data-qty="150">150</button>
+            </div>
+          </div>
+
+          <div class="slider-wrap">
+            <input type="range" id="qtySlider" min="10" max="150" step="1" value="25" aria-label="Quantity slider from 10 to 150 units" />
+            <div class="slider-ticks">
+              <span>10 (Starter)</span>
+              <span>25 (League)</span>
+              <span>50 (Tournament)</span>
+              <span>100+ (Pro Shop)</span>
+              <span>150</span>
+            </div>
+          </div>
+
+          <div class="tier-nudge" id="tierNudge" aria-live="polite"></div>
+
+          <div class="tier-table-wrap">
+            <table class="tier-table" aria-label="Bulk pricing tiers">
+              <thead>
+                <tr>
+                  <th>Tier</th>
+                  <th>Quantity</th>
+                  <th>Unit Price</th>
+                  <th>Savings / Unit</th>
+                </tr>
+              </thead>
+              <tbody id="tierTableBody">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Step 3: Design Option -->
+        <section class="card" aria-labelledby="step3-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">3</span>
+              <div>
+                <h2 class="card-title" id="step3-heading">Artwork &amp; Branding Option</h2>
+                <p class="card-subtitle">Both options include free setup and a digital mockup proof before printing.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="design-grid" id="designGrid" role="radiogroup" aria-label="Design Option">
+            <button type="button" class="design-card is-selected" data-design="cobranded" role="radio" aria-checked="true">
+              <div class="design-card-head">
+                <span class="design-title">Co-Branded Dink &amp; Paw + Club Name</span>
+                <span class="free-pill">Free Setup</span>
+              </div>
+              <span class="design-desc">Pair our signature pickleball &amp; pup artwork with your club name, city, or league season.</span>
+            </button>
+
+            <button type="button" class="design-card" data-design="custom" role="radio" aria-checked="false">
+              <div class="design-card-head">
+                <span class="design-title">Full Custom Club Logo Upload</span>
+                <span class="free-pill">Free Setup</span>
+              </div>
+              <span class="design-desc">Send your PNG, SVG, or AI club crest after requesting your quote—zero art or screen fees.</span>
+            </button>
+          </div>
+        </section>
+
+        <!-- Step 4: Pro-Shop Resale Profit Estimator -->
+        <section class="card" aria-labelledby="step4-heading">
+          <div class="card-header">
+            <div class="card-title-wrap">
+              <span class="step-badge">4</span>
+              <div>
+                <h2 class="card-title" id="step4-heading">Pro-Shop Resale Profit Estimator</h2>
+                <p class="card-subtitle">Optional: model your club's net profit and margin when selling in your pro shop or tournament tent.</p>
+              </div>
+            </div>
+            <label class="toggle-switch">
+              <input type="checkbox" id="resaleToggle" checked />
+              <span class="toggle-track" aria-hidden="true"></span>
+              <span>Include</span>
+            </label>
+          </div>
+
+          <div class="resale-body" id="resaleBody">
+            <div class="retail-input-row">
+              <div>
+                <div style="font-size:0.86rem;font-weight:800;color:var(--ink);">Target Club Retail Price</div>
+                <div style="font-size:0.77rem;color:var(--ink-muted);" id="retailHint">Default: $32 for tees / $54 for hoodies</div>
+              </div>
+              <div class="currency-input-wrap">
+                <span class="currency-prefix">$</span>
+                <input type="number" id="retailPriceInput" class="currency-input" min="1" max="200" step="1" value="32" aria-label="Target retail price in dollars" />
+              </div>
+            </div>
+
+            <div class="profit-kpis">
+              <div class="kpi-box kpi-box--highlight">
+                <div class="kpi-label">Club Net Profit</div>
+                <div class="kpi-value" id="kpiNetProfit">$0.00</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Gross Margin %</div>
+                <div class="kpi-value" id="kpiMarginPct">0%</div>
+              </div>
+              <div class="kpi-box">
+                <div class="kpi-label">Profit / Unit</div>
+                <div class="kpi-value" id="kpiProfitUnit">$0.00</div>
+              </div>
+            </div>
+
+            <div class="margin-bar-label">
+              <span id="barCostLabel">Batch Cost: $0</span>
+              <span id="barRevLabel">Est. Retail Revenue: $0</span>
+            </div>
+            <div class="margin-bar" aria-hidden="true">
+              <div class="margin-bar-cost" id="barCostFill" style="width:55%;"></div>
+              <div class="margin-bar-profit" id="barProfitFill" style="width:45%;"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Sticky Summary & Action Column -->
+      <aside class="summary-column" aria-label="Live Quote Summary and Submission">
+        <div class="summary-card">
+          <div class="summary-hero">
+            <div class="summary-top-line">
+              <span class="summary-label">Estimated Batch Total</span>
+              <span class="summary-tier-badge" id="sumTierBadge">League Run</span>
+            </div>
+            <div class="summary-total" id="sumBatchTotal">$475.00</div>
+            <div class="summary-subline">
+              <span id="sumUnitLine">$19.00 / unit &times; 25 units</span>
+              <span class="summary-savings-pill" id="sumSavingsPill">Save $50.00</span>
+            </div>
+          </div>
+
+          <div class="summary-body">
+            <ul class="breakdown-list">
+              <li>
+                <span class="bd-key">Garment</span>
+                <span class="bd-val" id="sumGarment">Performance Dry-Fit Court Tee</span>
+              </li>
+              <li>
+                <span class="bd-key">Design Option</span>
+                <span class="bd-val" id="sumDesign">Co-Branded Dink &amp; Paw + Club Name</span>
+              </li>
+              <li>
+                <span class="bd-key">Artwork &amp; Setup Fee</span>
+                <span class="bd-val bd-val--green">$0.00 (Free)</span>
+              </li>
+              <li id="sumProfitRow">
+                <span class="bd-key">Est. Pro-Shop Net Profit</span>
+                <span class="bd-val bd-val--green" id="sumResaleProfit">$325.00 (40.6%)</span>
+              </li>
+            </ul>
+
+            <h3 class="form-section-title">Your Club Details (Pre-fills Your Quote)</h3>
+            <div class="form-grid">
+              <div class="field">
+                <label for="clubName">Club or League Name</label>
+                <input type="text" id="clubName" placeholder="e.g., Oak Ridge Pickleball Club" autocomplete="organization" />
+              </div>
+
+              <div class="form-grid-2">
+                <div class="field">
+                  <label for="contactName">Contact Name</label>
+                  <input type="text" id="contactName" placeholder="e.g., Alex Morgan" autocomplete="name" />
+                </div>
+                <div class="field">
+                  <label for="eventDate">Event / League Date</label>
+                  <input type="date" id="eventDate" />
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="sizeNotes">Size Breakdown &amp; Color Notes</label>
+                <textarea id="sizeNotes" placeholder="e.g., 5 S, 10 M, 8 L, 2 XL — Forest Green or Heather Gray"></textarea>
+              </div>
+            </div>
+
+            <div class="action-stack">
+              <a id="emailQuoteBtn" class="btn btn-primary" href="mailto:dinkpawco@gmail.com">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
+                Email Quote Request
+              </a>
+
+              <button type="button" id="copyDmBtn" class="btn btn-secondary">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                Copy Quote Summary for IG/FB DM
+              </button>
+            </div>
+
+            <p class="action-footnote">
+              Sends to <strong>dinkpawco@gmail.com</strong> or paste directly to <strong>@dinkpawco</strong> on Instagram &amp; Facebook. No payment required to request your free mockup.
+            </p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Storefront & Free Club Tools -->
+    <section class="ecosystem" id="club-tools" aria-labelledby="eco-heading">
+      <h2 class="ecosystem-title" id="eco-heading">Shop Retail &amp; Free Pickleball Club Tools</h2>
+      <div class="ecosystem-grid">
+        <a class="eco-card" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener noreferrer">
+          <span class="eco-tag eco-tag--amber">Retail Shop</span>
+          <h3>Dink &amp; Paw Co on Etsy</h3>
+          <p>Browse our ready-to-ship dog-lover &amp; pickleball tees, hoodies, and instant-download club printables.</p>
+          <span class="eco-link-cta">Visit dinkpawco.etsy.com &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://ndabney562.github.io/courtgrid-pickleball/" target="_blank" rel="noopener noreferrer">
+          <span class="eco-tag">Free Club Tool</span>
+          <h3>CourtGrid Pickleball Scheduler</h3>
+          <p>Run smooth open-play court rotations, round-robins, and mixer matchups for your club in seconds.</p>
+          <span class="eco-link-cta">Open CourtGrid Pickleball &rarr;</span>
+        </a>
+
+        <a class="eco-card" href="https://ndabney562.github.io/courtgrid-bracket/" target="_blank" rel="noopener noreferrer">
+          <span class="eco-tag">Free Club Tool</span>
+          <h3>CourtGrid Tournament Bracket</h3>
+          <p>Generate clean single-elimination tournament brackets for league playoffs and charity mixers.</p>
+          <span class="eco-link-cta">Open CourtGrid Bracket &rarr;</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+
+      <div class="embed-widget" id="embed-widget">
+        <div class="embed-widget-bar">
+          <span class="embed-widget-title">&lt;/&gt; Embed This Free Tool on Your Site</span>
+          <div class="embed-widget-actions">
+            <button type="button" class="embed-btn embed-btn-ghost" id="btn-toggle-embed" aria-expanded="false" aria-controls="embed-snippet-wrap">Show Embed Code</button>
+            <button type="button" class="embed-btn" id="btn-copy-embed">Copy Embed Code</button>
+          </div>
+        </div>
+        <div class="embed-snippet-wrap" id="embed-snippet-wrap" hidden>
+          <textarea class="embed-code-box" id="embed-code-box" readonly aria-label="Embed HTML code">&lt;iframe src=&quot;https://ndabney562.github.io/dinkpaw-b2b-club-quote/&quot; width=&quot;100%&quot; height=&quot;760&quot; style=&quot;border:1px solid #e2e8f0;border-radius:12px;&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;font-size:12px;text-align:center;&quot;&gt;Custom Pickleball Club Apparel Quote Tool by &lt;a href=&quot;https://dinkpawco.etsy.com&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;Dink &amp;amp; Paw Co&lt;/a&gt;&lt;/p&gt;</textarea>
+        </div>
+      </div>
+
+      Dink &amp; Paw Co &bull; Custom Pickleball Club &amp; League Apparel &bull; DM <strong>@dinkpawco</strong> or email <strong>dinkpawco@gmail.com</strong>
+    </footer>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastMessage">Quote copied!</span>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var TIERS = [
+        { id: "starter", name: "Club Starter", min: 10, max: 24, rangeLabel: "10–24 units" },
+        { id: "league", name: "League Run", min: 25, max: 49, rangeLabel: "25–49 units" },
+        { id: "tournament", name: "Tournament Pack", min: 50, max: 99, rangeLabel: "50–99 units" },
+        { id: "proshop", name: "Facility Pro Shop", min: 100, max: Infinity, rangeLabel: "100+ units" }
+      ];
+
+      var GARMENTS = [
+        {
+          id: "dryfit-tee",
+          name: "Performance Dry-Fit Court Tee",
+          shortDesc: "Moisture-wicking athletic poly built for long tournament days.",
+          prices: [21.0, 19.0, 17.0, 15.5],
+          defaultRetail: 32,
+          category: "tee",
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/></svg>'
+        },
+        {
+          id: "cotton-tee",
+          name: "Soft Ring-Spun Cotton Club Tee",
+          shortDesc: "Ultra-soft everyday crew favorite for club socials & post-match hangs.",
+          prices: [18.0, 16.0, 14.5, 13.0],
+          defaultRetail: 32,
+          category: "tee",
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20.38 3.46 16 2a4 4 0 0 1-8 0L3.62 3.46a2 2 0 0 0-1.34 2.23l.58 3.47a1 1 0 0 0 .99.84H6v10c0 1.1.9 2 2 2h8a2 2 0 0 0 2-2V10h2.15a1 1 0 0 0 .99-.84l.58-3.47a2 2 0 0 0-1.34-2.23z"/><path d="M9 12h6"/></svg>'
+        },
+        {
+          id: "club-hoodie",
+          name: "Midweight Club Hoodie",
+          shortDesc: "Cozy fleece pullover ideal for brisk morning warmups & pro shops.",
+          prices: [34.0, 31.0, 28.5, 26.0],
+          defaultRetail: 54,
+          category: "hoodie",
+          icon: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7.5 9.5 4h5L18 7.5l3 2.5-1.8 3.2L17 12v8a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-8l-2.2 1.2L3 10l3-2.5z"/><path d="M10 4v4a2 2 0 0 0 4 0V4"/><path d="M9 15h6v3H9z"/></svg>'
+        }
+      ];
+
+      var DESIGNS = {
+        cobranded: "Co-Branded Dink & Paw + Club Name (Free setup)",
+        custom: "Full Custom Club Logo Upload (Free setup)"
+      };
+
+      var state = {
+        garmentId: "dryfit-tee",
+        qty: 25,
+        design: "cobranded",
+        includeResale: true,
+        retailPrice: 32,
+        retailCustomized: false
+      };
+
+      var els = {
+        garmentGrid: document.getElementById("garmentGrid"),
+        qtyInput: document.getElementById("qtyInput"),
+        qtySlider: document.getElementById("qtySlider"),
+        qtyMinus: document.getElementById("qtyMinus"),
+        qtyPlus: document.getElementById("qtyPlus"),
+        qtyPresets: document.getElementById("qtyPresets"),
+        tierNudge: document.getElementById("tierNudge"),
+        tierTableBody: document.getElementById("tierTableBody"),
+        designGrid: document.getElementById("designGrid"),
+        resaleToggle: document.getElementById("resaleToggle"),
+        resaleBody: document.getElementById("resaleBody"),
+        retailPriceInput: document.getElementById("retailPriceInput"),
+        retailHint: document.getElementById("retailHint"),
+        kpiNetProfit: document.getElementById("kpiNetProfit"),
+        kpiMarginPct: document.getElementById("kpiMarginPct"),
+        kpiProfitUnit: document.getElementById("kpiProfitUnit"),
+        barCostLabel: document.getElementById("barCostLabel"),
+        barRevLabel: document.getElementById("barRevLabel"),
+        barCostFill: document.getElementById("barCostFill"),
+        barProfitFill: document.getElementById("barProfitFill"),
+        sumTierBadge: document.getElementById("sumTierBadge"),
+        sumBatchTotal: document.getElementById("sumBatchTotal"),
+        sumUnitLine: document.getElementById("sumUnitLine"),
+        sumSavingsPill: document.getElementById("sumSavingsPill"),
+        sumGarment: document.getElementById("sumGarment"),
+        sumDesign: document.getElementById("sumDesign"),
+        sumProfitRow: document.getElementById("sumProfitRow"),
+        sumResaleProfit: document.getElementById("sumResaleProfit"),
+        clubName: document.getElementById("clubName"),
+        contactName: document.getElementById("contactName"),
+        eventDate: document.getElementById("eventDate"),
+        sizeNotes: document.getElementById("sizeNotes"),
+        emailQuoteBtn: document.getElementById("emailQuoteBtn"),
+        copyDmBtn: document.getElementById("copyDmBtn"),
+        toast: document.getElementById("toast"),
+        toastMessage: document.getElementById("toastMessage")
+      };
+
+      var toastTimer = null;
+
+      function fmtMoney(n) {
+        var sign = n < 0 ? "-" : "";
+        return sign + "$" + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function getGarment() {
+        for (var i = 0; i < GARMENTS.length; i++) {
+          if (GARMENTS[i].id === state.garmentId) return GARMENTS[i];
+        }
+        return GARMENTS[0];
+      }
+
+      function getTierIndex(qty) {
+        for (var i = 0; i < TIERS.length; i++) {
+          if (qty >= TIERS[i].min && qty <= TIERS[i].max) return i;
+        }
+        return 0;
+      }
+
+      function clampQty(val) {
+        var n = parseInt(val, 10);
+        if (isNaN(n) || n < 10) return 10;
+        if (n > 150) return 150;
+        return n;
+      }
+
+      function showToast(msg) {
+        els.toastMessage.textContent = msg;
+        els.toast.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove("is-visible");
+        }, 3800);
+      }
+
+      function buildQuoteText() {
+        var g = getGarment();
+        var tierIdx = getTierIndex(state.qty);
+        var tier = TIERS[tierIdx];
+        var unitPrice = g.prices[tierIdx];
+        var batchTotal = unitPrice * state.qty;
+        var baseSavings = (g.prices[0] - unitPrice) * state.qty;
+
+        var club = els.clubName.value.trim() || "[Club / League Name]";
+        var contact = els.contactName.value.trim() || "[Contact Name]";
+        var eventDate = els.eventDate.value.trim() || "TBD";
+        var notes = els.sizeNotes.value.trim() || "Will share size breakdown after proof";
+
+        var lines = [
+          "DINK & PAW CO — BULK APPAREL QUOTE REQUEST",
+          "------------------------------------------",
+          "Club / League: " + club,
+          "Contact Name: " + contact,
+          "Target Event / League Date: " + eventDate,
+          "",
+          "ORDER CONFIGURATION",
+          "Garment: " + g.name,
+          "Quantity: " + state.qty + " units (" + tier.name + " tier)",
+          "Unit Price: " + fmtMoney(unitPrice),
+          "Artwork Option: " + DESIGNS[state.design],
+          "Setup Fee: $0.00 (Free)",
+          "Estimated Batch Total: " + fmtMoney(batchTotal) + (baseSavings > 0 ? " (Saves " + fmtMoney(baseSavings) + " vs. Starter tier)" : ""),
+          ""
+        ];
+
+        if (state.includeResale && state.retailPrice > 0) {
+          var retailRev = state.retailPrice * state.qty;
+          var netProfit = retailRev - batchTotal;
+          var marginPct = (netProfit / retailRev) * 100;
+          lines.push("PRO-SHOP RESALE ESTIMATE");
+          lines.push("Target Retail Price: " + fmtMoney(state.retailPrice) + " / unit");
+          lines.push("Est. Club Net Profit: " + fmtMoney(netProfit) + " (" + marginPct.toFixed(1) + "% margin)");
+          lines.push("");
+        }
+
+        lines.push("SIZE BREAKDOWN & NOTES");
+        lines.push(notes);
+        lines.push("");
+        lines.push("Ready for a free digital mockup & final turnaround confirmation!");
+
+        return lines.join("\n");
+      }
+
+      function updateMailtoHref() {
+        var g = getGarment();
+        var club = els.clubName.value.trim();
+        var subject = "Bulk Quote Request: " + state.qty + "x " + g.name + (club ? " — " + club : "");
+        var body = buildQuoteText();
+        els.emailQuoteBtn.href = "mailto:dinkpawco@gmail.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+      }
+
+      function renderGarments(tierIdx) {
+        var html = "";
+        for (var i = 0; i < GARMENTS.length; i++) {
+          var g = GARMENTS[i];
+          var selected = g.id === state.garmentId;
+          var currentPrice = g.prices[tierIdx];
+          html +=
+            '<button type="button" class="garment-card' + (selected ? " is-selected" : "") + '" data-garment="' + g.id + '" role="radio" aria-checked="' + (selected ? "true" : "false") + '">' +
+              '<div class="garment-card-top">' +
+                '<div class="garment-icon" aria-hidden="true">' + g.icon + '</div>' +
+                '<span class="garment-price-pill">' + fmtMoney(currentPrice) + '/ea</span>' +
+              '</div>' +
+              '<div class="garment-name">' + g.name + '</div>' +
+              '<div class="garment-desc">' + g.shortDesc + '</div>' +
+              '<div class="garment-range">' + fmtMoney(g.prices[0]) + ' down to ' + fmtMoney(g.prices[3]) + '</div>' +
+            '</button>';
+        }
+        els.garmentGrid.innerHTML = html;
+      }
+
+      function renderTierTable(garment, activeIdx) {
+        var basePrice = garment.prices[0];
+        var html = "";
+        for (var i = 0; i < TIERS.length; i++) {
+          var t = TIERS[i];
+          var price = garment.prices[i];
+          var diff = basePrice - price;
+          var isActive = i === activeIdx;
+          html +=
+            '<tr class="' + (isActive ? "is-active-tier" : "") + '" data-tier-min="' + t.min + '" title="Click to set quantity to ' + t.min + ' units">' +
+              '<td><div class="tier-name-cell"><span>' + t.name + '</span>' + (isActive ? '<span class="active-tier-pill">Active</span>' : "") + '</div></td>' +
+              '<td>' + t.rangeLabel + '</td>' +
+              '<td>' + fmtMoney(price) + '</td>' +
+              '<td><span class="tier-save-tag">' + (diff > 0 ? "Save " + fmtMoney(diff) + "/ea" : "Base Rate") + '</span></td>' +
+            '</tr>';
+        }
+        els.tierTableBody.innerHTML = html;
+      }
+
+      function renderNudge(garment, activeIdx) {
+        if (activeIdx < TIERS.length - 1) {
+          var nextTier = TIERS[activeIdx + 1];
+          var needed = nextTier.min - state.qty;
+          var savePerUnit = garment.prices[activeIdx] - garment.prices[activeIdx + 1];
+          els.tierNudge.className = "tier-nudge";
+          els.tierNudge.innerHTML =
+            '<span>Add <strong>' + needed + ' more ' + (needed === 1 ? "unit" : "units") + '</strong> to unlock <strong>' + nextTier.name + '</strong> (' + fmtMoney(garment.prices[activeIdx + 1]) + '/ea — save ' + fmtMoney(savePerUnit) + '/unit).</span>' +
+            '<button type="button" class="nudge-action-btn" data-jump-qty="' + nextTier.min + '">Jump to ' + nextTier.min + '</button>';
+        } else {
+          els.tierNudge.className = "tier-nudge is-max";
+          els.tierNudge.innerHTML =
+            '<span>Top <strong>Facility Pro Shop</strong> tier unlocked — saving <strong>' + fmtMoney(garment.prices[0] - garment.prices[3]) + '/unit</strong> off base pricing!</span>';
+        }
+      }
+
+      function renderAll() {
+        var g = getGarment();
+        var tierIdx = getTierIndex(state.qty);
+        var tier = TIERS[tierIdx];
+        var unitPrice = g.prices[tierIdx];
+        var batchTotal = unitPrice * state.qty;
+        var baseSavings = (g.prices[0] - unitPrice) * state.qty;
+
+        // Sync inputs
+        if (document.activeElement !== els.qtyInput) {
+          els.qtyInput.value = state.qty;
+        }
+        els.qtySlider.value = state.qty;
+
+        // Preset buttons
+        var presetBtns = els.qtyPresets.querySelectorAll(".preset-btn");
+        for (var p = 0; p < presetBtns.length; p++) {
+          var pq = parseInt(presetBtns[p].getAttribute("data-qty"), 10);
+          presetBtns[p].classList.toggle("is-active", pq === state.qty);
+        }
+
+        // Garments & Tier Table & Nudge
+        renderGarments(tierIdx);
+        renderTierTable(g, tierIdx);
+        renderNudge(g, tierIdx);
+
+        // Design cards
+        var designBtns = els.designGrid.querySelectorAll(".design-card");
+        for (var d = 0; d < designBtns.length; d++) {
+          var isSel = designBtns[d].getAttribute("data-design") === state.design;
+          designBtns[d].classList.toggle("is-selected", isSel);
+          designBtns[d].setAttribute("aria-checked", isSel ? "true" : "false");
+        }
+
+        // Resale Profit Estimator
+        els.resaleBody.classList.toggle("is-hidden", !state.includeResale);
+        els.sumProfitRow.style.display = state.includeResale ? "flex" : "none";
+        els.retailHint.textContent = "Recommended: $" + g.defaultRetail + " for " + (g.category === "hoodie" ? "hoodies" : "tees");
+
+        var retail = parseFloat(state.retailPrice);
+        if (isNaN(retail) || retail < 0) retail = 0;
+        var retailRev = retail * state.qty;
+        var netProfit = retailRev - batchTotal;
+        var profitPerUnit = retail - unitPrice;
+        var marginPct = retail > 0 ? (profitPerUnit / retail) * 100 : 0;
+
+        els.kpiNetProfit.textContent = fmtMoney(netProfit);
+        els.kpiNetProfit.classList.toggle("is-negative", netProfit < 0);
+        els.kpiMarginPct.textContent = (retail > 0 ? marginPct.toFixed(1) : "0.0") + "%";
+        els.kpiMarginPct.classList.toggle("is-negative", marginPct < 0);
+        els.kpiProfitUnit.textContent = fmtMoney(profitPerUnit);
+        els.kpiProfitUnit.classList.toggle("is-negative", profitPerUnit < 0);
+
+        els.barCostLabel.textContent = "Batch Cost: " + fmtMoney(batchTotal);
+        els.barRevLabel.textContent = "Est. Retail Revenue: " + fmtMoney(retailRev);
+
+        var costPct = 100;
+        var profPct = 0;
+        if (retailRev > 0 && netProfit > 0) {
+          costPct = Math.max(0, Math.min(100, (batchTotal / retailRev) * 100));
+          profPct = 100 - costPct;
+        }
+        els.barCostFill.style.width = costPct.toFixed(1) + "%";
+        els.barProfitFill.style.width = profPct.toFixed(1) + "%";
+
+        // Summary Card
+        els.sumTierBadge.textContent = tier.name;
+        els.sumBatchTotal.textContent = fmtMoney(batchTotal);
+        els.sumUnitLine.textContent = fmtMoney(unitPrice) + " / unit × " + state.qty + " units";
+
+        if (baseSavings > 0) {
+          els.sumSavingsPill.style.display = "inline-flex";
+          els.sumSavingsPill.textContent = "Save " + fmtMoney(baseSavings);
+        } else {
+          els.sumSavingsPill.style.display = "none";
+        }
+
+        els.sumGarment.textContent = g.name;
+        els.sumDesign.textContent = state.design === "cobranded" ? "Co-Branded + Club Name" : "Full Custom Club Logo";
+        els.sumResaleProfit.textContent = fmtMoney(netProfit) + " (" + (retail > 0 ? marginPct.toFixed(1) : "0.0") + "%)";
+
+        updateMailtoHref();
+      }
+
+      // Event Delegation & Listeners
+      els.garmentGrid.addEventListener("click", function (e) {
+        var btn = e.target.closest(".garment-card");
+        if (!btn) return;
+        var prevGarment = getGarment();
+        var nextId = btn.getAttribute("data-garment");
+        if (!nextId) return;
+        state.garmentId = nextId;
+        var nextGarment = getGarment();
+        if (!state.retailCustomized || prevGarment.category !== nextGarment.category) {
+          state.retailPrice = nextGarment.defaultRetail;
+          state.retailCustomized = false;
+          els.retailPriceInput.value = state.retailPrice;
+        }
+        renderAll();
+      });
+
+      els.qtySlider.addEventListener("input", function () {
+        state.qty = clampQty(els.qtySlider.value);
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.qtyInput.addEventListener("input", function () {
+        var raw = parseInt(els.qtyInput.value, 10);
+        if (!isNaN(raw)) {
+          state.qty = clampQty(raw);
+          renderAll();
+        }
+      });
+
+      els.qtyInput.addEventListener("blur", function () {
+        state.qty = clampQty(els.qtyInput.value);
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.qtyMinus.addEventListener("click", function () {
+        state.qty = clampQty(state.qty - 1);
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.qtyPlus.addEventListener("click", function () {
+        state.qty = clampQty(state.qty + 1);
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.qtyPresets.addEventListener("click", function (e) {
+        var btn = e.target.closest(".preset-btn");
+        if (!btn) return;
+        state.qty = clampQty(btn.getAttribute("data-qty"));
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.tierTableBody.addEventListener("click", function (e) {
+        var row = e.target.closest("tr[data-tier-min]");
+        if (!row) return;
+        state.qty = clampQty(row.getAttribute("data-tier-min"));
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.tierNudge.addEventListener("click", function (e) {
+        var btn = e.target.closest("button[data-jump-qty]");
+        if (!btn) return;
+        state.qty = clampQty(btn.getAttribute("data-jump-qty"));
+        els.qtyInput.value = state.qty;
+        renderAll();
+      });
+
+      els.designGrid.addEventListener("click", function (e) {
+        var btn = e.target.closest(".design-card");
+        if (!btn) return;
+        state.design = btn.getAttribute("data-design") || "cobranded";
+        renderAll();
+      });
+
+      els.resaleToggle.addEventListener("change", function () {
+        state.includeResale = !!els.resaleToggle.checked;
+        renderAll();
+      });
+
+      els.retailPriceInput.addEventListener("input", function () {
+        var val = parseFloat(els.retailPriceInput.value);
+        state.retailPrice = isNaN(val) ? 0 : val;
+        state.retailCustomized = true;
+        renderAll();
+      });
+
+      [els.clubName, els.contactName, els.eventDate, els.sizeNotes].forEach(function (field) {
+        field.addEventListener("input", updateMailtoHref);
+        field.addEventListener("change", updateMailtoHref);
+      });
+
+      els.copyDmBtn.addEventListener("click", function () {
+        var text = buildQuoteText();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("Quote copied! Paste it in a DM to @dinkpawco on Instagram or Facebook.");
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      });
+
+      function fallbackCopy(text) {
+        var ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Quote copied! Paste it in a DM to @dinkpawco on Instagram or Facebook.");
+        } catch (err) {
+          showToast("Unable to copy automatically — please use Email Quote Request instead.");
+        }
+        document.body.removeChild(ta);
+      }
+
+      renderAll();
+    
+      // Embed This Free Tool Widget
+      (function initEmbedWidget() {
+        var embedCode = "<iframe src=\"https://ndabney562.github.io/dinkpaw-b2b-club-quote/\" width=\"100%\" height=\"760\" style=\"border:1px solid #e2e8f0;border-radius:12px;\" loading=\"lazy\"></iframe>\n<p style=\"font-size:12px;text-align:center;\">Custom Pickleball Club Apparel Quote Tool by <a href=\"https://dinkpawco.etsy.com\" target=\"_blank\" rel=\"noopener\">Dink &amp; Paw Co</a></p>";
+        var toggleBtn = document.getElementById('btn-toggle-embed');
+        var copyBtn = document.getElementById('btn-copy-embed');
+        var wrap = document.getElementById('embed-snippet-wrap');
+        var box = document.getElementById('embed-code-box');
+        if (!copyBtn || !box) return;
+        box.value = embedCode;
+
+        if (toggleBtn && wrap) {
+          toggleBtn.addEventListener('click', function () {
+            var isHidden = wrap.hasAttribute('hidden');
+            if (isHidden) {
+              wrap.removeAttribute('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'true');
+              toggleBtn.textContent = 'Hide Embed Code';
+              box.select();
+            } else {
+              wrap.setAttribute('hidden', '');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.textContent = 'Show Embed Code';
+            }
+          });
+        }
+
+        var resetTimer = null;
+        function markCopied() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            copyBtn.textContent = 'Copy Embed Code';
+            copyBtn.classList.remove('is-copied');
+          }, 2200);
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            markCopied();
+          } catch (e) {
+            if (wrap) wrap.removeAttribute('hidden');
+            box.select();
+          }
+          document.body.removeChild(ta);
+        }
+
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(embedCode).then(markCopied, function () {
+              fallbackCopy(embedCode);
+            });
+          } else {
+            fallbackCopy(embedCode);
+          }
+        });
+      })();
+
+    })();
+  </script>
+</body>
+</html>

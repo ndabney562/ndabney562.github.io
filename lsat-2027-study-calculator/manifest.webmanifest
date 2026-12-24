@@ -1,0 +1,21 @@
+{
+  "name": "LSAT 2027 Dual-Format Pacing & Blind Review Gap Calculator (",
+  "short_name": "LSAT 2027 Dual-Format Pa",
+  "description": "Diagnose your Timed vs. Blind Review score gap, compare Jan\u2013Jun 2027 vs. Aug 2027+ section timing (52m RC / 45m LR), and track official 2027 LSAC deadlines.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

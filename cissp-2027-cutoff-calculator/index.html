@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CISSP April 15, 2027 Outline Refresh Cutoff &amp; Domain Weight Calculator</title>
+  <meta name="description" content="Free offline calculator to check whether your CISSP exam date falls under the 2024 outline (through April 14, 2027) or the revised ISC2 April 15, 2027 outline, with exact 8-domain weight shifts.">
+  <meta property="og:title" content="CISSP April 15, 2027 Cutoff &amp; Domain Weight Calculator">
+  <meta property="og:description" content="Verify your CISSP outline version and 8-domain study hour split before the April 15, 2027 ISC2 refresh.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CISSP April 15, 2027 Outline Refresh Calculator",
+    "applicationCategory": "EducationalApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg: #0b1120; --card: #172033; --accent: #3b82f6; --gold: #f59e0b; --text: #f8fafc; --muted: #94a3b8; --border: #2c3b55; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding: 24px 16px; }
+    .wrap { max-width: 800px; margin: 0 auto; }
+    .badge { display: inline-block; background: rgba(59,130,246,0.18); color: #60a5fa; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
+    h1 { font-size: 28px; margin: 10px 0 8px; line-height: 1.2; }
+    p.sub { color: var(--muted); margin: 0 0 22px; font-size: 15px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
+    input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid var(--border); background: #0b1120; color: var(--text); font-size: 15px; }
+    button { margin-top: 16px; width: 100%; padding: 12px 16px; border: none; border-radius: 8px; background: var(--accent); color: #ffffff; font-weight: 800; font-size: 16px; cursor: pointer; }
+    button:hover { opacity: 0.92; }
+    .result { display: none; border-left: 4px solid var(--accent); }
+    .result.gold { border-left-color: var(--gold); }
+    .verdict { font-size: 20px; font-weight: 800; margin: 0 0 8px; }
+    .meta { color: var(--muted); font-size: 14px; margin: 0 0 14px; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+    .cta { display: inline-block; padding: 10px 16px; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 14px; }
+    .cta-primary { background: var(--accent); color: #ffffff; }
+    .cta-secondary { background: transparent; border: 1px solid var(--accent); color: #93c5fd; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: #94a3b8; font-weight: 600; }
+    footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">ISC2 April 15, 2027 Refresh • 100% Offline</span>
+    <h1>CISSP 2027 Outline Cutoff &amp; Study Allocation Calculator</h1>
+    <p class="sub">ISC2 switches to the revised CISSP exam outline on <strong>April 15, 2027</strong>. Enter your target exam date and total study hours to see which outline governs your sitting and how to split your hours across all 8 domains.</p>
+
+    <div class="card">
+      <div class="grid">
+        <div>
+          <label for="examDate">Target Exam Date</label>
+          <input id="examDate" type="date" value="2027-05-15">
+        </div>
+        <div>
+          <label for="totalHrs">Total Planned Study Hours</label>
+          <input id="totalHrs" type="number" min="40" max="400" value="140">
+        </div>
+      </div>
+      <button onclick="runCalc()">Check Outline &amp; Study Split</button>
+    </div>
+
+    <div id="result" class="card result">
+      <p class="verdict" id="verdict"></p>
+      <p class="meta" id="detail"></p>
+      <div class="cta-row">
+        <a class="cta cta-primary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Get CISSP 2027 Command Center (Excel + Guide)</a>
+        <a class="cta cta-secondary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Download Free 2024-to-2027 Delta Checklist</a>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 style="margin:0 0 8px; font-size:18px;">Official 8-Domain Weight Shift (2024 vs. April 15, 2027)</h2>
+      <table>
+        <thead><tr><th>CISSP Domain</th><th>Through Apr 14, 2027</th><th>From Apr 15, 2027</th><th>Suggested Hrs</th></tr></thead>
+        <tbody id="rows">
+          <tr><td>1. Security Governance &amp; Risk Mgmt</td><td>16.0%</td><td>13.6%</td><td data-w24="0.16" data-w27="0.136">19 hrs</td></tr>
+          <tr><td>2. Asset Security</td><td>10.0%</td><td>12.0%</td><td data-w24="0.10" data-w27="0.120">17 hrs</td></tr>
+          <tr><td>3. Security Architecture &amp; Engineering</td><td>13.0%</td><td>12.8%</td><td data-w24="0.13" data-w27="0.128">18 hrs</td></tr>
+          <tr><td>4. Communication &amp; Network Security</td><td>13.0%</td><td>12.8%</td><td data-w24="0.13" data-w27="0.128">18 hrs</td></tr>
+          <tr><td>5. Identity &amp; Access Management (IAM)</td><td>13.0%</td><td>13.6%</td><td data-w24="0.13" data-w27="0.136">19 hrs</td></tr>
+          <tr><td>6. Security Assessment &amp; Testing</td><td>12.0%</td><td>11.2%</td><td data-w24="0.12" data-w27="0.112">16 hrs</td></tr>
+          <tr><td>7. Security Operations</td><td>13.0%</td><td>12.8%</td><td data-w24="0.13" data-w27="0.128">18 hrs</td></tr>
+          <tr><td>8. Software Development Security</td><td>10.0%</td><td>11.2%</td><td data-w24="0.10" data-w27="0.112">16 hrs</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <footer>CAT format stays 100–150 items, 3 hours, 700/1,000 passing standard under both outlines.</footer>
+  </div>
+
+  <script>
+    function runCalc() {
+      const dateStr = document.getElementById('examDate').value || '2027-05-15';
+      const hrs = Math.max(40, Number(document.getElementById('totalHrs').value) || 140);
+      const d = new Date(dateStr + 'T00:00:00');
+      const cutoff = new Date('2027-04-15T00:00:00');
+      const is2027 = d >= cutoff;
+
+      const box = document.getElementById('result');
+      box.style.display = 'block';
+      box.className = is2027 ? 'card result gold' : 'card result';
+      document.getElementById('verdict').textContent = is2027
+        ? 'Your Exam Uses the Revised April 15, 2027 CISSP Outline'
+        : 'Your Exam Uses the Current 2024 CISSP Outline (Through April 14, 2027)';
+      document.getElementById('detail').textContent = is2027
+        ? 'Focus extra time on Asset Security (+2.0%), Software Development Security (+1.2%), IAM (+0.6%), and new 2027 topics (AI ethics, post-quantum cryptography, NIST SSDF, memory-safe languages, SOAR/EDR/XDR).'
+        : 'Stay on the 2024 outline (Domain 1 = 16%). Warning: if you slip past April 14, 2027 or need a retake after that date, your sitting automatically switches to the 2027 outline.';
+
+      document.querySelectorAll('#rows td[data-w27]').forEach(td => {
+        const w = is2027 ? Number(td.dataset.w27) : Number(td.dataset.w24);
+        td.textContent = Math.round(hrs * w) + ' hrs';
+      });
+    }
+  </script>
+</body>
+</html>

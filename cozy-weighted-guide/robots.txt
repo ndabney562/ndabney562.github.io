@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ndabney562.github.io/cozy-weighted-guide/sitemap.xml

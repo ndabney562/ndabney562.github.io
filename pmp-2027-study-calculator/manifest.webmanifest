@@ -1,0 +1,21 @@
+{
+  "name": "PMP 2027 New ECO (33/41/26) Weighted Score & ATP Audit Calcu",
+  "short_name": "PMP 2027 New ECO (33/41/",
+  "description": "Calculate your real 2027 PMP weighted mock score under the 33/41/26 ECO, compare against the legacy 42/50/8 split, and check Dec 1, 2026 35-hour ATP audit rules",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

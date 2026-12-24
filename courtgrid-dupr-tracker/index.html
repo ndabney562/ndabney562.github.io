@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourtGrid — Free Pickleball DUPR Session &amp; Unforced-Error Tracker</title>
+  <meta name="description" content="Free browser-based pickleball DUPR session log and unforced-error tracker. Track 3rd-shot drops, serve return depth, unforced errors, and match win rate offline with 1-click CSV export.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://ndabney562.github.io/courtgrid-dupr-tracker/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="CourtGrid">
+  <meta property="og:url" content="https://ndabney562.github.io/courtgrid-dupr-tracker/">
+  <meta property="og:title" content="CourtGrid — Free Pickleball DUPR Session &amp; Unforced-Error Tracker">
+  <meta property="og:description" content="Track the 3 stats that actually move your DUPR rating: 3rd-shot drops, return depth, and unforced errors. Free, offline, zero login.">
+  <meta property="og:image" content="https://ndabney562.github.io/courtgrid-dupr-tracker/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CourtGrid — Free Pickleball DUPR Session &amp; Unforced-Error Tracker">
+  <meta name="twitter:description" content="Log pickleball matches, unforced errors, and 3rd-shot drops right from courtside. Free CSV export.">
+  <meta name="twitter:image" content="https://ndabney562.github.io/courtgrid-dupr-tracker/og.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0B1E1B">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CourtGrid Free Pickleball DUPR Session & Unforced-Error Tracker",
+    "url": "https://ndabney562.github.io/courtgrid-dupr-tracker/",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Any",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "Which pickleball stats improve DUPR fastest?", "acceptedAnswer": {"@type": "Answer", "text": "Reducing unforced errors per game, landing deep serve returns past the transition zone, and improving 3rd-shot drop consistency are the highest-leverage levers for moving from 3.5 to 4.5 DUPR."}}
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#071412; --card:#0E231F; --border:#1E4239; --text:#F0FDF4; --muted:#94A3B8; --accent:#22C55E; --accent2:#84CC16; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:24px 16px 64px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .badge { display:inline-block; background:rgba(34,197,94,.15); color:var(--accent2); border:1px solid rgba(34,197,94,.35); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; margin-bottom:12px; }
+    h1 { font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px; }
+    .sub { color:var(--muted); margin-bottom:22px; font-size:15px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+    label { display:block; font-size:12px; color:var(--muted); margin-bottom:5px; font-weight:600; }
+    input, select { width:100%; background:#06110F; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:9px 11px; font-size:14px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:12px; }
+    .kpi { background:#06110F; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi .lbl { font-size:11px; color:var(--muted); text-transform:uppercase; }
+    .kpi .val { font-size:26px; font-weight:800; color:var(--accent2); margin-top:4px; }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:14px; }
+    button, .cta { background:var(--accent); color:#04120E; font-weight:700; border:none; border-radius:10px; padding:10px 15px; cursor:pointer; font-size:14px; text-decoration:none; display:inline-block; }
+    button.sec { background:transparent; color:var(--text); border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; margin-top:12px; font-size:13px; }
+    th, td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); font-size:11px; text-transform:uppercase; }
+    .links { display:flex; flex-wrap:wrap; gap:12px; margin-top:14px; font-size:13px; }
+    .links a { color:var(--accent2); text-decoration:none; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">COURTGRID • FREE PICKLEBALL DUPR UTILITY</span>
+  <h1>DUPR Session &amp; Unforced-Error Tracker</h1>
+  <p class="sub">Log courtside games in 10 seconds. Saved privately in your browser with 1-click CSV export.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label>Date</label><input id="dt" type="date" value="2026-12-19"></div>
+      <div><label>Result</label><select id="res"><option value="W">Win</option><option value="L">Loss</option></select></div>
+      <div><label>DUPR Est.</label><input id="dupr" type="number" step="0.05" value="3.85"></div>
+      <div><label>Unforced Errors</label><input id="ue" type="number" min="0" value="4"></div>
+      <div><label>3rd-Shot Drop %</label><input id="drop" type="number" min="0" max="100" value="65"></div>
+      <div><label>Deep Return %</label><input id="ret" type="number" min="0" max="100" value="75"></div>
+    </div>
+    <div class="btns">
+      <button onclick="addRow()">+ Log Game</button>
+      <button class="sec" onclick="exportCSV()">Export CSV</button>
+      <button class="sec" onclick="clearAll()">Clear Log</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Win Rate</div><div class="val" id="kWin">—</div></div>
+      <div class="kpi"><div class="lbl">Avg Unforced Err</div><div class="val" id="kUE">—</div></div>
+      <div class="kpi"><div class="lbl">Avg 3rd-Shot Drop</div><div class="val" id="kDrop">—</div></div>
+      <div class="kpi"><div class="lbl">Latest DUPR</div><div class="val" id="kDupr">—</div></div>
+    </div>
+    <table><thead><tr><th>Date</th><th>W/L</th><th>DUPR</th><th>UE</th><th>3rd Drop</th><th>Deep Ret</th></tr></thead><tbody id="rows"></tbody></table>
+  </div>
+
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:6px;">Want a Printable Courtside DUPR Logbook &amp; League Kit?</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:12px;">Grab our instant-download 2027 Pickleball DUPR Tracker &amp; Skills Logbook, Round Robin Generator, and pickleball dog-lover gear in the Dink &amp; Paw Etsy shop.</p>
+    <a class="cta" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener">Visit Dink &amp; Paw Shop →</a>
+    <div class="links">
+      <a href="https://ndabney562.github.io/courtgrid-pickleball/">Free Round Robin Generator →</a>
+      <a href="https://ndabney562.github.io/courtgrid-bracket/">Free Tournament Bracket Builder →</a>
+    </div>
+  </div>
+</div>
+<script>
+const KEY = "cg_dupr_v1";
+let data = JSON.parse(localStorage.getItem(KEY) || "[]");
+function render() {
+  localStorage.setItem(KEY, JSON.stringify(data));
+  const tb = document.getElementById("rows");
+  tb.innerHTML = data.map(r => `<tr><td>${r.dt}</td><td>${r.res}</td><td>${r.dupr}</td><td>${r.ue}</td><td>${r.drop}%</td><td>${r.ret}%</td></tr>`).join("");
+  if (!data.length) { ["kWin","kUE","kDrop","kDupr"].forEach(i => document.getElementById(i).textContent = "—"); return; }
+  const wins = data.filter(r => r.res === "W").length;
+  document.getElementById("kWin").textContent = Math.round(100*wins/data.length) + "%";
+  document.getElementById("kUE").textContent = (data.reduce((a,b)=>a+Number(b.ue),0)/data.length).toFixed(1);
+  document.getElementById("kDrop").textContent = Math.round(data.reduce((a,b)=>a+Number(b.drop),0)/data.length) + "%";
+  document.getElementById("kDupr").textContent = data[data.length-1].dupr;
+}
+function addRow() {
+  data.push({dt:dt.value, res:res.value, dupr:dupr.value, ue:ue.value, drop:drop.value, ret:ret.value});
+  render();
+}
+function clearAll() { data = []; render(); }
+function exportCSV() {
+  const csv = "Date,Result,DUPR,UnforcedErrors,ThirdShotDropPct,DeepReturnPct\n" + data.map(r => [r.dt,r.res,r.dupr,r.ue,r.drop,r.ret].join(",")).join("\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([csv],{type:"text/csv"})); a.download = "courtgrid-dupr-log.csv"; a.click();
+}
+render();
+</script>
+</body>
+</html>

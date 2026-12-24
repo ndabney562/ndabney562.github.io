@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stocksmith & Inventora vs. KitLedger — 2026 Maker Inventory Savings Calculator</title>
+  <meta name="description" content="Compare annual Shopify BOM and raw-materials inventory software costs across Stocksmith, Inventora, Craftybase, and KitLedger by recipe and material count." />
+  <link rel="canonical" href="https://ndabney562.github.io/kitledger-stocksmith-savings/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Stocksmith &amp; Inventora vs. KitLedger — 2026 Maker Inventory Savings Calculator">
+  <meta property="og:description" content="Compare annual Shopify BOM and raw-materials inventory software costs across Stocksmith, Inventora, Craftybase, and KitLedger by recipe and material count.">
+  <meta property="og:url" content="https://ndabney562.github.io/kitledger-stocksmith-savings/">
+<style>
+  :root {
+    --bg: #f6f8f7;
+    --surface: #ffffff;
+    --surface-alt: #f0f5f2;
+    --border: #dce5e0;
+    --text: #13221b;
+    --muted: #52665c;
+    --brand: #0f5c43;
+    --brand-dark: #0a4230;
+    --brand-soft: #e6f3ee;
+    --ok: #157347;
+    --ok-bg: #e7f6ee;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --danger: #b91c1c;
+    --danger-bg: #fee2e2;
+    --radius: 12px;
+    --shadow: 0 2px 10px rgba(15, 42, 30, 0.06);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.45;
+  }
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    position: sticky;
+    top: 0;
+    z-index: 20;
+  }
+  .brand-wrap { display: flex; align-items: center; gap: 10px; }
+  .logo-badge {
+    width: 34px; height: 34px; border-radius: 9px;
+    background: var(--brand); color: #fff;
+    display: grid; place-items: center; font-weight: 800; font-size: 16px;
+  }
+  .brand-title { font-weight: 700; font-size: 15px; margin: 0; }
+  .brand-sub { font-size: 12px; color: var(--muted); margin: 0; }
+  .btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    padding: 9px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: var(--surface-alt); }
+  .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+  .btn-primary:hover { background: var(--brand-dark); }
+  .container { max-width: 1060px; margin: 0 auto; padding: 18px 16px 48px; }
+  .hero {
+    background: linear-gradient(135deg, #0c4d38 0%, #146c4e 100%);
+    color: #fff; border-radius: 14px; padding: 20px 22px; margin-bottom: 18px;
+    display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .hero h1 { margin: 0 0 6px; font-size: 22px; line-height: 1.25; }
+  .hero p { margin: 0; font-size: 13.5px; color: #d6ede4; max-width: 660px; }
+  .pill-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.24);
+    color: #fff; padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 600;
+  }
+  .kpi-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-bottom: 18px;
+  }
+  @media (max-width: 720px) { .kpi-grid { grid-template-columns: 1fr; } }
+  .kpi-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 16px; box-shadow: var(--shadow);
+  }
+  .kpi-label {
+    font-size: 11.5px; font-weight: 700; color: var(--muted);
+    text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px;
+  }
+  .kpi-value { font-size: 26px; font-weight: 800; line-height: 1.2; }
+  .kpi-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1.25fr; gap: 16px; align-items: start; }
+  @media (max-width: 860px) { .grid-2 { grid-template-columns: 1fr; } }
+  .card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+  }
+  .card-title { margin: 0 0 4px; font-size: 16px; font-weight: 700; }
+  .card-desc { margin: 0 0 14px; font-size: 12.5px; color: var(--muted); }
+  .field { margin-bottom: 14px; }
+  .field label { display: block; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 5px; }
+  select, input[type="number"] {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border);
+    border-radius: 8px; font-size: 13.5px; color: var(--text); background: #fff;
+  }
+  .slider-row { display: flex; align-items: center; gap: 10px; }
+  .slider-row input[type="range"] { flex: 1; accent-color: var(--brand); }
+  .slider-val { font-weight: 700; font-size: 13.5px; min-width: 60px; text-align: right; }
+  .check-row {
+    display: flex; align-items: center; gap: 8px; font-size: 13px; margin-bottom: 8px; cursor: pointer;
+  }
+  .check-row input { width: 16px; height: 16px; accent-color: var(--brand); }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--muted); padding: 8px 6px; border-bottom: 1px solid var(--border);
+  }
+  td { padding: 9px 6px; border-bottom: 1px solid #edf2ef; }
+  .right { text-align: right; }
+  .badge { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+  .badge-ok { background: var(--ok-bg); color: var(--ok); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-danger { background: var(--danger-bg); color: var(--danger); }
+  .highlight-row { background: var(--brand-soft); }
+  .bar-track {
+    height: 12px; background: #e8efeb; border-radius: 999px; overflow: hidden; margin-top: 4px;
+  }
+  .bar-fill { height: 100%; border-radius: 999px; transition: width 0.2s ease; }
+  .checklist { list-style: none; padding: 0; margin: 0; }
+  .checklist li {
+    padding: 7px 0; border-bottom: 1px solid #edf2ef; font-size: 13px; display: flex; gap: 8px;
+  }
+  .checklist li:last-child { border-bottom: none; }
+  .toast {
+    position: fixed; bottom: 20px; right: 20px; background: var(--text); color: #fff;
+    padding: 10px 14px; border-radius: 9px; font-size: 13px; font-weight: 600;
+    opacity: 0; transform: translateY(8px); transition: opacity 0.2s, transform 0.2s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translateY(0); }
+  .footer-cta {
+    background: var(--brand-soft); border: 1px solid #c3e2d5; border-radius: var(--radius);
+    padding: 16px 18px; display: flex; align-items: center; justify-content: space-between;
+    gap: 14px; flex-wrap: wrap;
+  }
+  .footer-cta p { margin: 0; font-size: 13px; color: var(--brand-dark); }
+  .footer-cta a {
+    color: #fff; background: var(--brand); text-decoration: none; padding: 8px 14px;
+    border-radius: 8px; font-size: 13px; font-weight: 600; white-space: nowrap;
+  }
+</style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Stocksmith & Inventora vs. KitLedger Maker Inventory Savings Calculator",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why compare annual inventory software costs by recipe count?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Many legacy Shopify inventory tools jump sharply in monthly pricing as soon as you pass 250 or 1,000 monthly orders. This calculator shows your true 12-month cost side by side."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Does KitLedger work for makers migrating off Shopify Stocky?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Yes\u2014KitLedger is built for small-batch makers and kit sellers who need raw-materials BOM tracking, reorder points, and PO generation without enterprise ERP pricing."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Stocksmith & Inventora vs. KitLedger — 2026 Maker Inventory Savings Calculator">
+<meta name="twitter:description" content="Compare annual Shopify BOM and raw-materials inventory software costs across Stocksmith, Inventora, Craftybase, and KitLedger by recipe and material count.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0B1F1A">
+  <meta property="og:image" content="https://ndabney562.github.io/kitledger-stocksmith-savings/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Stocksmith &amp; Inventora vs. KitLedger — 2026 Maker Inventory Savings Calculator">
+  <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-stocksmith-savings/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:site_name" content="KitLedger">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Stocksmith & Inventora vs. KitLedger \u2014 2026 Maker Inventory Savings Calculator",
+  "description": "Compare annual Shopify BOM and raw-materials inventory software costs across Stocksmith, Inventora, Craftybase, and KitLedger by recipe and material count.",
+  "url": "https://ndabney562.github.io/kitledger-stocksmith-savings/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="logo-badge">KL</div>
+      <div>
+        <p class="brand-title">2026 Maker Inventory Savings Calculator</p>
+        <p class="brand-sub">Compare Stocksmith (Craftybase), Inventora &amp; Stocky replacements vs. KitLedger</p>
+      </div>
+    </div>
+    <button type="button" class="btn btn-primary" id="copyBtn">Copy Cost Breakdown</button>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <div>
+        <h1>What Will Inventory Software Cost You After the 2026 Stocksmith &amp; Stocky Changes?</h1>
+        <p>Compare verified late-2026 monthly and annual software costs across Stocksmith (formerly Craftybase), Inventora, Prediko, and KitLedger based on your actual BOM recipe count, raw materials, and Shopify workflow.</p>
+      </div>
+      <div class="pill-row">
+        <span class="pill">Verified Dec 2026 Rates</span>
+        <span class="pill">100% Local Browser Tool</span>
+        <span class="pill">Zero Signup</span>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Your Current Annual Spend</div>
+        <div class="kpi-value" id="kpiCurrentAnnual">$588</div>
+        <div class="kpi-sub" id="kpiCurrentSub">Stocksmith Studio ($49/mo)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">KitLedger Plan That Fits</div>
+        <div class="kpi-value" id="kpiKitTier" style="color:var(--brand);">$29/mo</div>
+        <div class="kpi-sub" id="kpiKitSub">KitLedger Starter ($348/yr)</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Projected 12-Month Savings</div>
+        <div class="kpi-value" id="kpiSavings" style="color:var(--ok);">$240/yr</div>
+        <div class="kpi-sub" id="kpiSavingsPct"><span class="badge badge-ok">41% lower annual cost</span></div>
+      </div>
+    </section>
+
+    <div class="grid-2">
+      <section class="card">
+        <h2 class="card-title">1. Your Current Shop Profile</h2>
+        <p class="card-desc">Adjust sliders to match your active Shopify maker catalog.</p>
+
+        <div class="field">
+          <label for="currentToolSelect">Current Tool (or Tool You're Evaluating)</label>
+          <select id="currentToolSelect">
+            <option value="stocksmith_studio">Stocksmith Studio (formerly Craftybase) — $49/mo</option>
+            <option value="stocksmith_indie">Stocksmith Indie (multi-user / lot tracking) — $99/mo</option>
+            <option value="inventora_hobby">Inventora Hobby (2026 monthly, 500 cap) — $23/mo</option>
+            <option value="inventora_biz">Inventora Business (2026 monthly, 2,000 cap) — $48/mo</option>
+            <option value="prediko">Prediko Starter (Stocky replacement) — $49/mo</option>
+            <option value="easyscan">EasyScan Advanced (PO + forecasting) — $79.99/mo</option>
+            <option value="stockie">Stockie Pro Plus (POs + alerts) — $59.99/mo</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="bomCountRange">Finished Products / BOM Recipes</label>
+          <div class="slider-row">
+            <input type="range" id="bomCountRange" min="1" max="300" step="1" value="42">
+            <span class="slider-val" id="bomCountVal">42 BOMs</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="matCountRange">Raw Materials &amp; Packaging SKUs</label>
+          <div class="slider-row">
+            <input type="range" id="matCountRange" min="5" max="1000" step="5" value="60">
+            <span class="slider-val" id="matCountVal">60 SKUs</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Required Workflows</label>
+          <label class="check-row"><input type="checkbox" id="needMultiLevel"> Recipes inside recipes, or sales forecasting</label>
+          <label class="check-row"><input type="checkbox" id="needMultiLoc"> Multi-location / studio + warehouse sync</label>
+          <label class="check-row"><input type="checkbox" id="needMoq"> Seasonal planning &amp; supplier minimum orders</label>
+        </div>
+      </section>
+
+      <div>
+        <section class="card">
+          <h2 class="card-title">2. 2026 Annual Cost Comparison</h2>
+          <p class="card-desc">Monthly-billed 12-month totals for Shopify makers (verified Dec 2026).</p>
+          <table>
+            <thead>
+              <tr>
+                <th>App / Plan</th>
+                <th>BOM &amp; Reorder Fit</th>
+                <th class="right">Monthly</th>
+                <th class="right">Annual</th>
+              </tr>
+            </thead>
+            <tbody id="compBody"></tbody>
+          </table>
+        </section>
+
+        <section class="card">
+          <h2 class="card-title">3. 15-Minute Migration Checklist</h2>
+          <p class="card-desc">Exact steps to switch without losing supplier lead times or COGS.</p>
+          <ul class="checklist" id="migrationList"></ul>
+        </section>
+      </div>
+    </div>
+
+    <section class="footer-cta">
+      <p><strong>Migrating from a Stocky CSV export?</strong> Clean missing lead times and zero unit costs first in our free browser-based BOM &amp; Stocky utilities.</p>
+      <a href="https://ndabney562.github.io/kitledger-bom-calculator/" target="_blank" rel="noopener">Open Free BOM Calculator</a>
+    </section>
+  
+  <section aria-label="Frequently Asked Questions" style="max-width:1040px;margin:24px auto 0;padding:0 16px;">
+    <h2 style="font-size:1.05rem;margin:0 0 12px;">Frequently Asked Questions</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;"><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">Why compare annual inventory software costs by recipe count?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">Many legacy Shopify inventory tools jump sharply in monthly pricing as soon as you pass 250 or 1,000 monthly orders. This calculator shows your true 12-month cost side by side.</p></div><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">Does KitLedger work for makers migrating off Shopify Stocky?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">Yes—KitLedger is built for small-batch makers and kit sellers who need raw-materials BOM tracking, reorder points, and PO generation without enterprise ERP pricing.</p></div></div>
+  </section>
+</main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(function () {
+  const COMPETITORS = {
+    stocksmith_studio: { name: 'Stocksmith Studio (Craftybase)', monthly: 49, fit: 'Full BOM + COGS (price hiked Jul 2026)' },
+    stocksmith_indie: { name: 'Stocksmith Indie', monthly: 99, fit: 'Unlimited users + lot tracking' },
+    inventora_hobby: { name: 'Inventora (500-item tier)', monthly: 23, fit: 'Free plan retired in 2026; 500 cap' },
+    inventora_biz: { name: 'Inventora Business (2,000 cap)', monthly: 48, fit: 'Recipe tracking; external dashboard' },
+    prediko: { name: 'Prediko Starter', monthly: 49, fit: 'AI forecasting; limited raw-material BOM' },
+    easyscan: { name: 'EasyScan Advanced', monthly: 79.99, fit: 'Warehouse POs & barcode; no maker BOM' },
+    stockie: { name: 'Stockie Pro Plus', monthly: 59.99, fit: 'POs + low-stock alerts; no recipe BOM' }
+  };
+
+  const $ = (id) => document.getElementById(id);
+
+  function showToast(msg) {
+    const el = $('toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.classList.remove('show'), 2000);
+  }
+
+  // Limits and prices match KitLedger's plans: Starter $29, Growth $79, Scale $149.
+  function getKitLedgerTier(boms, mats, needMultiLevel, needMulti, needMoq) {
+    if (needMoq || boms > 1000 || mats > 500) {
+      return { name: 'KitLedger Scale', monthly: 149, reason: 'Unlimited recipes, materials & locations; seasonal and minimum-order planning' };
+    }
+    if (needMultiLevel || needMulti || boms > 100 || mats > 75) {
+      return { name: 'KitLedger Growth', monthly: 79, reason: 'Up to 1,000 recipes, 500 materials, 3 locations; sub-recipes & sales forecasting' };
+    }
+    return { name: 'KitLedger Starter', monthly: 29, reason: 'Up to 100 recipes, 75 materials, 1 location' };
+  }
+
+  function render() {
+    const toolKey = $('currentToolSelect').value;
+    const boms = parseInt($('bomCountRange').value, 10) || 1;
+    const mats = parseInt($('matCountRange').value, 10) || 5;
+    const needMultiLevel = $('needMultiLevel').checked;
+    const needMulti = $('needMultiLoc').checked;
+    const needMoq = $('needMoq').checked;
+
+    $('bomCountVal').textContent = boms + ' BOMs';
+    $('matCountVal').textContent = mats + ' SKUs';
+
+    const cur = COMPETITORS[toolKey];
+    const kit = getKitLedgerTier(boms, mats, needMultiLevel, needMulti, needMoq);
+
+    const curAnnual = cur.monthly * 12;
+    const kitAnnual = kit.monthly * 12;
+    const diff = curAnnual - kitAnnual;
+    const pct = curAnnual > 0 ? Math.round((diff / curAnnual) * 100) : 0;
+
+    $('kpiCurrentAnnual').textContent = '$' + curAnnual.toFixed(0);
+    $('kpiCurrentSub').textContent = `${cur.name} ($${cur.monthly}/mo)`;
+
+    $('kpiKitTier').textContent = `$${kit.monthly}/mo`;
+    $('kpiKitSub').textContent = `${kit.name} ($${kitAnnual}/yr)`;
+
+    if (diff > 0) {
+      $('kpiSavings').textContent = `$${diff.toFixed(0)}/yr`;
+      $('kpiSavings').style.color = 'var(--ok)';
+      $('kpiSavingsPct').innerHTML = `<span class="badge badge-ok">${pct}% lower annual cost</span>`;
+    } else if (diff === 0) {
+      $('kpiSavings').textContent = '$0/yr';
+      $('kpiSavings').style.color = 'var(--text)';
+      $('kpiSavingsPct').innerHTML = `<span class="badge badge-warn">Same cost — native Shopify UX</span>`;
+    } else {
+      $('kpiSavings').textContent = `-$${Math.abs(diff).toFixed(0)}/yr`;
+      $('kpiSavings').style.color = 'var(--warn)';
+      $('kpiSavingsPct').innerHTML = `<span class="badge badge-warn">KitLedger would cost more</span>`;
+    }
+
+    const rows = [
+      { key: 'kit', name: kit.name + ' (plan that fits)', fit: kit.reason, monthly: kit.monthly, isKit: true },
+      { key: toolKey, name: cur.name + ' (Current)', fit: cur.fit, monthly: cur.monthly, isKit: false },
+      { key: 'stocksmith_studio', name: 'Stocksmith Studio (Craftybase)', fit: 'Jul 2026 rebrand & price hike ($49/mo)', monthly: 49, isKit: false },
+      { key: 'inventora_hobby', name: 'Inventora (500-item tier)', fit: 'Free tier retired; 7-day trial -> $23/mo', monthly: 23, isKit: false },
+      { key: 'assemblified', name: 'Assemblified', fit: 'Basic bundle linker; no unit conv. / reorder alerts', monthly: 12, isKit: false }
+    ];
+
+    const seen = new Set();
+    const uniqueRows = rows.filter((r) => {
+      if (seen.has(r.key)) return false;
+      seen.add(r.key);
+      return true;
+    });
+
+    const maxAnnual = Math.max(...uniqueRows.map((r) => r.monthly * 12), 1);
+    $('compBody').innerHTML = uniqueRows.map((r) => {
+      const ann = r.monthly * 12;
+      const barW = Math.max(4, Math.round((ann / maxAnnual) * 100));
+      const color = r.isKit ? '#0f5c43' : '#94a3b8';
+      return `
+        <tr class="${r.isKit ? 'highlight-row' : ''}">
+          <td>
+            <strong>${r.name}</strong>
+            <div class="bar-track"><div class="bar-fill" style="width:${barW}%;background:${color};"></div></div>
+          </td>
+          <td style="font-size:12px;color:var(--muted);">${r.fit}</td>
+          <td class="right" style="font-weight:700;">$${r.monthly.toFixed(2).replace(/\.00$/, '')}</td>
+          <td class="right" style="font-weight:700;">$${ann.toFixed(0)}</td>
+        </tr>
+      `;
+    }).join('');
+
+    const steps = [
+      `Export your raw materials & supplier lead times CSV from ${cur.name.split(' ')[0]} (or your Stocky archive).`,
+      `Verify unit costs and supplier lead times for your ${mats} material SKUs so reorder points calculate accurately.`,
+      `Map your top ${Math.min(boms, 15)} best-selling recipes first to verify automatic Shopify order deduction.`,
+      `Turn on low-stock reorder alerts before canceling your legacy subscription to avoid zero-gap cutover.`
+    ];
+    $('migrationList').innerHTML = steps.map((s, i) => `<li><strong>${i + 1}.</strong><span>${s}</span></li>`).join('');
+  }
+
+  $('copyBtn').addEventListener('click', () => {
+    const txt = `2026 Maker Inventory Cost Snapshot: Current ${$('kpiCurrentSub').textContent} (${$('kpiCurrentAnnual').textContent}/yr) vs. ${$('kpiKitSub').textContent} — Projected Savings: ${$('kpiSavings').textContent}.`;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(() => showToast('Cost breakdown copied')).catch(() => showToast('Ready to copy'));
+    } else {
+      showToast('Cost breakdown ready');
+    }
+  });
+
+  ['currentToolSelect', 'bomCountRange', 'matCountRange', 'needMultiLevel', 'needMultiLoc', 'needMoq'].forEach((id) => {
+    $(id).addEventListener('input', render);
+    $(id).addEventListener('change', render);
+  });
+
+  render();
+})();
+</script>
+
+    <section style="margin:20px 0;padding:18px 20px;border-radius:12px;background:#e8f4ef;border:1px solid #b6d9cb;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:15.5px;color:#0b4635;">Automate BOM deductions &amp; reorder POs inside Shopify</h3>
+        <p style="margin:0;font-size:13.5px;color:#264d40;">KitLedger syncs live Shopify orders directly to raw-material stock and flags supplier reorders before you stock out (14-day free trial).</p>
+      </div>
+      <span style="display:inline-flex;align-items:center;border:1.5px solid #0d5c46;color:#0d5c46;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:9px;">Coming soon to the Shopify App Store</span>
+    </section>
+</body>
+</html>

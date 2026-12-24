@@ -1,0 +1,21 @@
+{
+  "name": "CFA Level I 2027 Study Hours & 102-LM Pacing Calculator (Fre",
+  "short_name": "CFA Level I 2027 Study H",
+  "description": "Calculate your weekly hours, 102-module pace, 2026-to-2027 weight shifts, and mandatory PSM deadline for the Feb, May, Aug, and Nov 2027 CFA Level I exam window",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#111827",
+  "theme_color": "#111827",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

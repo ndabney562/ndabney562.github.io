@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourtBracket — Free Pickleball Tournament Bracket &amp; Court Sign Generator | Dink &amp; Paw Co</title>
+  <meta name="description" content="Free offline pickleball tournament bracket generator for 4 to 16 teams. Automatic seed-protected byes, live score advancement, bronze medal match, printable fence court signs, and shareable group links.">
+  <link rel="canonical" href="https://ndabney562.github.io/courtgrid-bracket/">
+  <meta property="og:title" content="CourtBracket — Free Pickleball Tournament Bracket &amp; Court Signs">
+  <meta property="og:description" content="Build seeded 4–16 team pickleball knockout brackets with live score advancement and printable court signs. Zero login, works offline at the courts.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  [
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "CourtBracket Pickleball Tournament Bracket Generator",
+      "applicationCategory": "SportsApplication",
+      "operatingSystem": "Web",
+      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+      "publisher": { "@type": "Organization", "name": "Dink & Paw Co", "url": "https://dinkpawco.etsy.com" }
+    },
+    {
+      "@context": "https://schema.org",
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How do byes work in a 6, 10, or 12-team pickleball bracket?",
+          "acceptedAnswer": { "@type": "Answer", "text": "CourtBracket automatically places byes in Round 1 and awards them to the highest seeds (Seed #1, #2, etc.) so top teams advance cleanly to the quarterfinals while keeping the bracket balanced." }
+        },
+        {
+          "@type": "Question",
+          "name": "How should I seed teams in a local pickleball tournament?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Order teams from #1 (strongest) to last using combined DUPR/club ratings or round-robin pool results. Standard bracket seeding ensures #1 and #2 can only meet in the championship final." }
+        },
+        {
+          "@type": "Question",
+          "name": "Can I print court number signs for the fence?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. Switch to the Court Signs tab, select 1 to 8 courts, add your division label, and click Print Court Signs for full-page, high-contrast signs." }
+        },
+        {
+          "@type": "Question",
+          "name": "Does CourtBracket work offline without an account?",
+          "acceptedAnswer": { "@type": "Answer", "text": "Yes. CourtBracket runs 100% locally in your browser with zero login, zero ads, and automatic local saving so spotty court Wi-Fi never interrupts your tournament." }
+        }
+      ]
+    }
+  ]
+  </script>
+  <style>
+    :root {
+      --bg: #f6f7f3;
+      --surface: #ffffff;
+      --surface-alt: #f0f3ec;
+      --court: #0f3d2e;
+      --court-mid: #165943;
+      --court-soft: #e6f2ec;
+      --lime: #c8e635;
+      --ink: #13201b;
+      --muted: #566860;
+      --border: #dce3dc;
+      --gold: #b47b00;
+      --gold-bg: #fef7e0;
+      --bronze: #9a4d1c;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 61, 46, 0.06), 0 4px 12px rgba(15, 61, 46, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 16px 48px; }
+
+    /* Topbar */
+    header.topbar {
+      background: var(--court);
+      color: #fff;
+      border-bottom: 3px solid var(--lime);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--lime);
+      color: var(--court);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title { font-weight: 800; font-size: 1.05rem; letter-spacing: -0.02em; line-height: 1.1; }
+    .brand-sub { font-size: 0.75rem; color: rgba(255,255,255,0.78); }
+    .top-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .pill-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: background 0.15s ease;
+    }
+    .pill-link:hover { background: rgba(255,255,255,0.22); }
+
+    /* Hero */
+    .hero {
+      padding: 22px 0 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      letter-spacing: -0.025em;
+      color: var(--court);
+    }
+    .hero p { margin: 0; color: var(--muted); font-size: 0.94rem; max-width: 650px; }
+    .badge-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .stat-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--court);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 315px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 880px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--court);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Form Controls */
+    .field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.88rem;
+      color: var(--ink);
+      background: #fff;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--court-mid);
+      box-shadow: 0 0 0 3px rgba(22, 89, 67, 0.12);
+    }
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 17px; height: 17px; accent-color: var(--court); }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font);
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .btn-primary { background: var(--court); color: #fff; }
+    .btn-primary:hover { background: var(--court-mid); }
+    .btn-lime { background: var(--lime); color: var(--court); }
+    .btn-lime:hover { background: #d5f048; }
+    .btn-outline { background: #fff; color: var(--court); border-color: var(--border); }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-sm { padding: 6px 10px; font-size: 0.79rem; }
+    .btn-full { width: 100%; }
+
+    /* Team Roster */
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 310px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .roster-item {
+      display: grid;
+      grid-template-columns: 28px minmax(0, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+    .seed-chip {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--court);
+      background: var(--court-soft);
+      border-radius: 6px;
+      height: 28px;
+      display: grid;
+      place-items: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Tabs & Toolbar */
+    .workspace-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--court);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .action-bar { display: flex; gap: 6px; flex-wrap: wrap; }
+
+    /* Champion Banner */
+    .champ-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--gold-bg);
+      border: 1px solid #f0d48a;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+    .champ-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: var(--gold); }
+    .champ-name { font-size: 1.08rem; font-weight: 800; color: var(--ink); }
+    .podium-pills { display: flex; gap: 8px; flex-wrap: wrap; font-size: 0.8rem; font-weight: 700; }
+    .podium-pill { padding: 4px 10px; border-radius: 999px; background: #fff; border: 1px solid #e6d5a3; }
+
+    /* Bracket Grid */
+    .bracket-scroll {
+      overflow-x: auto;
+      padding-bottom: 10px;
+    }
+    .bracket-grid {
+      display: flex;
+      gap: 18px;
+      align-items: stretch;
+      min-width: max-content;
+    }
+    .bracket-col {
+      width: 226px;
+      display: flex;
+      flex-direction: column;
+    }
+    .bracket-col-head {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--court-mid);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 6px 10px;
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .bracket-matches {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 14px;
+      flex: 1;
+    }
+    .b-match {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fcfdfa;
+      overflow: hidden;
+      position: relative;
+    }
+    .b-match.bronze-match { border-color: #dfbaa2; background: #fffaf6; }
+    .b-match-meta {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface-alt);
+      padding: 3px 8px;
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+    .b-slot {
+      display: grid;
+      grid-template-columns: 22px minmax(0, 1fr) 44px;
+      gap: 5px;
+      align-items: center;
+      padding: 6px 7px;
+      border-bottom: 1px solid var(--border);
+    }
+    .b-slot:last-child { border-bottom: none; }
+    .b-slot.winner { background: var(--court-soft); }
+    .b-slot.bye-slot { opacity: 0.6; font-style: italic; }
+    .b-seed {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    .b-team {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .b-score {
+      width: 44px !important;
+      padding: 4px 3px !important;
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.84rem !important;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Court Signs View */
+    .signs-controls {
+      display: grid;
+      grid-template-columns: 140px minmax(0, 1fr) auto;
+      gap: 10px;
+      align-items: end;
+      margin-bottom: 16px;
+      padding: 12px;
+      background: var(--surface-alt);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border);
+    }
+    @media (max-width: 640px) { .signs-controls { grid-template-columns: 1fr; } }
+    .signs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .court-sign {
+      border: 4px solid var(--court);
+      border-radius: 14px;
+      padding: 22px 16px;
+      text-align: center;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+    .sign-event {
+      font-size: 0.76rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--court-mid);
+    }
+    .sign-num {
+      font-size: 3.1rem;
+      font-weight: 900;
+      line-height: 1;
+      color: var(--court);
+      margin: 12px 0 6px;
+      letter-spacing: -0.03em;
+    }
+    .sign-div {
+      display: inline-block;
+      margin: 0 auto;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: var(--court);
+      font-size: 0.8rem;
+      font-weight: 800;
+    }
+    .sign-foot {
+      margin-top: 14px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    /* Kits + FAQ Sections */
+    .kits-section, .faq-section {
+      margin-top: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .kits-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kits-head h2, .faq-section h2 {
+      margin: 0 0 4px;
+      font-size: 1.1rem;
+      color: var(--court);
+      letter-spacing: -0.015em;
+    }
+    .kits-head p { margin: 0; font-size: 0.88rem; color: var(--muted); }
+    .kits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .kit-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fcfdfa;
+    }
+    .kit-card.featured { border-color: var(--court-mid); background: #f4faf6; }
+    .kit-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--court-soft);
+      color: var(--court);
+      margin-bottom: 6px;
+    }
+    .kit-card h3 { margin: 0 0 5px; font-size: 0.94rem; color: var(--ink); }
+    .kit-card p { margin: 0; font-size: 0.82rem; color: var(--muted); }
+
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .faq-item h3 { margin: 0 0 4px; font-size: 0.9rem; color: var(--court); }
+    .faq-item p { margin: 0; font-size: 0.83rem; color: var(--muted); }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--court);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      border-left: 4px solid var(--lime);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    .hidden { display: none !important; }
+
+    /* Print Modes */
+    .print-header { display: none; }
+    @media print {
+      header.topbar, .setup-col, .workspace-bar, .kits-section, .faq-section, .toast, .signs-controls {
+        display: none !important;
+      }
+      body, .wrap { background: #fff !important; padding: 0 !important; max-width: 100% !important; }
+      .layout { display: block !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .print-header { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+      body.print-signs .signs-grid { display: block !important; }
+      body.print-signs .court-sign {
+        page-break-after: always;
+        break-after: page;
+        min-height: 9in;
+        border: 8px solid #0f3d2e !important;
+        padding: 1in 0.6in;
+      }
+      body.print-signs .sign-num { font-size: 8rem !important; }
+      body.print-signs .sign-event { font-size: 1.8rem !important; }
+      body.print-signs .sign-div { font-size: 1.6rem !important; padding: 10px 26px !important; }
+      body.print-signs .print-header { display: none !important; }
+    }
+  </style>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CourtBracket — Free Pickleball Tournament Bracket &amp; Court Sign Generator | Dink &amp; Paw Co">
+<meta name="twitter:description" content="Free offline pickleball tournament bracket generator for 4 to 16 teams. Automatic seed-protected byes, live score advancement, bronze medal match, printable fence court signs, and shareable group links.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0B1E1B">
+  <meta property="og:image" content="https://ndabney562.github.io/courtgrid-bracket/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CourtBracket — Free Pickleball Tournament Bracket &amp; Court Signs">
+  <meta name="twitter:image" content="https://ndabney562.github.io/courtgrid-bracket/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:url" content="https://ndabney562.github.io/courtgrid-bracket/">
+  <meta property="og:site_name" content="CourtGrid">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CourtBracket \u2014 Free Pickleball Tournament Bracket & Court Signs",
+  "description": "Build seeded 4\u201316 team pickleball knockout brackets with live score advancement and printable court signs. Zero login, works offline at the courts.",
+  "url": "https://ndabney562.github.io/courtgrid-bracket/",
+  "applicationCategory": "SportsApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 5h6v6H3"></path>
+            <path d="M3 13h6v6H3"></path>
+            <path d="M9 8h6v8H9"></path>
+            <line x1="15" y1="12" x2="21" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CourtBracket</div>
+          <div class="brand-sub">Pickleball Tournament Bracket &amp; Court Signs · by Dink &amp; Paw Co</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <a class="pill-link" href="https://ndabney562.github.io/courtgrid-pickleball/" target="_blank" rel="noopener">Round-Robin Tool ↗</a>
+        <a class="pill-link" href="#organizer-kits">Printable Kits</a>
+        <a class="pill-link" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener">Dink &amp; Paw Shop ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <h1>Free Pickleball Tournament Bracket &amp; Court Sign Generator</h1>
+        <p>Seeded 4–16 team knockout brackets with automatic top-seed byes, live score advancement, bronze medal match, and full-page printable fence court signs. Zero login, works offline.</p>
+      </div>
+      <div class="badge-row">
+        <span class="stat-badge"><span class="stat-dot"></span> Works Offline</span>
+        <span class="stat-badge">4–16 Teams · Printable Court Signs</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Setup Sidebar -->
+      <aside class="card setup-col">
+        <div class="card-head">
+          <h2 class="card-title">Tournament Setup</h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset">Reset</button>
+        </div>
+
+        <div class="field-grid">
+          <div class="field full">
+            <label for="tourney-name">Tournament / Division Name</label>
+            <input type="text" id="tourney-name" value="Saturday 3.5+ Club Shootout" maxlength="60">
+          </div>
+          <div class="field">
+            <label for="team-count">Teams</label>
+            <select id="team-count">
+              <option value="4">4 Teams</option>
+              <option value="6">6 Teams (2 Byes)</option>
+              <option value="8" selected>8 Teams</option>
+              <option value="10">10 Teams (6 Byes)</option>
+              <option value="12">12 Teams (4 Byes)</option>
+              <option value="16">16 Teams</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="game-to">Game Target</label>
+            <select id="game-to">
+              <option value="11" selected>To 11</option>
+              <option value="15">To 15</option>
+              <option value="21">To 21</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="include-bronze">
+          <span>Include 3rd-Place Bronze Match</span>
+          <input type="checkbox" id="include-bronze" checked>
+        </label>
+
+        <div class="card-head" style="margin-top: 10px; margin-bottom: 6px;">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--court);">Seeded Teams (#1 = Top Seed)</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-shuffle">Shuffle</button>
+        </div>
+        <div class="roster-list" id="roster-list"></div>
+
+        <button type="button" class="btn btn-primary btn-full" id="btn-rebuild">Rebuild Clean Bracket</button>
+      </aside>
+
+      <!-- Main Workspace -->
+      <section class="card">
+        <div class="print-header">
+          <strong id="print-title" style="font-size:1.2rem;">Saturday 3.5+ Club Shootout</strong>
+          <div id="print-meta" style="font-size:0.85rem; color:#444;"></div>
+        </div>
+
+        <div class="workspace-bar">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="bracket" role="tab" aria-selected="true">Knockout Bracket</button>
+            <button type="button" class="tab-btn" data-tab="signs" role="tab" aria-selected="false">Printable Court Signs</button>
+          </div>
+          <div class="action-bar">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-share">Copy Bracket Link</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-csv">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-print-bracket">Print Bracket</button>
+          </div>
+        </div>
+
+        <!-- Bracket View -->
+        <div id="view-bracket">
+          <div class="champ-banner" id="champ-banner"></div>
+          <div class="bracket-scroll">
+            <div class="bracket-grid" id="bracket-grid"></div>
+          </div>
+        </div>
+
+        <!-- Court Signs View -->
+        <div id="view-signs" class="hidden">
+          <div class="signs-controls">
+            <div class="field">
+              <label for="sign-count">Number of Courts</label>
+              <select id="sign-count">
+                <option value="2">2 Courts</option>
+                <option value="4" selected>4 Courts</option>
+                <option value="6">6 Courts</option>
+                <option value="8">8 Courts</option>
+              </select>
+            </div>
+            <div class="field">
+              <label for="sign-subtitle">Division / Note on Sign</label>
+              <input type="text" id="sign-subtitle" value="3.5+ Doubles · Games to 11" maxlength="44">
+            </div>
+            <button type="button" class="btn btn-lime" id="btn-print-signs">Print Full-Page Signs</button>
+          </div>
+          <div class="signs-grid" id="signs-grid"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dink & Paw Organizer Kits (Verified Live Share & Save URLs) -->
+    <section class="kits-section" id="organizer-kits">
+      <div class="kits-head">
+        <div>
+          <h2>Hosting a Charity Tournament, Club Championship, or Multi-Week League?</h2>
+          <p>CourtBracket is free for single-elimination events. Grab our instant-download printable bundles &amp; matching club shirts when you need double-elimination boards, sponsor-ready signs, or season tracking.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener">All Dink &amp; Paw Kits ↗</a>
+      </div>
+      <div class="kits-grid">
+        <article class="kit-card featured">
+          <div>
+            <span class="kit-tag">Featured · Event Day Bundle</span>
+            <h3>Tournament Brackets &amp; Court Signs</h3>
+            <p>Single &amp; double-elimination printable brackets, check-in sheets, and bold court number signs ready for club tournaments.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4639219696" target="_blank" rel="noopener">Get Tournament Kit ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Instant Download · Open Play</span>
+            <h3>Pickleball Round Robin Master Kit</h3>
+            <p>Printable &amp; editable round-robin schedules for 4–24 players, rotation grids, and pool-play scorecards.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4637963821" target="_blank" rel="noopener">Get Round Robin Kit ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Instant Download · Season Stats</span>
+            <h3>Rating &amp; Match Stats Tracker</h3>
+            <p>Track multi-week club standings, win-loss records, point differentials, and player progression in one clean sheet.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4639219656" target="_blank" rel="noopener">Get Match Stats Tracker ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Club &amp; Tournament Gear</span>
+            <h3>Custom Pickleball Club &amp; Team Shirts</h3>
+            <p>Matching court-ready tees for tournament players, volunteers, and dog-loving pickleball clubs.</p>
+          </div>
+          <a class="btn btn-outline btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4638997188" target="_blank" rel="noopener">View Club Shirts ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <!-- Built-In SEO FAQ -->
+    <section class="faq-section">
+      <h2>Pickleball Tournament Bracket FAQ</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>How do byes work for 6, 10, or 12 teams?</h3>
+          <p>CourtBracket automatically awards Round 1 byes to your highest seeds (#1, #2, etc.) and advances them straight into the next round so the bracket stays fair and balanced.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does standard seeding matter?</h3>
+          <p>Standard bracket placement puts #1 and #2 on opposite halves of the draw (and #1 vs #4 in the semifinals), preventing your two strongest teams from eliminating each other in Round 1.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Need pool play before the knockout bracket?</h3>
+          <p>Run your pool-play rounds first in our free <a href="https://ndabney562.github.io/courtgrid-pickleball/" target="_blank" rel="noopener" style="color:var(--court-mid); font-weight:700;">CourtGrid Round-Robin Generator</a>, then seed the top finishers straight into CourtBracket.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How do players follow live scores?</h3>
+          <p>Click <strong>Copy Bracket Link</strong> at any point during the event to copy a URL containing the live bracket and scores—paste it into your club's group chat with zero app download.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_TEAMS = [
+        'Alex & Jordan', 'Maya & Sam', 'Chris & Taylor', 'Devon & Riley',
+        'Morgan & Casey', 'Jamie & Drew', 'Quinn & Avery', 'Logan & Skyler',
+        'Parker & Reese', 'Blake & Harper', 'Rowan & Sage', 'Toby & Peyton',
+        'Kai & Sydney', 'Noel & Finley', 'Remy & Kendall', 'Ellis & Tatum'
+      ];
+
+      var STORAGE_KEY = 'courtbracket_state_v1';
+
+      var state = {
+        tourneyName: 'Saturday 3.5+ Club Shootout',
+        teamCount: 8,
+        gameTo: 11,
+        includeBronze: true,
+        teams: [],
+        rounds: [],
+        bronze: null,
+        activeTab: 'bracket',
+        signCount: 4,
+        signSubtitle: '3.5+ Doubles · Games to 11'
+      };
+
+      var elTourneyName = document.getElementById('tourney-name');
+      var elTeamCount = document.getElementById('team-count');
+      var elGameTo = document.getElementById('game-to');
+      var elIncludeBronze = document.getElementById('include-bronze');
+      var elRosterList = document.getElementById('roster-list');
+      var elChampBanner = document.getElementById('champ-banner');
+      var elBracketGrid = document.getElementById('bracket-grid');
+      var elViewBracket = document.getElementById('view-bracket');
+      var elViewSigns = document.getElementById('view-signs');
+      var elSignCount = document.getElementById('sign-count');
+      var elSignSubtitle = document.getElementById('sign-subtitle');
+      var elSignsGrid = document.getElementById('signs-grid');
+      var elPrintTitle = document.getElementById('print-title');
+      var elPrintMeta = document.getElementById('print-meta');
+      var elToast = document.getElementById('toast');
+
+      var toastTimer = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { elToast.classList.remove('show'); }, 2600);
+      }
+
+      function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      }
+
+      function clamp(val, min, max) {
+        var n = Number(val);
+        return isNaN(n) ? min : Math.max(min, Math.min(max, n));
+      }
+
+      function ensureTeams(count) {
+        while (state.teams.length < count) {
+          var i = state.teams.length;
+          state.teams.push({ seed: i + 1, name: DEFAULT_TEAMS[i] || ('Team ' + (i + 1)) });
+        }
+        state.teams = state.teams.slice(0, count).map(function (t, i) {
+          return { seed: i + 1, name: (t.name && String(t.name).trim()) ? String(t.name) : ('Team ' + (i + 1)) };
+        });
+      }
+
+      // Standard tournament seed order for bracket size 4, 8, 16
+      function seedOrder(size) {
+        if (size === 4) return [1, 4, 2, 3];
+        if (size === 8) return [1, 8, 4, 5, 2, 7, 3, 6];
+        return [1, 16, 8, 9, 4, 13, 5, 12, 2, 15, 7, 10, 3, 14, 6, 11];
+      }
+
+      function roundName(sizeAtRound) {
+        if (sizeAtRound === 2) return 'Championship Final';
+        if (sizeAtRound === 4) return 'Semifinals';
+        if (sizeAtRound === 8) return 'Quarterfinals';
+        return 'Round of ' + sizeAtRound;
+      }
+
+      function buildBracket() {
+        var count = state.teams.length;
+        var bSize = count <= 4 ? 4 : (count <= 8 ? 8 : 16);
+        var order = seedOrder(bSize);
+        var numRounds = Math.log(bSize) / Math.LN2;
+        var rounds = [];
+
+        // Round 1
+        var r1 = [];
+        for (var i = 0; i < bSize; i += 2) {
+          var sA = order[i];
+          var sB = order[i + 1];
+          r1.push({
+            id: 'r0-m' + (i / 2),
+            seedA: sA <= count ? sA : null,
+            seedB: sB <= count ? sB : null,
+            scoreA: '',
+            scoreB: ''
+          });
+        }
+        rounds.push({ name: roundName(bSize), matches: r1 });
+
+        for (var r = 1; r < numRounds; r++) {
+          var mCount = bSize / Math.pow(2, r + 1);
+          var ms = [];
+          for (var m = 0; m < mCount; m++) {
+            ms.push({
+              id: 'r' + r + '-m' + m,
+              seedA: null,
+              seedB: null,
+              scoreA: '',
+              scoreB: ''
+            });
+          }
+          rounds.push({ name: roundName(mCount * 2), matches: ms });
+        }
+
+        state.rounds = rounds;
+        state.bronze = { id: 'bronze', seedA: null, seedB: null, scoreA: '', scoreB: '' };
+        propagateBracket();
+        saveState();
+        renderAll();
+      }
+
+      function matchOutcome(m) {
+        if (m.seedA && !m.seedB) return { winner: m.seedA, loser: null, isBye: true };
+        if (!m.seedA && m.seedB) return { winner: m.seedB, loser: null, isBye: true };
+        if (!m.seedA || !m.seedB) return { winner: null, loser: null, isBye: false };
+        if (m.scoreA === '' || m.scoreB === '') return { winner: null, loser: null, isBye: false };
+        var a = Number(m.scoreA);
+        var b = Number(m.scoreB);
+        if (isNaN(a) || isNaN(b) || a === b) return { winner: null, loser: null, isBye: false };
+        return a > b ? { winner: m.seedA, loser: m.seedB, isBye: false } : { winner: m.seedB, loser: m.seedA, isBye: false };
+      }
+
+      function propagateBracket() {
+        for (var r = 0; r < state.rounds.length - 1; r++) {
+          var curr = state.rounds[r].matches;
+          var next = state.rounds[r + 1].matches;
+          for (var i = 0; i < next.length; i++) {
+            var left = matchOutcome(curr[i * 2]);
+            var right = matchOutcome(curr[i * 2 + 1]);
+            var prevA = next[i].seedA;
+            var prevB = next[i].seedB;
+            next[i].seedA = left.winner;
+            next[i].seedB = right.winner;
+            if (prevA !== next[i].seedA || prevB !== next[i].seedB) {
+              next[i].scoreA = '';
+              next[i].scoreB = '';
+            }
+          }
+        }
+
+        // Bronze match from semifinal losers
+        if (state.rounds.length >= 2 && state.bronze) {
+          var semis = state.rounds[state.rounds.length - 2].matches;
+          if (semis.length === 2) {
+            var l1 = matchOutcome(semis[0]).loser;
+            var l2 = matchOutcome(semis[1]).loser;
+            if (state.bronze.seedA !== l1 || state.bronze.seedB !== l2) {
+              state.bronze.seedA = l1;
+              state.bronze.seedB = l2;
+              state.bronze.scoreA = '';
+              state.bronze.scoreB = '';
+            }
+          }
+        }
+      }
+
+      function teamBySeed(seed) {
+        if (!seed) return null;
+        return state.teams[seed - 1] || null;
+      }
+
+      function renderRoster() {
+        elRosterList.innerHTML = state.teams.map(function (t, i) {
+          return (
+            '<div class="roster-item">' +
+              '<span class="seed-chip">#' + t.seed + '</span>' +
+              '<input type="text" data-team-idx="' + i + '" value="' + escapeHtml(t.name) + '" maxlength="32" aria-label="Seed ' + t.seed + ' team name">' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function renderChampBanner() {
+        var finalRound = state.rounds[state.rounds.length - 1];
+        var finalMatch = finalRound && finalRound.matches[0];
+        var finalRes = finalMatch ? matchOutcome(finalMatch) : { winner: null, loser: null };
+        var bronzeRes = (state.includeBronze && state.bronze) ? matchOutcome(state.bronze) : { winner: null };
+
+        var goldTeam = teamBySeed(finalRes.winner);
+        var silverTeam = teamBySeed(finalRes.loser);
+        var bronzeTeam = teamBySeed(bronzeRes.winner);
+
+        if (goldTeam) {
+          elChampBanner.innerHTML =
+            '<div>' +
+              '<div class="champ-label">Tournament Champion</div>' +
+              '<div class="champ-name">#' + goldTeam.seed + ' ' + escapeHtml(goldTeam.name) + '</div>' +
+            '</div>' +
+            '<div class="podium-pills">' +
+              (silverTeam ? '<span class="podium-pill">2nd: ' + escapeHtml(silverTeam.name) + '</span>' : '') +
+              (bronzeTeam ? '<span class="podium-pill">3rd: ' + escapeHtml(bronzeTeam.name) + '</span>' : '') +
+            '</div>';
+        } else {
+          elChampBanner.innerHTML =
+            '<div>' +
+              '<div class="champ-label">Live Bracket Status</div>' +
+              '<div class="champ-name" style="font-size:0.94rem;">Enter match scores below — winners advance automatically</div>' +
+            '</div>' +
+            '<div class="podium-pills"><span class="podium-pill">' + state.teams.length + ' Teams · Games to ' + state.gameTo + '</span></div>';
+        }
+
+        elPrintTitle.textContent = state.tourneyName || 'Pickleball Tournament Bracket';
+        elPrintMeta.textContent = state.teams.length + ' Teams · Single Elimination · Games to ' + state.gameTo + ' · Generated by CourtBracket (dinkpawco.etsy.com)';
+      }
+
+      function renderMatchCard(m, rIdx, mIdx, isBronze) {
+        var tA = teamBySeed(m.seedA);
+        var tB = teamBySeed(m.seedB);
+        var res = matchOutcome(m);
+        var canScore = !!(tA && tB);
+        var labelA = tA ? escapeHtml(tA.name) : (rIdx === 0 ? 'BYE' : 'TBD');
+        var labelB = tB ? escapeHtml(tB.name) : (rIdx === 0 ? 'BYE' : 'TBD');
+        var dataAttr = isBronze ? 'data-bronze="1"' : ('data-round="' + rIdx + '" data-match="' + mIdx + '"');
+
+        return (
+          '<div class="b-match ' + (isBronze ? 'bronze-match' : '') + '">' +
+            '<div class="b-match-meta">' +
+              '<span>' + (isBronze ? '3rd Place · Bronze' : ('Match ' + (mIdx + 1))) + '</span>' +
+              '<span>' + (res.isBye ? 'Auto-Advance' : ('To ' + state.gameTo)) + '</span>' +
+            '</div>' +
+            '<div class="b-slot ' + (res.winner && res.winner === m.seedA ? 'winner' : '') + ' ' + (!tA && rIdx === 0 ? 'bye-slot' : '') + '">' +
+              '<span class="b-seed">' + (tA ? ('#' + tA.seed) : '–') + '</span>' +
+              '<span class="b-team" title="' + labelA + '">' + labelA + '</span>' +
+              '<input type="number" min="0" max="40" class="b-score" placeholder="–" value="' + escapeHtml(m.scoreA) + '" ' + dataAttr + ' data-side="A" ' + (canScore ? '' : 'disabled') + ' aria-label="Score A">' +
+            '</div>' +
+            '<div class="b-slot ' + (res.winner && res.winner === m.seedB ? 'winner' : '') + ' ' + (!tB && rIdx === 0 ? 'bye-slot' : '') + '">' +
+              '<span class="b-seed">' + (tB ? ('#' + tB.seed) : '–') + '</span>' +
+              '<span class="b-team" title="' + labelB + '">' + labelB + '</span>' +
+              '<input type="number" min="0" max="40" class="b-score" placeholder="–" value="' + escapeHtml(m.scoreB) + '" ' + dataAttr + ' data-side="B" ' + (canScore ? '' : 'disabled') + ' aria-label="Score B">' +
+            '</div>' +
+          '</div>'
+        );
+      }
+
+      function renderBracket() {
+        var cols = state.rounds.map(function (rd, rIdx) {
+          var cards = rd.matches.map(function (m, mIdx) {
+            return renderMatchCard(m, rIdx, mIdx, false);
+          }).join('');
+          var bronzeHtml = '';
+          if (rIdx === state.rounds.length - 1 && state.includeBronze && state.bronze && state.rounds.length >= 2) {
+            bronzeHtml = renderMatchCard(state.bronze, rIdx, 1, true);
+          }
+          return (
+            '<div class="bracket-col">' +
+              '<div class="bracket-col-head">' + escapeHtml(rd.name) + '</div>' +
+              '<div class="bracket-matches">' + cards + bronzeHtml + '</div>' +
+            '</div>'
+          );
+        }).join('');
+        elBracketGrid.innerHTML = cols;
+      }
+
+      function renderSigns() {
+        var count = clamp(state.signCount, 1, 8);
+        var html = '';
+        for (var i = 1; i <= count; i++) {
+          html +=
+            '<article class="court-sign">' +
+              '<div class="sign-event">' + escapeHtml(state.tourneyName || 'Pickleball Tournament') + '</div>' +
+              '<div>' +
+                '<div class="sign-num">COURT ' + i + '</div>' +
+                (state.signSubtitle ? '<div class="sign-div">' + escapeHtml(state.signSubtitle) + '</div>' : '') +
+              '</div>' +
+              '<div class="sign-foot">CourtBracket · dinkpawco.etsy.com</div>' +
+            '</article>';
+        }
+        elSignsGrid.innerHTML = html;
+      }
+
+      function updateTabs() {
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === state.activeTab;
+          btn.classList.toggle('active', active);
+          btn.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        elViewBracket.classList.toggle('hidden', state.activeTab !== 'bracket');
+        elViewSigns.classList.toggle('hidden', state.activeTab !== 'signs');
+      }
+
+      function renderAll() {
+        renderRoster();
+        renderChampBanner();
+        renderBracket();
+        renderSigns();
+        updateTabs();
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function loadState() {
+        var loaded = false;
+        try {
+          if (window.location.hash && window.location.hash.indexOf('#state=') === 0) {
+            var b64 = decodeURIComponent(window.location.hash.slice(7));
+            var parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+            if (parsed && Array.isArray(parsed.teams) && Array.isArray(parsed.rounds)) {
+              state = Object.assign(state, parsed);
+              loaded = true;
+            }
+          }
+        } catch (e) {}
+
+        if (!loaded) {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var saved = JSON.parse(raw);
+              if (saved && Array.isArray(saved.teams) && Array.isArray(saved.rounds) && saved.rounds.length) {
+                state = Object.assign(state, saved);
+                loaded = true;
+              }
+            }
+          } catch (e) {}
+        }
+
+        elTourneyName.value = state.tourneyName;
+        elTeamCount.value = String(state.teamCount);
+        elGameTo.value = String(state.gameTo);
+        elIncludeBronze.checked = !!state.includeBronze;
+        elSignCount.value = String(state.signCount);
+        elSignSubtitle.value = state.signSubtitle;
+
+        ensureTeams(state.teamCount);
+        if (!loaded || !state.rounds.length) {
+          buildBracket();
+        } else {
+          propagateBracket();
+          renderAll();
+        }
+      }
+
+      function copyShareLink() {
+        try {
+          var payload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+          var url = window.location.href.split('#')[0] + '#state=' + encodeURIComponent(payload);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showToast('Live bracket link copied — paste in your group chat!');
+            }, function () { fallbackCopy(url); });
+          } else {
+            fallbackCopy(url);
+          }
+        } catch (e) {
+          showToast('Could not build share link.');
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Live bracket link copied — paste in your group chat!');
+        } catch (e) {
+          showToast('Copy failed — use browser address bar.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        var lines = ['Round,Match,Team A,Score A,Team B,Score B,Winner'];
+        state.rounds.forEach(function (rd) {
+          rd.matches.forEach(function (m, idx) {
+            var tA = teamBySeed(m.seedA);
+            var tB = teamBySeed(m.seedB);
+            var w = teamBySeed(matchOutcome(m).winner);
+            lines.push([
+              '"' + rd.name + '"',
+              idx + 1,
+              '"' + (tA ? tA.name.replace(/"/g, '""') : 'BYE/TBD') + '"',
+              m.scoreA,
+              '"' + (tB ? tB.name.replace(/"/g, '""') : 'BYE/TBD') + '"',
+              m.scoreB,
+              '"' + (w ? w.name.replace(/"/g, '""') : '') + '"'
+            ].join(','));
+          });
+        });
+        if (state.includeBronze && state.bronze) {
+          var bA = teamBySeed(state.bronze.seedA);
+          var bB = teamBySeed(state.bronze.seedB);
+          var bW = teamBySeed(matchOutcome(state.bronze).winner);
+          lines.push(['"Bronze Medal"', 1, '"' + (bA ? bA.name.replace(/"/g, '""') : 'TBD') + '"', state.bronze.scoreA, '"' + (bB ? bB.name.replace(/"/g, '""') : 'TBD') + '"', state.bronze.scoreB, '"' + (bW ? bW.name.replace(/"/g, '""') : '') + '"'].join(','));
+        }
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (state.tourneyName || 'pickleball-bracket').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('Bracket CSV exported.');
+      }
+
+      // Listeners
+      elTourneyName.addEventListener('input', function () {
+        state.tourneyName = elTourneyName.value;
+        renderChampBanner();
+        renderSigns();
+        saveState();
+      });
+
+      elTeamCount.addEventListener('change', function () {
+        state.teamCount = Number(elTeamCount.value);
+        ensureTeams(state.teamCount);
+        buildBracket();
+      });
+
+      elGameTo.addEventListener('change', function () {
+        state.gameTo = Number(elGameTo.value);
+        renderChampBanner();
+        renderBracket();
+        saveState();
+      });
+
+      elIncludeBronze.addEventListener('change', function () {
+        state.includeBronze = elIncludeBronze.checked;
+        propagateBracket();
+        renderChampBanner();
+        renderBracket();
+        saveState();
+      });
+
+      elRosterList.addEventListener('input', function (e) {
+        var idx = e.target.getAttribute('data-team-idx');
+        if (idx === null) return;
+        var i = Number(idx);
+        if (state.teams[i]) {
+          state.teams[i].name = e.target.value || ('Team ' + (i + 1));
+          renderChampBanner();
+          renderBracket();
+          saveState();
+        }
+      });
+
+      document.getElementById('btn-shuffle').addEventListener('click', function () {
+        for (var i = state.teams.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = state.teams[i].name;
+          state.teams[i].name = state.teams[j].name;
+          state.teams[j].name = tmp;
+        }
+        buildBracket();
+        showToast('Team seeds shuffled & bracket rebuilt.');
+      });
+
+      document.getElementById('btn-rebuild').addEventListener('click', function () {
+        buildBracket();
+        showToast('Clean bracket rebuilt.');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        state.tourneyName = 'Saturday 3.5+ Club Shootout';
+        state.teamCount = 8;
+        state.gameTo = 11;
+        state.includeBronze = true;
+        state.teams = [];
+        ensureTeams(8);
+        elTourneyName.value = state.tourneyName;
+        elTeamCount.value = '8';
+        elGameTo.value = '11';
+        elIncludeBronze.checked = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        buildBracket();
+        showToast('Reset to default 8-team shootout.');
+      });
+
+      elBracketGrid.addEventListener('change', function (e) {
+        var side = e.target.getAttribute('data-side');
+        if (!side) return;
+        var val = e.target.value === '' ? '' : String(clamp(e.target.value, 0, 40));
+        if (e.target.getAttribute('data-bronze') === '1') {
+          if (side === 'A') state.bronze.scoreA = val;
+          else state.bronze.scoreB = val;
+        } else {
+          var rIdx = Number(e.target.getAttribute('data-round'));
+          var mIdx = Number(e.target.getAttribute('data-match'));
+          var match = state.rounds[rIdx] && state.rounds[rIdx].matches[mIdx];
+          if (!match) return;
+          if (side === 'A') match.scoreA = val;
+          else match.scoreB = val;
+        }
+        propagateBracket();
+        saveState();
+        renderChampBanner();
+        renderBracket();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeTab = btn.getAttribute('data-tab');
+          updateTabs();
+        });
+      });
+
+      elSignCount.addEventListener('change', function () {
+        state.signCount = Number(elSignCount.value);
+        renderSigns();
+        saveState();
+      });
+
+      elSignSubtitle.addEventListener('input', function () {
+        state.signSubtitle = elSignSubtitle.value;
+        renderSigns();
+        saveState();
+      });
+
+      document.getElementById('btn-share').addEventListener('click', copyShareLink);
+      document.getElementById('btn-csv').addEventListener('click', exportCsv);
+
+      document.getElementById('btn-print-bracket').addEventListener('click', function () {
+        state.activeTab = 'bracket';
+        updateTabs();
+        document.body.classList.remove('print-signs');
+        window.print();
+      });
+
+      document.getElementById('btn-print-signs').addEventListener('click', function () {
+        state.activeTab = 'signs';
+        updateTabs();
+        document.body.classList.add('print-signs');
+        window.print();
+        setTimeout(function () { document.body.classList.remove('print-signs'); }, 500);
+      });
+
+      loadState();
+    })();
+  </script>
+</body>
+</html>
