@@ -1,0 +1,21 @@
+{
+  "name": "CourtBracket — Free Pickleball Tournament Bracket & Court Sign Generator | Dink & Paw Co",
+  "short_name": "CourtBracket",
+  "description": "Build seeded 4–16 team pickleball knockout brackets with live score advancement and printable court signs. Zero login, works offline at the courts.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1E1B",
+  "theme_color": "#0B1E1B",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
