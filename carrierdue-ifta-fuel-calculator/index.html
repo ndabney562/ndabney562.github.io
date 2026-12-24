@@ -1,0 +1,2238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>CarrierDue Free IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator (Q4 / 2027)</title>
+  <meta name="description" content="Free offline-ready IFTA quarterly fuel tax and fleet MPG calculator for owner-operators and trucking fleets. Calculate taxable gallons, net fuel tax owed or refund credit across all 48 US IFTA states for Q4 2026 and 2027.">
+  <meta name="keywords" content="IFTA calculator, IFTA quarterly fuel tax calculator, fleet MPG calculator, Q4 2026 IFTA rates, 2027 IFTA deadlines, owner-operator fuel tax, diesel tax matrix, CarrierDue">
+  <meta name="theme-color" content="#091322">
+  <meta name="robots" content="index, follow">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CarrierDue Free IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator (Q4 / 2027)">
+  <meta property="og:description" content="Fast, 100% offline IFTA fuel tax &amp; fleet MPG calculator built for owner-operators in the cab. Multi-state tax owed/credit breakdown, Q4 2026 &amp; 2027 deadlines, and printable bookkeeping summary.">
+  <meta property="og:site_name" content="CarrierDue">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="CarrierDue Free IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator (Q4 / 2027)">
+  <meta name="twitter:description" content="Calculate quarterly IFTA fuel tax owed or credit, average fleet MPG, and taxable gallons across US states—100% offline and thumb-friendly.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CarrierDue Free IFTA Quarterly Fuel Tax & Fleet MPG Calculator (Q4 / 2027)",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "description": "Free offline-capable IFTA quarterly fuel tax and average fleet MPG calculator for US owner-operators and motor carriers, with editable multi-state diesel tax rates, taxable gallon breakdown, Q4 2026 and 2027 filing schedule, and printable bookkeeping summary.",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "CarrierDue"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg-deep: #08111f;
+      --bg-navy: #0e1a2e;
+      --bg-card: #14233b;
+      --bg-card-alt: #192b47;
+      --bg-input: #0b1628;
+      --border: #253a5c;
+      --border-strong: #35517d;
+      --amber: #f59e0b;
+      --amber-bright: #fbbf24;
+      --amber-dark: #b45309;
+      --amber-glow: rgba(245, 158, 11, 0.16);
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #8ea3c2;
+      --green: #10b981;
+      --green-bg: rgba(16, 185, 129, 0.14);
+      --green-border: rgba(16, 185, 129, 0.38);
+      --red: #f87171;
+      --red-bg: rgba(248, 113, 113, 0.14);
+      --red-border: rgba(248, 113, 113, 0.38);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --shadow-card: 0 10px 28px rgba(3, 8, 18, 0.42);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background:
+        radial-gradient(1200px 600px at 85% -10%, rgba(245, 158, 11, 0.11), transparent 60%),
+        radial-gradient(900px 500px at 10% 0%, rgba(37, 99, 235, 0.12), transparent 55%),
+        var(--bg-deep);
+      color: var(--text-primary);
+      line-height: 1.5;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* Highway hazard stripe accent */
+    .highway-bar {
+      height: 5px;
+      background: repeating-linear-gradient(
+        -55deg,
+        var(--amber),
+        var(--amber) 14px,
+        #1e293b 14px,
+        #1e293b 24px
+      );
+      width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Top Header */
+    .site-header {
+      background: rgba(14, 26, 46, 0.92);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--text-primary);
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--amber) 0%, #d97706 100%);
+      color: #08111f;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(245, 158, 11, 0.32);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.15;
+    }
+
+    .brand-name {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--amber-bright);
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .header-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--amber);
+      color: #091322;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 14px;
+      border-radius: 10px;
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .header-cta:hover, .header-cta:focus-visible {
+      background: var(--amber-bright);
+      transform: translateY(-1px);
+    }
+
+    main {
+      padding: 20px 0 48px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    /* Hero */
+    .hero {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .badge-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+      text-transform: uppercase;
+    }
+
+    .pill-amber {
+      background: var(--amber-glow);
+      color: var(--amber-bright);
+      border: 1px solid rgba(245, 158, 11, 0.36);
+    }
+
+    .pill-slate {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.5rem, 3.8vw, 2.2rem);
+      font-weight: 850;
+      letter-spacing: -0.025em;
+      line-height: 1.15;
+    }
+
+    .hero-subtitle {
+      margin: 6px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.96rem;
+      max-width: 68ch;
+    }
+
+    /* Quarter Selector */
+    .quarter-bar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-navy);
+      padding: 5px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .quarter-btn {
+      appearance: none;
+      border: 0;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 8px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .quarter-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .quarter-btn.active {
+      background: var(--amber);
+      color: #091322;
+      box-shadow: 0 2px 10px rgba(245, 158, 11, 0.28);
+    }
+
+    /* Deadline Banner */
+    .deadline-banner {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.14) 0%, rgba(20, 35, 59, 0.95) 55%);
+      border: 1px solid rgba(245, 158, 11, 0.42);
+      border-radius: var(--radius-lg);
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .deadline-main {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .deadline-title-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .deadline-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: var(--amber-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .deadline-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-bright);
+    }
+
+    .deadline-date {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+    }
+
+    .deadline-note {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .countdown-chip {
+      background: #091322;
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--amber-bright);
+      white-space: nowrap;
+    }
+
+    .schedule-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .schedule-item {
+      background: rgba(9, 19, 34, 0.65);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .schedule-item.is-next {
+      border-color: rgba(245, 158, 11, 0.55);
+      background: rgba(245, 158, 11, 0.09);
+    }
+
+    .schedule-q {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--amber-bright);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .schedule-d {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .schedule-p {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (min-width: 760px) {
+      .kpi-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .kpi-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--border-strong);
+    }
+
+    .kpi-card.kpi-amber::before { background: var(--amber); }
+    .kpi-card.kpi-owed {
+      background: linear-gradient(180deg, rgba(248, 113, 113, 0.12) 0%, var(--bg-card) 65%);
+      border-color: var(--red-border);
+    }
+    .kpi-card.kpi-owed::before { background: var(--red); }
+
+    .kpi-card.kpi-credit {
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.14) 0%, var(--bg-card) 65%);
+      border-color: var(--green-border);
+    }
+    .kpi-card.kpi-credit::before { background: var(--green); }
+
+    .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.35rem, 3.2vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      line-height: 1.15;
+    }
+
+    .kpi-owed .kpi-value { color: #fca5a5; }
+    .kpi-credit .kpi-value { color: #34d399; }
+
+    .kpi-sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    /* Section Panels */
+    .panel {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(11, 22, 40, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .panel-title-group h2 {
+      margin: 0;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title-group p {
+      margin: 3px 0 0;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card-alt);
+      color: var(--text-primary);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      min-height: 44px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover, .btn:focus-visible {
+      background: #22385c;
+      border-color: #4a6ea6;
+      outline: none;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--amber);
+      color: #091322;
+      border-color: var(--amber);
+    }
+
+    .btn-primary:hover, .btn-primary:focus-visible {
+      background: var(--amber-bright);
+      border-color: var(--amber-bright);
+      color: #091322;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--border);
+      color: var(--text-secondary);
+    }
+
+    .btn-ghost:hover, .btn-ghost:focus-visible {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text-primary);
+    }
+
+    .btn-danger-icon {
+      min-height: 48px;
+      min-width: 48px;
+      padding: 0;
+      background: rgba(248, 113, 113, 0.1);
+      border: 1px solid rgba(248, 113, 113, 0.3);
+      color: #fca5a5;
+      border-radius: 10px;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-danger-icon:hover, .btn-danger-icon:focus-visible {
+      background: rgba(248, 113, 113, 0.22);
+      border-color: var(--red);
+      outline: none;
+    }
+
+    /* Jurisdiction Rows Builder */
+    .rows-container {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .desktop-col-heads {
+      display: none;
+    }
+
+    @media (min-width: 820px) {
+      .desktop-col-heads {
+        display: grid;
+        grid-template-columns: 2fr 1.15fr 1.15fr 1.15fr 1.1fr 48px;
+        gap: 10px;
+        padding: 0 12px;
+        font-size: 0.74rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-muted);
+      }
+    }
+
+    .state-row {
+      background: var(--bg-navy);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      align-items: end;
+      transition: border-color 0.15s ease;
+    }
+
+    .state-row:focus-within {
+      border-color: rgba(245, 158, 11, 0.6);
+    }
+
+    .field-state {
+      grid-column: 1 / -1;
+    }
+
+    .field-live-result {
+      grid-column: 1 / 2;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 48px;
+      padding: 6px 10px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+    }
+
+    .field-remove {
+      grid-column: 2 / 3;
+      justify-self: end;
+      width: 100%;
+    }
+
+    .field-remove .btn-danger-icon {
+      width: 100%;
+    }
+
+    @media (min-width: 820px) {
+      .state-row {
+        grid-template-columns: 2fr 1.15fr 1.15fr 1.15fr 1.1fr 48px;
+      }
+      .field-state,
+      .field-live-result,
+      .field-remove {
+        grid-column: auto;
+      }
+      .field-remove .btn-danger-icon {
+        width: 48px;
+      }
+      .field label.mobile-only-label {
+        display: none;
+      }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-prefix,
+    .input-suffix {
+      position: absolute;
+      font-family: var(--font-mono);
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      pointer-events: none;
+    }
+
+    .input-prefix { left: 12px; }
+    .input-suffix { right: 12px; }
+
+    select.field-control,
+    input.field-control {
+      width: 100%;
+      min-height: 48px;
+      background: var(--bg-input);
+      border: 1px solid var(--border-strong);
+      border-radius: 10px;
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-size: 16px;
+      font-weight: 600;
+      padding: 10px 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      appearance: none;
+      -webkit-appearance: none;
+    }
+
+    select.field-control {
+      font-family: var(--font-sans);
+      font-weight: 700;
+      padding-right: 34px;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%23fbbf24' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 11px center;
+      cursor: pointer;
+    }
+
+    input.field-control.has-prefix { padding-left: 26px; }
+    input.field-control.has-suffix { padding-right: 38px; }
+
+    select.field-control:focus,
+    input.field-control:focus {
+      outline: none;
+      border-color: var(--amber);
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.22);
+    }
+
+    .state-hint {
+      grid-column: 1 / -1;
+      font-size: 0.77rem;
+      color: var(--amber-bright);
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px dashed rgba(245, 158, 11, 0.32);
+      border-radius: 8px;
+      padding: 6px 10px;
+      display: none;
+    }
+
+    .state-hint.visible {
+      display: block;
+    }
+
+    .row-balance-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+    }
+
+    .row-balance-val {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .val-owed { color: #fca5a5; }
+    .val-credit { color: #34d399; }
+    .val-even { color: var(--text-secondary); }
+
+    .rows-footer {
+      padding: 0 16px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 28px 16px;
+      color: var(--text-muted);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: rgba(11, 22, 40, 0.45);
+    }
+
+    /* Breakdown Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table.ifta-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 640px;
+      font-size: 0.88rem;
+    }
+
+    .ifta-table th {
+      text-align: right;
+      padding: 12px 14px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      background: rgba(9, 19, 34, 0.75);
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .ifta-table th:first-child,
+    .ifta-table td:first-child {
+      text-align: left;
+    }
+
+    .ifta-table td {
+      text-align: right;
+      padding: 12px 14px;
+      border-bottom: 1px solid rgba(37, 58, 92, 0.65);
+      font-family: var(--font-mono);
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .ifta-table td:first-child {
+      font-family: var(--font-sans);
+      font-weight: 700;
+    }
+
+    .ifta-table tbody tr:hover {
+      background: rgba(255, 255, 255, 0.025);
+    }
+
+    .ifta-table tfoot td {
+      background: rgba(9, 19, 34, 0.9);
+      border-top: 2px solid var(--border-strong);
+      border-bottom: 0;
+      font-weight: 800;
+      padding: 14px;
+    }
+
+    .state-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .state-code-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 32px;
+      height: 24px;
+      border-radius: 6px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: var(--amber-bright);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .tax-pill {
+      display: inline-block;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+    }
+
+    .tax-pill.owed {
+      background: var(--red-bg);
+      color: #fca5a5;
+      border: 1px solid var(--red-border);
+    }
+
+    .tax-pill.credit {
+      background: var(--green-bg);
+      color: #34d399;
+      border: 1px solid var(--green-border);
+    }
+
+    .tax-pill.even {
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      border: 1px solid var(--border);
+    }
+
+    /* Formula Strip */
+    .formula-strip {
+      padding: 12px 18px;
+      background: rgba(9, 19, 34, 0.6);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      font-size: 0.79rem;
+      color: var(--text-muted);
+    }
+
+    .formula-strip code {
+      font-family: var(--font-mono);
+      color: var(--text-secondary);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 2px 6px;
+      border-radius: 5px;
+    }
+
+    /* Primary iOS Conversion Card */
+    .cta-card {
+      background: linear-gradient(135deg, #162a47 0%, #0d1a2f 65%, #1c2419 100%);
+      border: 1.5px solid rgba(245, 158, 11, 0.55);
+      border-radius: var(--radius-lg);
+      padding: 22px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 14px 36px rgba(3, 8, 18, 0.5);
+    }
+
+    .cta-copy {
+      max-width: 620px;
+    }
+
+    .cta-eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--amber-bright);
+      margin-bottom: 6px;
+    }
+
+    .cta-copy h2 {
+      margin: 0;
+      font-size: clamp(1.18rem, 2.8vw, 1.48rem);
+      font-weight: 850;
+      line-height: 1.25;
+      color: var(--text-primary);
+    }
+
+    .cta-copy p {
+      margin: 8px 0 0;
+      color: var(--text-secondary);
+      font-size: 0.92rem;
+    }
+
+    .cta-btn-large {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: var(--amber);
+      color: #08111f;
+      text-decoration: none;
+      font-weight: 850;
+      font-size: 0.98rem;
+      padding: 15px 22px;
+      border-radius: 12px;
+      min-height: 52px;
+      box-shadow: 0 6px 20px rgba(245, 158, 11, 0.34);
+      transition: transform 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .cta-btn-large:hover, .cta-btn-large:focus-visible {
+      background: var(--amber-bright);
+      transform: translateY(-2px);
+    }
+
+    /* Cross-Links */
+    .cross-links {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 680px) {
+      .cross-links {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .tool-link-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      text-decoration: none;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      transition: border-color 0.15s ease, transform 0.15s ease, background 0.15s ease;
+    }
+
+    .tool-link-card:hover, .tool-link-card:focus-visible {
+      border-color: var(--amber);
+      background: var(--bg-card-alt);
+      transform: translateY(-1px);
+    }
+
+    .tool-link-tag {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--amber-bright);
+      margin-bottom: 4px;
+    }
+
+    .tool-link-title {
+      font-size: 0.98rem;
+      font-weight: 800;
+      line-height: 1.3;
+    }
+
+    .tool-link-desc {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    .tool-link-arrow {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--amber-bright);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    /* Disclaimer & Footer */
+    .disclaimer-bar {
+      background: rgba(14, 26, 46, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 18px 0 32px;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      text-align: center;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid var(--amber);
+      padding: 12px 18px;
+      border-radius: 12px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      opacity: 0;
+      pointer-events: none;
+      transition: transform 0.22s ease, opacity 0.22s ease;
+      z-index: 99;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      max-width: calc(100vw - 32px);
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    /* Print / Save PDF Styling */
+    @media print {
+      body {
+        background: #ffffff !important;
+        color: #111827 !important;
+        font-size: 11pt;
+      }
+      .highway-bar,
+      .site-header,
+      .quarter-bar,
+      .btn-group,
+      .rows-footer,
+      .field-remove,
+      .cta-card,
+      .cross-links,
+      .toast,
+      #input-panel {
+        display: none !important;
+      }
+      .container {
+        max-width: 100%;
+        padding: 0;
+      }
+      .deadline-banner,
+      .kpi-card,
+      .panel,
+      .disclaimer-bar {
+        background: #ffffff !important;
+        color: #111827 !important;
+        border: 1px solid #cbd5e1 !important;
+        box-shadow: none !important;
+        break-inside: avoid;
+      }
+      .kpi-value,
+      .deadline-date,
+      .schedule-d,
+      .ifta-table td,
+      .ifta-table th {
+        color: #111827 !important;
+      }
+      .kpi-label,
+      .deadline-label,
+      .deadline-note,
+      .schedule-q,
+      .schedule-p,
+      .kpi-sub,
+      .hero-subtitle,
+      .disclaimer-bar {
+        color: #334155 !important;
+      }
+      .ifta-table {
+        min-width: 0;
+      }
+      .ifta-table th,
+      .ifta-table tfoot td {
+        background: #f1f5f9 !important;
+      }
+      .tax-pill.owed {
+        background: #fee2e2 !important;
+        color: #991b1b !important;
+        border-color: #fca5a5 !important;
+      }
+      .tax-pill.credit {
+        background: #d1fae5 !important;
+        color: #065f46 !important;
+        border-color: #6ee7b7 !important;
+      }
+      .state-code-badge {
+        background: #f1f5f9 !important;
+        color: #0f172a !important;
+        border-color: #94a3b8 !important;
+      }
+      .countdown-chip,
+      .schedule-item {
+        background: #f8fafc !important;
+        color: #0f172a !important;
+        border-color: #cbd5e1 !important;
+      }
+    }
+  
+    /* Embed Widget */
+    .embed-widget {
+      margin: 0 auto 14px;
+      padding: 12px 14px;
+      background: var(--bg-card, #14233b);
+      border: 1px solid var(--border, #253a5c);
+      border-radius: 10px;
+      text-align: left;
+    }
+    .embed-widget-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .embed-widget-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary, #f8fafc);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .embed-widget-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .embed-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid var(--amber, #f59e0b);
+      background: var(--amber, #f59e0b);
+      color: #08111f;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .embed-btn:hover {
+      background: var(--amber-bright, #fbbf24);
+    }
+    .embed-btn.is-copied {
+      background: #22c55e;
+      border-color: #22c55e;
+      color: #052e16;
+    }
+    .embed-btn-ghost {
+      background: var(--bg-input, #0b1628);
+      color: var(--text-secondary, #cbd5e1);
+      border-color: var(--border-strong, #35517d);
+    }
+    .embed-btn-ghost:hover {
+      background: var(--bg-card-alt, #192b47);
+      color: var(--text-primary, #f8fafc);
+    }
+    .embed-snippet-wrap {
+      margin-top: 10px;
+    }
+    .embed-snippet-wrap[hidden] {
+      display: none;
+    }
+    .embed-code-box {
+      width: 100%;
+      min-height: 76px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--text-primary, #f8fafc);
+      background: var(--bg-input, #0b1628);
+      border: 1px solid var(--border-strong, #35517d);
+      border-radius: 8px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    @media print {
+      .embed-widget { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="highway-bar" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#top" id="brand-top-link">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/>
+            <path d="M15 18H9"/>
+            <path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/>
+            <circle cx="17" cy="18" r="2"/>
+            <circle cx="7" cy="18" r="2"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">CarrierDue</span>
+          <span class="brand-sub">IFTA Fuel Tax Engine</span>
+        </div>
+      </a>
+    </div>
+  </header>
+
+  <main class="container" id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-top">
+        <div>
+          <div class="badge-row">
+            <span class="pill pill-amber">100% Offline in the Cab</span>
+            <span class="pill pill-slate">48 US IFTA States</span>
+            <span class="pill pill-slate">Zero Account Required</span>
+          </div>
+          <h1>CarrierDue Free IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator (Q4 / 2027)</h1>
+          <p class="hero-subtitle">Enter miles driven and tax-paid diesel gallons purchased per jurisdiction to instantly calculate average fleet MPG, taxable gallons, and net IFTA tax owed or refund credit.</p>
+        </div>
+        <div class="quarter-bar" role="group" aria-label="Select IFTA Reporting Quarter" id="quarter-bar">
+          <button type="button" class="quarter-btn active" data-quarter="Q4 2026">Q4 2026</button>
+          <button type="button" class="quarter-btn" data-quarter="Q1 2027">Q1 2027</button>
+          <button type="button" class="quarter-btn" data-quarter="Q2 2027">Q2 2027</button>
+          <button type="button" class="quarter-btn" data-quarter="Q3 2027">Q3 2027</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Next IFTA Filing Deadline Banner -->
+    <section class="deadline-banner" aria-label="IFTA Filing Deadlines">
+      <div class="deadline-main">
+        <div class="deadline-title-wrap">
+          <div class="deadline-icon" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+              <line x1="16" y1="2" x2="16" y2="6"/>
+              <line x1="8" y1="2" x2="8" y2="6"/>
+              <line x1="3" y1="10" x2="21" y2="10"/>
+            </svg>
+          </div>
+          <div>
+            <div class="deadline-label">Next IFTA Filing Deadline</div>
+            <div class="deadline-date">Q4 2026 Return Due: January 31, 2027</div>
+            <div class="deadline-note">Oct 1 &ndash; Dec 31, 2026 travel. Statutory date falls on Sunday (shifts to Mon, Feb 1, 2027 in most jurisdictions).</div>
+          </div>
+        </div>
+        <div class="countdown-chip" id="deadline-countdown">Due Jan 31, 2027</div>
+      </div>
+      <div class="schedule-grid">
+        <div class="schedule-item is-next">
+          <span class="schedule-q">Q4 2026 (Next)</span>
+          <span class="schedule-d">Jan 31, 2027</span>
+          <span class="schedule-p">Oct&ndash;Dec 2026 (Mon Feb 1 adj.)</span>
+        </div>
+        <div class="schedule-item">
+          <span class="schedule-q">Q1 2027</span>
+          <span class="schedule-d">Apr 30, 2027</span>
+          <span class="schedule-p">Jan&ndash;Mar 2027 (Fri)</span>
+        </div>
+        <div class="schedule-item">
+          <span class="schedule-q">Q2 2027</span>
+          <span class="schedule-d">Jul 31, 2027</span>
+          <span class="schedule-p">Apr&ndash;Jun 2027 (Mon Aug 2 adj.)</span>
+        </div>
+        <div class="schedule-item">
+          <span class="schedule-q">Q3 2027</span>
+          <span class="schedule-d">Oct 31, 2027</span>
+          <span class="schedule-p">Jul&ndash;Sep 2027 (Mon Nov 1 adj.)</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Cards -->
+    <section class="kpi-grid" aria-label="Live Fleet and IFTA Totals">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Fleet Miles</span>
+        <span class="kpi-value" id="kpi-miles">0</span>
+        <span class="kpi-sub" id="kpi-states-count">0 jurisdictions</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Fuel Gallons</span>
+        <span class="kpi-value" id="kpi-gallons">0.00</span>
+        <span class="kpi-sub">Tax-paid at pump</span>
+      </div>
+      <div class="kpi-card kpi-amber">
+        <span class="kpi-label">Average Fleet MPG</span>
+        <span class="kpi-value" id="kpi-mpg">0.00</span>
+        <span class="kpi-sub">Miles &divide; Total Gallons</span>
+      </div>
+      <div class="kpi-card" id="kpi-balance-card">
+        <span class="kpi-label" id="kpi-balance-label">Net IFTA Balance</span>
+        <span class="kpi-value" id="kpi-balance">$0.00</span>
+        <span class="kpi-sub" id="kpi-balance-sub">Balanced ($0.00)</span>
+      </div>
+    </section>
+
+    <!-- Jurisdiction Input Builder -->
+    <section class="panel" id="input-panel" aria-label="Jurisdiction Mileage and Fuel Inputs">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            Jurisdiction Miles &amp; Diesel Purchases
+          </h2>
+          <p>Pre-loaded with Q4 2026 US diesel tax rates. Every state rate ($/gal) is editable to match your quarter's matrix.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btn-add-state">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="12" y1="5" x2="12" y2="19"/>
+              <line x1="5" y1="12" x2="19" y2="12"/>
+            </svg>
+            Add State
+          </button>
+          <button type="button" class="btn btn-ghost" id="btn-reset-sample">Reset Sample</button>
+          <button type="button" class="btn btn-ghost" id="btn-clear-all">Clear All</button>
+        </div>
+      </div>
+
+      <div class="rows-container">
+        <div class="desktop-col-heads" aria-hidden="true">
+          <span>State / Jurisdiction</span>
+          <span>Taxable Miles</span>
+          <span>Tax-Paid Gallons</span>
+          <span>Diesel Rate ($/gal)</span>
+          <span>Est. Owed / Credit</span>
+          <span></span>
+        </div>
+        <div id="rows-list"></div>
+      </div>
+
+      <div class="rows-footer">
+        <button type="button" class="btn btn-primary" id="btn-add-state-bottom">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          Add Another State
+        </button>
+        <span style="font-size: 0.8rem; color: var(--text-muted);">Auto-saves locally on this device &bull; Works without cell signal</span>
+      </div>
+    </section>
+
+    <!-- State-by-State Breakdown Table -->
+    <section class="panel" aria-label="State-by-State IFTA Tax Breakdown">
+      <div class="panel-header">
+        <div class="panel-title-group">
+          <h2>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="20" x2="18" y2="10"/>
+              <line x1="12" y1="20" x2="12" y2="4"/>
+              <line x1="6" y1="20" x2="6" y2="14"/>
+            </svg>
+            State-by-State IFTA Breakdown (<span id="table-quarter-label">Q4 2026</span>)
+          </h2>
+          <p>Positive (+) = fuel tax owed to jurisdiction. Negative (&minus;) = fuel tax credit from pump overpayment.</p>
+        </div>
+        <div class="btn-group">
+          <button type="button" class="btn btn-primary" id="btn-copy-summary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            Copy IFTA Summary
+          </button>
+          <button type="button" class="btn" id="btn-print-pdf">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Print / Save PDF
+          </button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="ifta-table">
+          <thead>
+            <tr>
+              <th>Jurisdiction</th>
+              <th>Miles</th>
+              <th>Taxable Gal</th>
+              <th>Paid Gal</th>
+              <th>Net Taxable Gal</th>
+              <th>Rate ($/gal)</th>
+              <th>Tax Owed (+) / Credit (&minus;)</th>
+            </tr>
+          </thead>
+          <tbody id="breakdown-tbody"></tbody>
+          <tfoot id="breakdown-tfoot"></tfoot>
+        </table>
+      </div>
+
+      <div class="formula-strip">
+        <span><strong>Fleet MPG:</strong> <code>Total Miles &divide; Total Paid Gal</code></span>
+        <span><strong>Taxable Gal:</strong> <code>State Miles &divide; Fleet MPG</code></span>
+        <span><strong>Net Taxable Gal:</strong> <code>Taxable Gal &minus; Paid Gal</code></span>
+        <span><strong>Tax Due / Credit:</strong> <code>Net Taxable Gal &times; Rate</code></span>
+      </div>
+    </section>
+
+
+    <!-- Free Utility Cross-Links -->
+    <section class="cross-links" aria-label="Related Free Compliance and Tax Calculators">
+      <a class="tool-link-card" href="https://ndabney562.github.io/dotdue-usdot-calculator/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="tool-link-tag">Free Trucking Tool</div>
+          <div class="tool-link-title">Free USDOT MCS-150, IFTA &amp; Form 2290 Deadline Calculator</div>
+          <div class="tool-link-desc">Look up your exact biennial MCS-150 month by USDOT number plus UCR and HVUT due dates.</div>
+        </div>
+        <div class="tool-link-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </div>
+      </a>
+      <a class="tool-link-card" href="https://ndabney562.github.io/quarterdue-tax-calculator/" target="_blank" rel="noopener noreferrer">
+        <div>
+          <div class="tool-link-tag">QuarterDue &bull; Owner-Operator Taxes</div>
+          <div class="tool-link-title">Free Quarterly Tax &amp; US LLC Calculator (QuarterDue)</div>
+          <div class="tool-link-desc">Estimate federal 1040-ES quarterly estimated taxes, self-employment tax, and LLC filing dates.</div>
+        </div>
+        <div class="tool-link-arrow" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"/>
+            <polyline points="12 5 19 12 12 19"/>
+          </svg>
+        </div>
+      </a>
+    </section>
+
+    <!-- Official Rate Verification Disclaimer -->
+    <div class="disclaimer-bar" role="note">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0;" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"/>
+        <line x1="12" y1="8" x2="12" y2="12"/>
+        <line x1="12" y1="16" x2="12.01" y2="16"/>
+      </svg>
+      <span>Estimate only: always verify final quarterly diesel rates, split-period adjustments, and surcharges (e.g., KY, VA) against your base jurisdiction's official IFTA tax matrix before filing.</span>
+    </div>
+  </main>
+
+  <footer class="site-footer container">
+
+      <div class="embed-widget" id="embed-widget">
+        <div class="embed-widget-bar">
+          <span class="embed-widget-title">&lt;/&gt; Embed This Free Tool on Your Site</span>
+          <div class="embed-widget-actions">
+            <button type="button" class="embed-btn embed-btn-ghost" id="btn-toggle-embed" aria-expanded="false" aria-controls="embed-snippet-wrap">Show Embed Code</button>
+            <button type="button" class="embed-btn" id="btn-copy-embed">Copy Embed Code</button>
+          </div>
+        </div>
+        <div class="embed-snippet-wrap" id="embed-snippet-wrap" hidden>
+          <textarea class="embed-code-box" id="embed-code-box" readonly aria-label="Embed HTML code">&lt;iframe src=&quot;https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/&quot; width=&quot;100%&quot; height=&quot;760&quot; style=&quot;border:1px solid #e2e8f0;border-radius:12px;&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;font-size:12px;text-align:center;&quot;&gt;Free IFTA Quarterly Fuel Tax Calculator by &lt;a href=&quot;https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;CarrierDue&lt;/a&gt;&lt;/p&gt;</textarea>
+        </div>
+      </div>
+
+    CarrierDue Free IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator (Q4 / 2027) &bull; Runs 100% locally in your browser with zero tracking.
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var STORAGE_KEY = 'carrierdue_ifta_calc_v1';
+
+      // All 48 contiguous US IFTA jurisdictions with Q4 2026 diesel rates ($/gal) from IFTA, Inc. tax matrix
+      var IFTA_STATES = [
+        { code: 'AL', name: 'Alabama', rate: 0.3100, note: '' },
+        { code: 'AZ', name: 'Arizona', rate: 0.2600, note: '' },
+        { code: 'AR', name: 'Arkansas', rate: 0.2850, note: '' },
+        { code: 'CA', name: 'California', rate: 0.9790, note: '' },
+        { code: 'CO', name: 'Colorado', rate: 0.3350, note: '' },
+        { code: 'CT', name: 'Connecticut', rate: 0.4990, note: '' },
+        { code: 'DE', name: 'Delaware', rate: 0.2200, note: '' },
+        { code: 'FL', name: 'Florida', rate: 0.4097, note: '' },
+        { code: 'GA', name: 'Georgia', rate: 0.3730, note: '' },
+        { code: 'ID', name: 'Idaho', rate: 0.3200, note: '' },
+        { code: 'IL', name: 'Illinois', rate: 0.7380, note: '' },
+        { code: 'IN', name: 'Indiana', rate: 0.6300, note: '' },
+        { code: 'IA', name: 'Iowa', rate: 0.3250, note: '' },
+        { code: 'KS', name: 'Kansas', rate: 0.2600, note: '' },
+        { code: 'KY', name: 'Kentucky', rate: 0.2200, note: 'KY has an additional $0.1050/gal diesel surcharge on all taxable gallons (filed on a separate surcharge line).' },
+        { code: 'LA', name: 'Louisiana', rate: 0.2000, note: '' },
+        { code: 'ME', name: 'Maine', rate: 0.3120, note: '' },
+        { code: 'MD', name: 'Maryland', rate: 0.4745, note: '' },
+        { code: 'MA', name: 'Massachusetts', rate: 0.2400, note: '' },
+        { code: 'MI', name: 'Michigan', rate: 0.5240, note: '' },
+        { code: 'MN', name: 'Minnesota', rate: 0.3260, note: '' },
+        { code: 'MS', name: 'Mississippi', rate: 0.2400, note: '' },
+        { code: 'MO', name: 'Missouri', rate: 0.2950, note: '' },
+        { code: 'MT', name: 'Montana', rate: 0.2975, note: '' },
+        { code: 'NE', name: 'Nebraska', rate: 0.3180, note: '' },
+        { code: 'NV', name: 'Nevada', rate: 0.2700, note: '' },
+        { code: 'NH', name: 'New Hampshire', rate: 0.2220, note: '' },
+        { code: 'NJ', name: 'New Jersey', rate: 0.5610, note: '' },
+        { code: 'NM', name: 'New Mexico', rate: 0.2100, note: '' },
+        { code: 'NY', name: 'New York', rate: 0.3805, note: '' },
+        { code: 'NC', name: 'North Carolina', rate: 0.4100, note: '' },
+        { code: 'ND', name: 'North Dakota', rate: 0.2300, note: '' },
+        { code: 'OH', name: 'Ohio', rate: 0.4700, note: 'Q4 2026 note: Ohio ran a split-period rate ($0.4700 Oct 1–3; $0.0001 Oct 4–Dec 31 holiday). Adjust rate above if splitting Q4 periods.' },
+        { code: 'OK', name: 'Oklahoma', rate: 0.1900, note: '' },
+        { code: 'OR', name: 'Oregon', rate: 0.0000, note: 'Oregon has $0.0000 IFTA diesel tax; heavy trucks file Oregon Weight-Mile Tax separately.' },
+        { code: 'PA', name: 'Pennsylvania', rate: 0.7410, note: '' },
+        { code: 'RI', name: 'Rhode Island', rate: 0.4000, note: '' },
+        { code: 'SC', name: 'South Carolina', rate: 0.2800, note: '' },
+        { code: 'SD', name: 'South Dakota', rate: 0.2800, note: '' },
+        { code: 'TN', name: 'Tennessee', rate: 0.2700, note: '' },
+        { code: 'TX', name: 'Texas', rate: 0.2000, note: '' },
+        { code: 'UT', name: 'Utah', rate: 0.3790, note: '' },
+        { code: 'VT', name: 'Vermont', rate: 0.3100, note: '' },
+        { code: 'VA', name: 'Virginia', rate: 0.3360, note: 'VA has an additional $0.1430/gal diesel surcharge on all taxable gallons (filed on a separate surcharge line).' },
+        { code: 'WA', name: 'Washington', rate: 0.5950, note: '' },
+        { code: 'WV', name: 'West Virginia', rate: 0.3570, note: '' },
+        { code: 'WI', name: 'Wisconsin', rate: 0.3290, note: '' },
+        { code: 'WY', name: 'Wyoming', rate: 0.2400, note: '' }
+      ];
+
+      var STATE_MAP = {};
+      for (var i = 0; i < IFTA_STATES.length; i++) {
+        STATE_MAP[IFTA_STATES[i].code] = IFTA_STATES[i];
+      }
+
+      var NEXT_PICK_ORDER = ['IL', 'IN', 'CA', 'GA', 'FL', 'TN', 'NC', 'VA', 'NJ', 'MO', 'MI', 'AZ', 'WA', 'KY', 'AL', 'LA'];
+
+      var nextRowId = 1;
+
+      function createSampleRows() {
+        return [
+          { id: nextRowId++, code: 'TX', miles: 3420, gallons: 620, rate: 0.2000 },
+          { id: nextRowId++, code: 'OH', miles: 2180, gallons: 310, rate: 0.4700 },
+          { id: nextRowId++, code: 'PA', miles: 1640, gallons: 180, rate: 0.7410 },
+          { id: nextRowId++, code: 'NY', miles: 1120, gallons: 130, rate: 0.3805 }
+        ];
+      }
+
+      var appState = {
+        quarter: 'Q4 2026',
+        rows: createSampleRows()
+      };
+
+      // DOM References
+      var rowsListEl = document.getElementById('rows-list');
+      var tbodyEl = document.getElementById('breakdown-tbody');
+      var tfootEl = document.getElementById('breakdown-tfoot');
+      var kpiMilesEl = document.getElementById('kpi-miles');
+      var kpiStatesCountEl = document.getElementById('kpi-states-count');
+      var kpiGallonsEl = document.getElementById('kpi-gallons');
+      var kpiMpgEl = document.getElementById('kpi-mpg');
+      var kpiBalanceCardEl = document.getElementById('kpi-balance-card');
+      var kpiBalanceLabelEl = document.getElementById('kpi-balance-label');
+      var kpiBalanceEl = document.getElementById('kpi-balance');
+      var kpiBalanceSubEl = document.getElementById('kpi-balance-sub');
+      var tableQuarterLabelEl = document.getElementById('table-quarter-label');
+      var countdownEl = document.getElementById('deadline-countdown');
+      var toastEl = document.getElementById('toast');
+      var quarterBarEl = document.getElementById('quarter-bar');
+
+      var toastTimer = null;
+      function showToast(msg) {
+        if (!toastEl) return;
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          toastEl.classList.remove('show');
+        }, 2800);
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            quarter: appState.quarter,
+            rows: appState.rows
+          }));
+        } catch (e) {
+          // Ignore storage quota or sandbox restrictions
+        }
+      }
+
+      function loadState() {
+        try {
+          var raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          var parsed = JSON.parse(raw);
+          if (parsed && typeof parsed.quarter === 'string') {
+            appState.quarter = parsed.quarter;
+          }
+          if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
+            appState.rows = parsed.rows.map(function (r) {
+              var code = STATE_MAP[r.code] ? r.code : 'TX';
+              var fallbackRate = STATE_MAP[code].rate;
+              return {
+                id: nextRowId++,
+                code: code,
+                miles: toNonNegNum(r.miles),
+                gallons: toNonNegNum(r.gallons),
+                rate: typeof r.rate === 'number' && isFinite(r.rate) && r.rate >= 0 ? r.rate : fallbackRate
+              };
+            });
+          }
+        } catch (e) {
+          // Fallback to sample rows
+        }
+      }
+
+      function toNonNegNum(val) {
+        var n = parseFloat(val);
+        if (!isFinite(n) || n < 0) return 0;
+        return n;
+      }
+
+      function fmtInt(n) {
+        return Math.round(n).toLocaleString('en-US');
+      }
+
+      function fmtDec(n, digits) {
+        var d = typeof digits === 'number' ? digits : 2;
+        return n.toLocaleString('en-US', {
+          minimumFractionDigits: d,
+          maximumFractionDigits: d
+        });
+      }
+
+      function fmtSignedGal(n) {
+        var absVal = fmtDec(Math.abs(n), 2);
+        if (n > 0.004) return '+' + absVal;
+        if (n < -0.004) return '-' + absVal;
+        return '0.00';
+      }
+
+      function fmtSignedMoney(n) {
+        var absVal = fmtDec(Math.abs(n), 2);
+        if (n > 0.004) return '+$' + absVal;
+        if (n < -0.004) return '-$' + absVal;
+        return '$0.00';
+      }
+
+      function computeIFTA() {
+        var totalMiles = 0;
+        var totalGallons = 0;
+        for (var i = 0; i < appState.rows.length; i++) {
+          totalMiles += toNonNegNum(appState.rows[i].miles);
+          totalGallons += toNonNegNum(appState.rows[i].gallons);
+        }
+
+        var fleetMpg = totalGallons > 0 ? totalMiles / totalGallons : 0;
+        var totalTaxableGal = 0;
+        var totalNetGal = 0;
+        var totalNetTax = 0;
+
+        var computedRows = appState.rows.map(function (row) {
+          var miles = toNonNegNum(row.miles);
+          var gallons = toNonNegNum(row.gallons);
+          var rate = toNonNegNum(row.rate);
+          var taxableGal = fleetMpg > 0 ? miles / fleetMpg : 0;
+          var netGal = taxableGal - gallons;
+          var taxDue = netGal * rate;
+
+          totalTaxableGal += taxableGal;
+          totalNetGal += netGal;
+          totalNetTax += taxDue;
+
+          return {
+            id: row.id,
+            code: row.code,
+            name: STATE_MAP[row.code] ? STATE_MAP[row.code].name : row.code,
+            miles: miles,
+            gallons: gallons,
+            rate: rate,
+            taxableGal: taxableGal,
+            netGal: netGal,
+            taxDue: taxDue
+          };
+        });
+
+        return {
+          totalMiles: totalMiles,
+          totalGallons: totalGallons,
+          fleetMpg: fleetMpg,
+          totalTaxableGal: totalTaxableGal,
+          totalNetGal: totalNetGal,
+          totalNetTax: totalNetTax,
+          rows: computedRows
+        };
+      }
+
+      function buildStateOptionsHtml(selectedCode) {
+        var html = '';
+        for (var i = 0; i < IFTA_STATES.length; i++) {
+          var s = IFTA_STATES[i];
+          var sel = s.code === selectedCode ? ' selected' : '';
+          html += '<option value="' + s.code + '"' + sel + '>' + s.code + ' \u2014 ' + s.name + ' ($' + s.rate.toFixed(4) + ')</option>';
+        }
+        return html;
+      }
+
+      function renderInputRows() {
+        if (!rowsListEl) return;
+
+        if (appState.rows.length === 0) {
+          rowsListEl.innerHTML =
+            '<div class="empty-state">' +
+              '<p style="margin:0 0 10px;font-weight:700;color:var(--text-primary);">No jurisdictions added yet.</p>' +
+              '<p style="margin:0;font-size:0.86rem;">Tap <strong>+ Add State</strong> or <strong>Reset Sample</strong> to calculate your quarterly IFTA fuel tax.</p>' +
+            '</div>';
+          updateCalculationsUI();
+          return;
+        }
+
+        var html = '';
+        for (var i = 0; i < appState.rows.length; i++) {
+          var r = appState.rows[i];
+          var st = STATE_MAP[r.code] || { note: '' };
+          var hintClass = st.note ? 'state-hint visible' : 'state-hint';
+          html +=
+            '<div class="state-row" data-row-id="' + r.id + '">' +
+              '<div class="field field-state">' +
+                '<label class="mobile-only-label" for="state-' + r.id + '">State / Jurisdiction</label>' +
+                '<select class="field-control js-state-select" id="state-' + r.id + '" data-row-id="' + r.id + '" aria-label="Jurisdiction">' +
+                  buildStateOptionsHtml(r.code) +
+                '</select>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label class="mobile-only-label" for="miles-' + r.id + '">Taxable Miles</label>' +
+                '<div class="input-wrap">' +
+                  '<input type="number" inputmode="decimal" min="0" step="any" class="field-control has-suffix js-miles-input" id="miles-' + r.id + '" data-row-id="' + r.id + '" value="' + (r.miles || '') + '" placeholder="0" aria-label="Taxable miles driven">' +
+                  '<span class="input-suffix">mi</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label class="mobile-only-label" for="gal-' + r.id + '">Tax-Paid Gallons</label>' +
+                '<div class="input-wrap">' +
+                  '<input type="number" inputmode="decimal" min="0" step="any" class="field-control has-suffix js-gallons-input" id="gal-' + r.id + '" data-row-id="' + r.id + '" value="' + (r.gallons || '') + '" placeholder="0" aria-label="Tax-paid diesel gallons purchased">' +
+                  '<span class="input-suffix">gal</span>' +
+                '</div>' +
+              '</div>' +
+              '<div class="field">' +
+                '<label class="mobile-only-label" for="rate-' + r.id + '">Diesel Tax Rate</label>' +
+                '<div class="input-wrap">' +
+                  '<span class="input-prefix">$</span>' +
+                  '<input type="number" inputmode="decimal" min="0" step="0.0001" class="field-control has-prefix js-rate-input" id="rate-' + r.id + '" data-row-id="' + r.id + '" value="' + r.rate.toFixed(4) + '" placeholder="0.0000" aria-label="State diesel tax rate per gallon">' +
+                '</div>' +
+              '</div>' +
+              '<div class="field-live-result">' +
+                '<span class="row-balance-label">Est. Tax</span>' +
+                '<span class="row-balance-val val-even js-row-tax" data-row-id="' + r.id + '">$0.00</span>' +
+              '</div>' +
+              '<div class="field-remove">' +
+                '<button type="button" class="btn-danger-icon js-remove-row" data-row-id="' + r.id + '" title="Remove jurisdiction" aria-label="Remove jurisdiction">' +
+                  '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+                    '<polyline points="3 6 5 6 21 6"/>' +
+                    '<path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>' +
+                  '</svg>' +
+                '</button>' +
+              '</div>' +
+              '<div class="' + hintClass + '" data-hint-id="' + r.id + '">' + (st.note || '') + '</div>' +
+            '</div>';
+        }
+
+        rowsListEl.innerHTML = html;
+        updateCalculationsUI();
+      }
+
+      function updateCalculationsUI() {
+        var result = computeIFTA();
+
+        // KPI Cards
+        kpiMilesEl.textContent = fmtInt(result.totalMiles);
+        kpiStatesCountEl.textContent = result.rows.length + (result.rows.length === 1 ? ' jurisdiction' : ' jurisdictions');
+        kpiGallonsEl.textContent = fmtDec(result.totalGallons, 2);
+        kpiMpgEl.textContent = result.fleetMpg > 0 ? fmtDec(result.fleetMpg, 2) : '0.00';
+
+        kpiBalanceCardEl.classList.remove('kpi-owed', 'kpi-credit');
+        if (result.totalNetTax > 0.004) {
+          kpiBalanceCardEl.classList.add('kpi-owed');
+          kpiBalanceLabelEl.textContent = 'Total IFTA Tax Owed';
+          kpiBalanceEl.textContent = '+$' + fmtDec(result.totalNetTax, 2);
+          kpiBalanceSubEl.textContent = 'Net balance due with return';
+        } else if (result.totalNetTax < -0.004) {
+          kpiBalanceCardEl.classList.add('kpi-credit');
+          kpiBalanceLabelEl.textContent = 'Total IFTA Refund / Credit';
+          kpiBalanceEl.textContent = '-$' + fmtDec(Math.abs(result.totalNetTax), 2);
+          kpiBalanceSubEl.textContent = 'Overpaid at pump (credit)';
+        } else {
+          kpiBalanceLabelEl.textContent = 'Net IFTA Balance';
+          kpiBalanceEl.textContent = '$0.00';
+          kpiBalanceSubEl.textContent = result.totalGallons > 0 ? 'Balanced ($0.00)' : 'Enter miles & gallons';
+        }
+
+        // Update inline row balances without disturbing focus
+        for (var i = 0; i < result.rows.length; i++) {
+          var cr = result.rows[i];
+          var badge = rowsListEl.querySelector('.js-row-tax[data-row-id="' + cr.id + '"]');
+          if (badge) {
+            badge.textContent = fmtSignedMoney(cr.taxDue);
+            badge.classList.remove('val-owed', 'val-credit', 'val-even');
+            if (cr.taxDue > 0.004) badge.classList.add('val-owed');
+            else if (cr.taxDue < -0.004) badge.classList.add('val-credit');
+            else badge.classList.add('val-even');
+          }
+        }
+
+        // Breakdown Table
+        tableQuarterLabelEl.textContent = appState.quarter;
+
+        if (result.rows.length === 0) {
+          tbodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Add at least one state above to generate your IFTA breakdown.</td></tr>';
+          tfootEl.innerHTML = '';
+          return;
+        }
+
+        var bodyHtml = '';
+        for (var j = 0; j < result.rows.length; j++) {
+          var row = result.rows[j];
+          var pillClass = row.taxDue > 0.004 ? 'owed' : (row.taxDue < -0.004 ? 'credit' : 'even');
+          bodyHtml +=
+            '<tr>' +
+              '<td><span class="state-chip"><span class="state-code-badge">' + row.code + '</span>' + row.name + '</span></td>' +
+              '<td>' + fmtInt(row.miles) + '</td>' +
+              '<td>' + fmtDec(row.taxableGal, 2) + '</td>' +
+              '<td>' + fmtDec(row.gallons, 2) + '</td>' +
+              '<td>' + fmtSignedGal(row.netGal) + '</td>' +
+              '<td>$' + row.rate.toFixed(4) + '</td>' +
+              '<td><span class="tax-pill ' + pillClass + '">' + fmtSignedMoney(row.taxDue) + '</span></td>' +
+            '</tr>';
+        }
+        tbodyEl.innerHTML = bodyHtml;
+
+        var totalPillClass = result.totalNetTax > 0.004 ? 'owed' : (result.totalNetTax < -0.004 ? 'credit' : 'even');
+        var totalLabel = result.totalNetTax > 0.004 ? 'Net Due: ' : (result.totalNetTax < -0.004 ? 'Net Credit: ' : 'Net: ');
+        tfootEl.innerHTML =
+          '<tr>' +
+            '<td>FLEET TOTAL (' + result.rows.length + ' States)</td>' +
+            '<td>' + fmtInt(result.totalMiles) + '</td>' +
+            '<td>' + fmtDec(result.totalTaxableGal, 2) + '</td>' +
+            '<td>' + fmtDec(result.totalGallons, 2) + '</td>' +
+            '<td>' + fmtSignedGal(result.totalNetGal) + '</td>' +
+            '<td>' + fmtDec(result.fleetMpg, 2) + ' MPG</td>' +
+            '<td><span class="tax-pill ' + totalPillClass + '">' + totalLabel + fmtSignedMoney(result.totalNetTax) + '</span></td>' +
+          '</tr>';
+      }
+
+      function findRowById(id) {
+        for (var i = 0; i < appState.rows.length; i++) {
+          if (appState.rows[i].id === id) return appState.rows[i];
+        }
+        return null;
+      }
+
+      function pickNextStateCode() {
+        var used = {};
+        for (var i = 0; i < appState.rows.length; i++) {
+          used[appState.rows[i].code] = true;
+        }
+        for (var j = 0; j < NEXT_PICK_ORDER.length; j++) {
+          if (!used[NEXT_PICK_ORDER[j]]) return NEXT_PICK_ORDER[j];
+        }
+        for (var k = 0; k < IFTA_STATES.length; k++) {
+          if (!used[IFTA_STATES[k].code]) return IFTA_STATES[k].code;
+        }
+        return 'TX';
+      }
+
+      function addStateRow() {
+        var code = pickNextStateCode();
+        var st = STATE_MAP[code] || IFTA_STATES[0];
+        appState.rows.push({
+          id: nextRowId++,
+          code: st.code,
+          miles: 0,
+          gallons: 0,
+          rate: st.rate
+        });
+        saveState();
+        renderInputRows();
+        var newMiles = document.getElementById('miles-' + appState.rows[appState.rows.length - 1].id);
+        if (newMiles) newMiles.focus();
+      }
+
+      function removeStateRow(id) {
+        appState.rows = appState.rows.filter(function (r) { return r.id !== id; });
+        saveState();
+        renderInputRows();
+      }
+
+      function buildPlainTextSummary() {
+        var result = computeIFTA();
+        var lines = [
+          'CARRIERDUE IFTA QUARTERLY FUEL TAX SUMMARY (' + appState.quarter + ')',
+          '====================================================',
+          'Total Fleet Miles:   ' + fmtInt(result.totalMiles) + ' mi',
+          'Total Paid Gallons:  ' + fmtDec(result.totalGallons, 2) + ' gal',
+          'Average Fleet MPG:   ' + fmtDec(result.fleetMpg, 2) + ' MPG',
+          'Net IFTA Balance:    ' + fmtSignedMoney(result.totalNetTax) + (result.totalNetTax > 0.004 ? ' (TAX OWED)' : (result.totalNetTax < -0.004 ? ' (REFUND / CREDIT)' : ' (BALANCED)')),
+          '',
+          'STATE BREAKDOWN:',
+          'State | Miles | Tax Gal | Paid Gal | Net Gal | Rate | Tax/Credit'
+        ];
+
+        for (var i = 0; i < result.rows.length; i++) {
+          var r = result.rows[i];
+          lines.push(
+            r.code + ' | ' +
+            fmtInt(r.miles) + ' | ' +
+            fmtDec(r.taxableGal, 2) + ' | ' +
+            fmtDec(r.gallons, 2) + ' | ' +
+            fmtSignedGal(r.netGal) + ' | $' +
+            r.rate.toFixed(4) + ' | ' +
+            fmtSignedMoney(r.taxDue)
+          );
+        }
+
+        lines.push('');
+        lines.push('Next IFTA Deadline: Q4 2026 Return Due Jan 31, 2027 (Mon, Feb 1, 2027 next business day).');
+        lines.push('Note: Verify final quarterly diesel rates against your base jurisdiction official IFTA tax matrix before filing.');
+        lines.push('Generated with CarrierDue IFTA Calculator: https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/');
+        return lines.join('\n');
+      }
+
+      function copySummary() {
+        var text = buildPlainTextSummary();
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('IFTA summary copied to clipboard');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        var ok = false;
+        try {
+          ok = document.execCommand('copy');
+        } catch (e) {
+          ok = false;
+        }
+        document.body.removeChild(ta);
+        showToast(ok ? 'IFTA summary copied to clipboard' : 'Press Print / Save PDF to save your summary');
+      }
+
+      function updateDeadlineCountdown() {
+        if (!countdownEl) return;
+        var now = new Date();
+        // Statutory Q4 2026 due date: Jan 31, 2027
+        var due = new Date(2027, 0, 31, 23, 59, 59);
+        var diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
+        if (diffDays > 0) {
+          countdownEl.textContent = diffDays + (diffDays === 1 ? ' day left' : ' days left');
+        } else if (diffDays === 0) {
+          countdownEl.textContent = 'Due Today';
+        } else {
+          countdownEl.textContent = 'Q4 Due Jan 31, 2027';
+        }
+      }
+
+      function syncQuarterButtons() {
+        var btns = quarterBarEl.querySelectorAll('.quarter-btn');
+        for (var i = 0; i < btns.length; i++) {
+          var isAct = btns[i].getAttribute('data-quarter') === appState.quarter;
+          btns[i].classList.toggle('active', isAct);
+        }
+      }
+
+      // Event Delegation for Jurisdiction Rows
+      rowsListEl.addEventListener('change', function (e) {
+        var target = e.target;
+        if (target.classList.contains('js-state-select')) {
+          var rowId = parseInt(target.getAttribute('data-row-id'), 10);
+          var row = findRowById(rowId);
+          if (!row) return;
+          var newCode = target.value;
+          var st = STATE_MAP[newCode];
+          if (!st) return;
+          row.code = st.code;
+          row.rate = st.rate;
+          var rateInput = document.getElementById('rate-' + rowId);
+          if (rateInput) rateInput.value = st.rate.toFixed(4);
+          var hintEl = rowsListEl.querySelector('[data-hint-id="' + rowId + '"]');
+          if (hintEl) {
+            hintEl.textContent = st.note || '';
+            hintEl.classList.toggle('visible', Boolean(st.note));
+          }
+          saveState();
+          updateCalculationsUI();
+        }
+      });
+
+      rowsListEl.addEventListener('input', function (e) {
+        var target = e.target;
+        var rowIdAttr = target.getAttribute('data-row-id');
+        if (!rowIdAttr) return;
+        var row = findRowById(parseInt(rowIdAttr, 10));
+        if (!row) return;
+
+        if (target.classList.contains('js-miles-input')) {
+          row.miles = toNonNegNum(target.value);
+          saveState();
+          updateCalculationsUI();
+        } else if (target.classList.contains('js-gallons-input')) {
+          row.gallons = toNonNegNum(target.value);
+          saveState();
+          updateCalculationsUI();
+        } else if (target.classList.contains('js-rate-input')) {
+          row.rate = toNonNegNum(target.value);
+          saveState();
+          updateCalculationsUI();
+        }
+      });
+
+      rowsListEl.addEventListener('click', function (e) {
+        var removeBtn = e.target.closest('.js-remove-row');
+        if (removeBtn) {
+          var rowId = parseInt(removeBtn.getAttribute('data-row-id'), 10);
+          removeStateRow(rowId);
+          showToast('Jurisdiction removed');
+        }
+      });
+
+      // Quarter Selector
+      quarterBarEl.addEventListener('click', function (e) {
+        var btn = e.target.closest('.quarter-btn');
+        if (!btn) return;
+        appState.quarter = btn.getAttribute('data-quarter') || 'Q4 2026';
+        syncQuarterButtons();
+        saveState();
+        updateCalculationsUI();
+      });
+
+      // Top & Bottom Action Buttons
+      document.getElementById('btn-add-state').addEventListener('click', addStateRow);
+      document.getElementById('btn-add-state-bottom').addEventListener('click', addStateRow);
+
+      document.getElementById('btn-reset-sample').addEventListener('click', function () {
+        appState.quarter = 'Q4 2026';
+        appState.rows = createSampleRows();
+        syncQuarterButtons();
+        saveState();
+        renderInputRows();
+        showToast('Sample 4-state route restored (TX, OH, PA, NY)');
+      });
+
+      document.getElementById('btn-clear-all').addEventListener('click', function () {
+        appState.rows = [];
+        saveState();
+        renderInputRows();
+        showToast('All rows cleared');
+      });
+
+      document.getElementById('btn-copy-summary').addEventListener('click', copySummary);
+
+      document.getElementById('btn-print-pdf').addEventListener('click', function () {
+        window.print();
+      });
+
+      // Initialize
+      loadState();
+      syncQuarterButtons();
+      updateDeadlineCountdown();
+      renderInputRows();
+    
+      // Embed This Free Tool Widget
+      (function initEmbedWidget() {
+        var embedCode = "<iframe src=\"https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/\" width=\"100%\" height=\"760\" style=\"border:1px solid #e2e8f0;border-radius:12px;\" loading=\"lazy\"></iframe>\n<p style=\"font-size:12px;text-align:center;\">Free IFTA Quarterly Fuel Tax Calculator by <a href=\"https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/\" target=\"_blank\" rel=\"noopener\">CarrierDue</a></p>";
+        var toggleBtn = document.getElementById('btn-toggle-embed');
+        var copyBtn = document.getElementById('btn-copy-embed');
+        var wrap = document.getElementById('embed-snippet-wrap');
+        var box = document.getElementById('embed-code-box');
+        if (!copyBtn || !box) return;
+        box.value = embedCode;
+
+        if (toggleBtn && wrap) {
+          toggleBtn.addEventListener('click', function () {
+            var isHidden = wrap.hasAttribute('hidden');
+            if (isHidden) {
+              wrap.removeAttribute('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'true');
+              toggleBtn.textContent = 'Hide Embed Code';
+              box.select();
+            } else {
+              wrap.setAttribute('hidden', '');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.textContent = 'Show Embed Code';
+            }
+          });
+        }
+
+        var resetTimer = null;
+        function markCopied() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            copyBtn.textContent = 'Copy Embed Code';
+            copyBtn.classList.remove('is-copied');
+          }, 2200);
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            markCopied();
+          } catch (e) {
+            if (wrap) wrap.removeAttribute('hidden');
+            box.select();
+          }
+          document.body.removeChild(ta);
+        }
+
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(embedCode).then(markCopied, function () {
+              fallbackCopy(embedCode);
+            });
+          } else {
+            fallbackCopy(embedCode);
+          }
+        });
+      })();
+
+    })();
+  </script>
+</body>
+</html>

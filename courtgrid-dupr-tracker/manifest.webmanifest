@@ -1,0 +1,20 @@
+{
+  "name": "CourtGrid DUPR Session Tracker",
+  "short_name": "DUPR Tracker",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1E1B",
+  "theme_color": "#0B1E1B",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

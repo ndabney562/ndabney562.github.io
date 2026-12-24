@@ -1,0 +1,21 @@
+{
+  "name": "CourtGrid \u2014 Free Pickleball Round-Robin Generator",
+  "short_name": "CourtGrid",
+  "description": "Generate balanced rotating-partner pickleball schedules for 4\u201324 players in seconds. Live standings, printable court sheets, and zero signup.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1E1B",
+  "theme_color": "#0B1E1B",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,2034 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CourtGrid — Free Pickleball Round-Robin &amp; Open Play Generator | Dink &amp; Paw Co</title>
+  <meta name="description" content="Free, instant pickleball round-robin schedule generator for 4 to 24 players. Balanced rotating partners, fair byes, live standings, round timer, printable court sheets, and shareable group links. Works offline at the courts.">
+  <link rel="canonical" href="https://ndabney562.github.io/courtgrid-pickleball/">
+  <meta property="og:title" content="CourtGrid — Free Pickleball Round-Robin Generator">
+  <meta property="og:description" content="Generate balanced rotating-partner pickleball schedules for 4–24 players in seconds. Live standings, printable court sheets, and zero signup.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "CourtGrid Pickleball Round-Robin Generator",
+    "applicationCategory": "SportsApplication",
+    "operatingSystem": "Web",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "publisher": {
+      "@type": "Organization",
+      "name": "Dink & Paw Co",
+      "url": "https://dinkpawco.etsy.com"
+    }
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f7f3;
+      --surface: #ffffff;
+      --surface-alt: #f0f3ec;
+      --court: #0f3d2e;
+      --court-mid: #165943;
+      --court-soft: #e6f2ec;
+      --lime: #c8e635;
+      --lime-dark: #9db81f;
+      --ink: #13201b;
+      --muted: #566860;
+      --border: #dce3dc;
+      --danger: #b42318;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 3px rgba(15, 61, 46, 0.06), 0 4px 12px rgba(15, 61, 46, 0.04);
+      --font: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font);
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 16px 48px;
+    }
+
+    /* Header */
+    header.topbar {
+      background: var(--court);
+      color: #fff;
+      border-bottom: 3px solid var(--lime);
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .topbar-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #fff;
+    }
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: var(--lime);
+      color: var(--court);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+    .brand-sub {
+      font-size: 0.75rem;
+      color: rgba(255,255,255,0.78);
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .pill-link {
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.12);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: background 0.15s ease;
+    }
+    .pill-link:hover { background: rgba(255,255,255,0.22); }
+
+    /* Hero Strip */
+    .hero {
+      padding: 22px 0 14px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .hero h1 {
+      margin: 0 0 4px;
+      font-size: clamp(1.35rem, 2.6vw, 1.85rem);
+      letter-spacing: -0.025em;
+      color: var(--court);
+    }
+    .hero p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.94rem;
+      max-width: 640px;
+    }
+    .badge-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stat-badge {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--court);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .stat-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #16a34a;
+    }
+
+    /* Main Grid */
+    .layout {
+      display: grid;
+      grid-template-columns: 330px minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    @media (max-width: 860px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--court);
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    /* Form Controls */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+    }
+    input[type="text"], input[type="number"], select {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: var(--font);
+      font-size: 0.9rem;
+      color: var(--ink);
+      background: #fff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--court-mid);
+      box-shadow: 0 0 0 3px rgba(22, 89, 67, 0.12);
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--surface-alt);
+      margin-bottom: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--court);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      font-family: var(--font);
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.06s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary {
+      background: var(--court);
+      color: #fff;
+    }
+    .btn-primary:hover { background: var(--court-mid); }
+    .btn-lime {
+      background: var(--lime);
+      color: var(--court);
+    }
+    .btn-lime:hover { background: #d5f048; }
+    .btn-outline {
+      background: #fff;
+      color: var(--court);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); border-color: #bcc8be; }
+    .btn-sm { padding: 6px 10px; font-size: 0.8rem; }
+    .btn-full { width: 100%; }
+
+    /* Roster */
+    .roster-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      max-height: 290px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-bottom: 12px;
+    }
+    .roster-item {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 64px;
+      gap: 6px;
+      align-items: center;
+    }
+    .roster-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .roster-rating {
+      text-align: center;
+      padding: 6px 4px !important;
+      font-size: 0.82rem !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .roster-header {
+      display: grid;
+      grid-template-columns: 24px minmax(0, 1fr) 64px;
+      gap: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 5px;
+    }
+
+    /* Tabs & Toolbar */
+    .workspace-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .tabs {
+      display: inline-flex;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 3px;
+    }
+    .tab-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: var(--font);
+      font-weight: 700;
+      font-size: 0.84rem;
+      padding: 7px 13px;
+      border-radius: 7px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: var(--surface);
+      color: var(--court);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+    .action-bar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    /* Timer Strip */
+    .timer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--court);
+      color: #fff;
+      border-radius: var(--radius);
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .timer-display {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      font-variant-numeric: tabular-nums;
+      color: var(--lime);
+      min-width: 72px;
+    }
+    .timer-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .timer-select {
+      width: auto !important;
+      padding: 5px 8px !important;
+      font-size: 0.8rem !important;
+      background: rgba(255,255,255,0.12) !important;
+      color: #fff !important;
+      border-color: rgba(255,255,255,0.22) !important;
+    }
+    .timer-select option { color: var(--ink); background: #fff; }
+
+    /* Fairness Summary */
+    .fairness-bar {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: var(--court-soft);
+      border: 1px solid #cde2d6;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+      font-size: 0.82rem;
+      color: var(--court);
+    }
+    .fairness-item strong { font-variant-numeric: tabular-nums; }
+
+    /* Rounds & Courts */
+    .rounds-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .round-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      overflow: hidden;
+    }
+    .round-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 14px;
+      background: var(--surface-alt);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .round-title {
+      font-weight: 800;
+      font-size: 0.9rem;
+      color: var(--court);
+    }
+    .bye-strip {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .bye-pill {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+    .courts-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 10px;
+      padding: 12px;
+    }
+    .court-box {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+      background: #fcfdfa;
+    }
+    .court-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--court-mid);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .match-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 54px;
+      gap: 8px;
+      align-items: center;
+      padding: 6px 8px;
+      border-radius: 6px;
+      border: 1px solid transparent;
+    }
+    .match-row.winner {
+      background: var(--court-soft);
+      border-color: #b7d9c6;
+    }
+    .team-names {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink);
+      overflow-wrap: anywhere;
+    }
+    .team-rating {
+      font-size: 0.73rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .score-input {
+      text-align: center;
+      font-weight: 800;
+      font-size: 0.95rem !important;
+      padding: 6px 4px !important;
+      font-variant-numeric: tabular-nums;
+    }
+    .vs-divider {
+      text-align: center;
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+      margin: 2px 0;
+    }
+
+    /* Standings Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+    }
+    table.standings {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.standings th, table.standings td {
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+    table.standings th {
+      background: var(--surface-alt);
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 800;
+    }
+    table.standings tr:last-child td { border-bottom: none; }
+    .num-col { text-align: right !important; }
+    .diff-pos { color: #15803d; font-weight: 700; }
+    .diff-neg { color: var(--danger); font-weight: 700; }
+    .rank-medal {
+      display: inline-flex;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      background: var(--surface-alt);
+      color: var(--court);
+    }
+    .rank-1 { background: var(--lime); color: var(--court); }
+
+    /* Chart Box */
+    .chart-card {
+      margin-top: 14px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: #fcfdfa;
+    }
+    .chart-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--court);
+      margin: 0 0 8px;
+    }
+
+    /* Upgrade Kits Section (Share & Save) */
+    .kits-section {
+      margin-top: 26px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .kits-head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .kits-head h2 {
+      margin: 0 0 4px;
+      font-size: 1.12rem;
+      color: var(--court);
+      letter-spacing: -0.015em;
+    }
+    .kits-head p {
+      margin: 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .kits-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+    }
+    .kit-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      background: #fcfdfa;
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+    .kit-card:hover {
+      border-color: var(--court-mid);
+      transform: translateY(-1px);
+    }
+    .kit-tag {
+      display: inline-block;
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 3px 7px;
+      border-radius: 999px;
+      background: var(--court-soft);
+      color: var(--court);
+      margin-bottom: 6px;
+    }
+    .kit-card h3 {
+      margin: 0 0 5px;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+    .kit-card p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--court);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+      border-left: 4px solid var(--lime);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    .hidden { display: none !important; }
+
+    
+    .presets-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+    .preset-btn {
+      background: var(--surface-alt);
+      color: var(--court);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .preset-btn:hover {
+      background: var(--court-soft);
+      border-color: var(--court-mid);
+    }
+    .faq-section {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+    .faq-section h2 {
+      margin: 0 0 12px;
+      font-size: 1.05rem;
+      color: var(--court);
+    }
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .faq-item h3 {
+      margin: 0 0 4px;
+      font-size: 0.9rem;
+      color: var(--ink);
+    }
+    .faq-item p {
+      margin: 0;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    /* Print Stylesheet */
+    @media print {
+      header.topbar, .setup-col, .workspace-bar, .timer-strip, .kits-section, .toast, .no-print {
+        display: none !important;
+      }
+      body, .wrap { background: #fff !important; padding: 0 !important; max-width: 100% !important; }
+      .layout { display: block !important; }
+      .card { border: none !important; box-shadow: none !important; padding: 0 !important; }
+      .round-card { break-inside: avoid; margin-bottom: 12px; border: 1px solid #333; }
+      .score-input { border: 1px solid #333 !important; }
+      .print-header { display: block !important; margin-bottom: 12px; border-bottom: 2px solid #000; padding-bottom: 6px; }
+    }
+    .print-header { display: none; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How does a rotating-partner pickleball round robin handle 7, 9, or 10 players?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "CourtGrid balances sit-outs (byes) across every round so no player sits out twice in a row and total games per player stay within 1 game, even for odd or awkward headcounts like 7, 9, 10, or 14 players."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "How many rounds should we play for 8, 10, or 12 players?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For 8 players on 2 courts, 7 rounds let every player partner with every other player once. For 10 players (2 courts) or 12 players (3 courts), 7 to 9 rounds fit cleanly into a standard 2-hour open-play session."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Should we play games to 11 or 15 with a 12-minute court timer?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Games to 11 (win by 1 or 2) paired with a 12-minute round timer keep 2-hour open-play blocks on schedule. Switch to games to 15 with a 15-minute timer for rally scoring or fewer rounds."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does CourtGrid work offline without an account?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. CourtGrid runs 100% in your browser with no login or email required, saves your roster and scores locally, and works offline once loaded—even when court Wi-Fi drops."
+        }
+      }
+    ]
+  }
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CourtGrid — Free Pickleball Round-Robin &amp; Open Play Generator | Dink &amp; Paw Co">
+<meta name="twitter:description" content="Free, instant pickleball round-robin schedule generator for 4 to 24 players. Balanced rotating partners, fair byes, live standings, round timer, printable court sheets, and shareable group links. Works offline at the courts.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0B1E1B">
+  <meta property="og:image" content="https://ndabney562.github.io/courtgrid-pickleball/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CourtGrid — Free Pickleball Round-Robin Generator">
+  <meta name="twitter:image" content="https://ndabney562.github.io/courtgrid-pickleball/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:url" content="https://ndabney562.github.io/courtgrid-pickleball/">
+  <meta property="og:site_name" content="CourtGrid">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CourtGrid \u2014 Free Pickleball Round-Robin Generator",
+  "description": "Generate balanced rotating-partner pickleball schedules for 4\u201324 players in seconds. Live standings, printable court sheets, and zero signup.",
+  "url": "https://ndabney562.github.io/courtgrid-pickleball/",
+  "applicationCategory": "SportsApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="brand" href="#top">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="16" rx="2"></rect>
+            <line x1="12" y1="4" x2="12" y2="20"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CourtGrid</div>
+          <div class="brand-sub">Pickleball Round-Robin Generator · by Dink &amp; Paw Co</div>
+        </div>
+      </a>
+      <div class="top-actions">
+        <a class="pill-link" href="../courtgrid-bracket/">Tournament Brackets ↗</a>
+        <a class="pill-link" href="#organizer-kits">Season Sheets &amp; Kits</a>
+        <a class="pill-link" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener">Dink &amp; Paw Shop ↗</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" id="top">
+    <section class="hero">
+      <div>
+        <h1>Instant Pickleball Round-Robin &amp; Open Play Scheduler</h1>
+        <p>Balanced rotating partners, equal byes, live standings, and one-tap printable court sheets for 4–24 players. Zero signup, works offline right at the courts.</p>
+      </div>
+      <div class="badge-row">
+        <span class="stat-badge"><span class="stat-dot"></span> Works Offline</span>
+        <span class="stat-badge">4–24 Players · Up to 6 Courts</span>
+      </div>
+    </section>
+
+    <div class="layout">
+      <!-- Setup Column -->
+      <aside class="card setup-col">
+        <div class="card-head">
+          <h2 class="card-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
+            Session Setup
+          </h2>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-reset">Reset</button>
+        </div>
+
+                <div class="presets-row" aria-label="Quick headcount presets">
+          <button type="button" class="preset-btn" data-preset="6,1,6">6P · 1 Ct</button>
+          <button type="button" class="preset-btn" data-preset="8,2,7">8P · 2 Cts</button>
+          <button type="button" class="preset-btn" data-preset="9,2,8">9P · 2 Cts</button>
+          <button type="button" class="preset-btn" data-preset="10,2,8">10P · 2 Cts</button>
+          <button type="button" class="preset-btn" data-preset="12,3,7">12P · 3 Cts</button>
+        </div>
+        <div class="field-grid">
+          <div class="field full">
+            <label for="session-name">Session / Club Name</label>
+            <input type="text" id="session-name" value="Tuesday Night Open Play" maxlength="60">
+          </div>
+          <div class="field full">
+            <label for="format-select">Format</label>
+            <select id="format-select">
+              <option value="rotating">Rotating Partners (2v2)</option>
+              <option value="fixed">Fixed Teams (2v2)</option>
+              <option value="singles">Singles (1v1)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="player-count">Players</label>
+            <input type="number" id="player-count" min="4" max="24" value="8">
+          </div>
+          <div class="field">
+            <label for="court-count">Courts</label>
+            <input type="number" id="court-count" min="1" max="6" value="2">
+          </div>
+          <div class="field">
+            <label for="round-count">Rounds</label>
+            <input type="number" id="round-count" min="1" max="12" value="7">
+          </div>
+          <div class="field full">
+            <label for="game-to">Game Target</label>
+            <select id="game-to">
+              <option value="11">Games to 11 (Standard)</option>
+              <option value="15">Games to 15 (Rally / Long)</option>
+              <option value="21">Games to 21</option>
+            </select>
+          </div>
+        </div>
+
+        <label class="toggle-row" for="balance-skill">
+          <span>Balance matchups by Skill Rating</span>
+          <input type="checkbox" id="balance-skill" checked>
+        </label>
+
+        <div class="card-head" style="margin-top: 12px; margin-bottom: 6px;">
+          <span style="font-size:0.8rem; font-weight:700; color:var(--court);">Player Roster</span>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-shuffle-names">Shuffle Order</button>
+        </div>
+        <div class="roster-header">
+          <span>#</span><span>Player Name</span><span style="text-align:center;">Skill</span>
+        </div>
+        <div class="roster-list" id="roster-list"></div>
+
+        <button type="button" class="btn btn-primary btn-full" id="btn-generate">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="23 4 23 10 17 10"></polyline><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path></svg>
+          Generate Balanced Schedule
+        </button>
+      </aside>
+
+      <!-- Main Output Column -->
+      <section class="card">
+        <div class="print-header">
+          <strong id="print-title" style="font-size:1.2rem;">Tuesday Night Open Play</strong>
+          <div id="print-meta" style="font-size:0.85rem; color:#444;"></div>
+        </div>
+
+        <!-- Round Timer -->
+        <div class="timer-strip">
+          <div class="timer-group">
+            <span style="font-size:0.78rem; font-weight:700; text-transform:uppercase; letter-spacing:0.06em; opacity:0.85;">Court Timer</span>
+            <span class="timer-display" id="timer-display">12:00</span>
+            <select id="timer-minutes" class="timer-select" aria-label="Timer duration">
+              <option value="10">10 min</option>
+              <option value="12" selected>12 min</option>
+              <option value="15">15 min</option>
+              <option value="20">20 min</option>
+            </select>
+          </div>
+          <div class="timer-group">
+            <button type="button" class="btn btn-lime btn-sm" id="btn-timer-toggle">Start</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-timer-reset" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);">Reset</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-sound-toggle" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.25);" aria-label="Toggle timer sound">Sound: On</button>
+          </div>
+        </div>
+
+        <!-- Tabs + Actions -->
+        <div class="workspace-bar">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="schedule" role="tab" aria-selected="true">Schedule &amp; Scores</button>
+            <button type="button" class="tab-btn" data-tab="standings" role="tab" aria-selected="false">Live Standings</button>
+          </div>
+          <div class="action-bar">
+            <button type="button" class="btn btn-outline btn-sm" id="btn-share">Copy Group Link</button>
+            <button type="button" class="btn btn-outline btn-sm" id="btn-csv">Export CSV</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-print">Print Court Sheet</button>
+          </div>
+        </div>
+
+        <!-- Fairness Audit Strip -->
+        <div class="fairness-bar" id="fairness-bar"></div>
+
+        <!-- Schedule View -->
+        <div id="view-schedule" class="rounds-wrap"></div>
+
+        <!-- Standings View -->
+        <div id="view-standings" class="hidden">
+          <div class="table-wrap">
+            <table class="standings">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Player</th>
+                  <th class="num-col">Skill</th>
+                  <th class="num-col">W-L</th>
+                  <th class="num-col">Win %</th>
+                  <th class="num-col">PF</th>
+                  <th class="num-col">PA</th>
+                  <th class="num-col">Diff</th>
+                </tr>
+              </thead>
+              <tbody id="standings-body"></tbody>
+            </table>
+          </div>
+          <div class="chart-card">
+            <h3 class="chart-title">Point Differential Overview</h3>
+            <div id="diff-chart"></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Dink & Paw Organizer Kits (Verified Live Share & Save URLs) -->
+    <section class="kits-section" id="organizer-kits">
+      <div class="kits-head">
+        <div>
+          <h2>Running a Multi-Week League, Ladder, or Charity Tournament?</h2>
+          <p>CourtGrid handles tonight's open play for free. Grab our instant-download organizer kits &amp; custom club shirts when you need full season tracking or print-ready court signs.</p>
+        </div>
+        <a class="btn btn-outline btn-sm" href="https://dinkpawco.etsy.com" target="_blank" rel="noopener">Browse All Dink &amp; Paw Kits ↗</a>
+      </div>
+
+      <div class="kits-grid">
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Instant Download · Organizer Kit</span>
+            <h3>Pickleball Round Robin Master Kit</h3>
+            <p>Printable &amp; editable round-robin schedules for 4–24 players, court sign-in sheets, and quick-reference rotation grids.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4637963821" target="_blank" rel="noopener">Get Round Robin Kit ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Instant Download · Season Tracker</span>
+            <h3>Rating &amp; Match Stats Tracker</h3>
+            <p>Multi-week spreadsheet &amp; printable tracker for club nights, win-loss history, point differential, and skill progression.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4639219656" target="_blank" rel="noopener">Get Match Stats Tracker ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Instant Download · Event Day</span>
+            <h3>Tournament Brackets &amp; Court Signs</h3>
+            <p>Clean single &amp; double-elimination brackets plus bold printable court number signs for club tournaments and fundraisers.</p>
+          </div>
+          <a class="btn btn-primary btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4639219696" target="_blank" rel="noopener">Get Tournament Kit ↗</a>
+        </article>
+
+        <article class="kit-card">
+          <div>
+            <span class="kit-tag">Club &amp; League Gear</span>
+            <h3>Custom Pickleball Club &amp; Team Shirts</h3>
+            <p>Matching court-ready tees for leagues, charity tournaments, and dog-loving pickleball crews. Bulk club options available.</p>
+          </div>
+          <a class="btn btn-outline btn-sm btn-full" href="https://dinkpawco.etsy.com/listing/4638997188" target="_blank" rel="noopener">View Club Shirts ↗</a>
+        </article>
+      </div>
+    </section>
+
+    <section class="faq-section no-print" id="faq">
+      <h2>Pickleball Round-Robin FAQ</h2>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h3>How do 7, 9, or 10-player rotating schedules stay fair?</h3>
+          <p>CourtGrid rotates sit-outs evenly across rounds so no one sits out twice before everyone has had a bye, keeping games per player within 1 across odd or awkward headcounts.</p>
+        </div>
+        <div class="faq-item">
+          <h3>How many rounds for 8, 10, or 12 players?</h3>
+          <p>With 8 players on 2 courts, 7 rounds let everyone partner with every other player once. For 10 players (2 courts) or 12 players (3 courts), 7–9 rounds fit cleanly into a 2-hour block.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Games to 11 vs. 15 with a 12-minute timer?</h3>
+          <p>Games to 11 paired with the built-in 12-minute court timer keep open play moving on schedule. Use games to 15 with a 15-minute timer for rally scoring or fewer total rounds.</p>
+        </div>
+        <div class="faq-item">
+          <h3>Why does CourtGrid work offline with zero login?</h3>
+          <p>Everything runs locally in your browser and saves to your device—no account, app download, or court Wi-Fi needed. Use Copy Group Link to text the full schedule to your club chat.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var DEFAULT_NAMES = [
+        'Alex', 'Jordan', 'Maya', 'Sam', 'Chris', 'Taylor', 'Devon', 'Riley',
+        'Morgan', 'Casey', 'Jamie', 'Drew', 'Quinn', 'Avery', 'Logan', 'Skyler',
+        'Parker', 'Reese', 'Blake', 'Harper', 'Rowan', 'Sage', 'Toby', 'Peyton'
+      ];
+      var DEFAULT_RATINGS = [
+        3.5, 3.8, 3.2, 3.6, 4.0, 3.4, 3.7, 3.3,
+        3.5, 3.9, 3.1, 3.6, 3.4, 3.8, 3.5, 3.2,
+        3.7, 3.6, 3.3, 3.9, 3.4, 3.5, 3.8, 3.2
+      ];
+
+      var STORAGE_KEY = 'courtgrid_state_v1';
+
+      var state = {
+        sessionName: 'Tuesday Night Open Play',
+        format: 'rotating',
+        playerCount: 8,
+        courtCount: 2,
+        roundCount: 7,
+        gameTo: 11,
+        balanceSkill: true,
+        players: [],
+        rounds: [],
+        activeTab: 'schedule'
+      };
+
+      var timer = {
+        secondsLeft: 12 * 60,
+        running: false,
+        intervalId: null,
+        soundOn: true
+      };
+
+      // DOM refs
+      var elSessionName = document.getElementById('session-name');
+      var elFormat = document.getElementById('format-select');
+      var elPlayerCount = document.getElementById('player-count');
+      var elCourtCount = document.getElementById('court-count');
+      var elRoundCount = document.getElementById('round-count');
+      var elGameTo = document.getElementById('game-to');
+      var elBalanceSkill = document.getElementById('balance-skill');
+      var elRosterList = document.getElementById('roster-list');
+      var elFairnessBar = document.getElementById('fairness-bar');
+      var elViewSchedule = document.getElementById('view-schedule');
+      var elViewStandings = document.getElementById('view-standings');
+      var elStandingsBody = document.getElementById('standings-body');
+      var elDiffChart = document.getElementById('diff-chart');
+      var elToast = document.getElementById('toast');
+      var elTimerDisplay = document.getElementById('timer-display');
+      var elTimerMinutes = document.getElementById('timer-minutes');
+      var elBtnTimerToggle = document.getElementById('btn-timer-toggle');
+      var elBtnSoundToggle = document.getElementById('btn-sound-toggle');
+      var elPrintTitle = document.getElementById('print-title');
+      var elPrintMeta = document.getElementById('print-meta');
+
+      var toastTimeout = null;
+      function showToast(msg) {
+        elToast.textContent = msg;
+        elToast.classList.add('show');
+        if (toastTimeout) clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(function () {
+          elToast.classList.remove('show');
+        }, 2600);
+      }
+
+      function clamp(val, min, max) {
+        var n = Number(val);
+        if (isNaN(n)) return min;
+        return Math.max(min, Math.min(max, n));
+      }
+
+      function maxCourtsFor(format, playerCount) {
+        var perCourt = format === 'singles' ? 2 : 4;
+        return Math.max(1, Math.min(6, Math.floor(playerCount / perCourt)));
+      }
+
+      function ensurePlayers(count) {
+        while (state.players.length < count) {
+          var idx = state.players.length;
+          state.players.push({
+            id: idx,
+            name: DEFAULT_NAMES[idx] || ('Player ' + (idx + 1)),
+            rating: DEFAULT_RATINGS[idx] || 3.5
+          });
+        }
+        state.players = state.players.slice(0, count).map(function (p, i) {
+          return {
+            id: i,
+            name: (p.name && String(p.name).trim()) ? String(p.name) : ('Player ' + (i + 1)),
+            rating: clamp(p.rating || 3.5, 2.0, 6.0)
+          };
+        });
+      }
+
+      function pairKey(a, b) {
+        return a < b ? (a + '-' + b) : (b + '-' + a);
+      }
+
+      function generateSchedule() {
+        var n = state.players.length;
+        var format = state.format;
+        var maxC = maxCourtsFor(format, n);
+        state.courtCount = clamp(state.courtCount, 1, maxC);
+        elCourtCount.max = String(maxC);
+        elCourtCount.value = String(state.courtCount);
+
+        var numRounds = clamp(state.roundCount, 1, 12);
+        var perCourt = format === 'singles' ? 2 : 4;
+        var activeSlots = state.courtCount * perCourt;
+
+        var partnerCounts = {};
+        var oppCounts = {};
+        var byeCounts = new Array(n).fill(0);
+        var playedCounts = new Array(n).fill(0);
+        var rounds = [];
+
+        function getPartner(a, b) { return partnerCounts[pairKey(a, b)] || 0; }
+        function getOpp(a, b) { return oppCounts[pairKey(a, b)] || 0; }
+
+        if (format === 'fixed') {
+          // Fixed teams of 2 (if odd player count, last player rotates as sub/bye)
+          var teams = [];
+          for (var t = 0; t + 1 < n; t += 2) {
+            teams.push([t, t + 1]);
+          }
+          var extraPlayer = (n % 2 === 1) ? [n - 1] : [];
+          var teamPlayed = new Array(teams.length).fill(0);
+          var teamOpp = {};
+
+          for (var r = 0; r < numRounds; r++) {
+            var order = teams.map(function (_, idx) { return idx; });
+            order.sort(function (a, b) {
+              if (teamPlayed[a] !== teamPlayed[b]) return teamPlayed[a] - teamPlayed[b];
+              return ((a + r) % teams.length) - ((b + r) % teams.length);
+            });
+            var playingTeamCount = Math.min(teams.length - (teams.length % 2), state.courtCount * 2);
+            var activeTeams = order.slice(0, playingTeamCount);
+            var byeTeams = order.slice(playingTeamCount);
+
+            var matches = [];
+            var used = {};
+            for (var c = 0; c < playingTeamCount / 2; c++) {
+              var t1 = -1;
+              for (var i = 0; i < activeTeams.length; i++) {
+                if (!used[activeTeams[i]]) { t1 = activeTeams[i]; break; }
+              }
+              if (t1 === -1) break;
+              used[t1] = true;
+
+              var bestT2 = -1;
+              var bestScore = Infinity;
+              for (var j = 0; j < activeTeams.length; j++) {
+                var cand = activeTeams[j];
+                if (used[cand]) continue;
+                var repeats = teamOpp[pairKey(t1, cand)] || 0;
+                var r1 = state.players[teams[t1][0]].rating + state.players[teams[t1][1]].rating;
+                var r2 = state.players[teams[cand][0]].rating + state.players[teams[cand][1]].rating;
+                var skillPen = state.balanceSkill ? Math.abs(r1 - r2) * 1.5 : 0;
+                var sc = repeats * 100 + skillPen;
+                if (sc < bestScore) { bestScore = sc; bestT2 = cand; }
+              }
+              if (bestT2 !== -1) {
+                used[bestT2] = true;
+                teamPlayed[t1]++;
+                teamPlayed[bestT2]++;
+                teamOpp[pairKey(t1, bestT2)] = (teamOpp[pairKey(t1, bestT2)] || 0) + 1;
+                matches.push({
+                  court: c + 1,
+                  teamA: teams[t1].slice(),
+                  teamB: teams[bestT2].slice(),
+                  scoreA: '',
+                  scoreB: ''
+                });
+              }
+            }
+            var byes = extraPlayer.slice();
+            byeTeams.forEach(function (bt) {
+              byes.push(teams[bt][0], teams[bt][1]);
+            });
+            rounds.push({ round: r + 1, matches: matches, byes: byes });
+          }
+        } else {
+          // Rotating Partners (2v2) or Singles (1v1)
+          for (var rIdx = 0; rIdx < numRounds; rIdx++) {
+            var indices = [];
+            for (var p = 0; p < n; p++) indices.push(p);
+
+            // Sort to give priority to players who have played fewest games / sat out most
+            indices.sort(function (a, b) {
+              if (playedCounts[a] !== playedCounts[b]) return playedCounts[a] - playedCounts[b];
+              if (byeCounts[b] !== byeCounts[a]) return byeCounts[b] - byeCounts[a];
+              return ((a * 7 + rIdx * 3) % n) - ((b * 7 + rIdx * 3) % n);
+            });
+
+            var active = indices.slice(0, activeSlots);
+            var byesList = indices.slice(activeSlots);
+            byesList.forEach(function (id) { byeCounts[id]++; });
+            active.forEach(function (id) { playedCounts[id]++; });
+
+            var roundMatches = [];
+
+            if (format === 'singles') {
+              var pool = active.slice();
+              for (var sc = 0; sc < state.courtCount; sc++) {
+                var p1 = pool.shift();
+                var bestIdx = 0;
+                var bestCost = Infinity;
+                for (var k = 0; k < pool.length; k++) {
+                  var p2 = pool[k];
+                  var cost = getOpp(p1, p2) * 100 + (state.balanceSkill ? Math.abs(state.players[p1].rating - state.players[p2].rating) * 10 : 0);
+                  if (cost < bestCost) { bestCost = cost; bestIdx = k; }
+                }
+                var opp = pool.splice(bestIdx, 1)[0];
+                oppCounts[pairKey(p1, opp)] = getOpp(p1, opp) + 1;
+                roundMatches.push({
+                  court: sc + 1,
+                  teamA: [p1],
+                  teamB: [opp],
+                  scoreA: '',
+                  scoreB: ''
+                });
+              }
+            } else {
+              // 2v2 Rotating Partners: try multiple greedy shuffles to minimize repeat partners + opponents + skill gap
+              var bestRoundAssignment = null;
+              var bestRoundCost = Infinity;
+              var trials = 24;
+
+              for (var tr = 0; tr < trials; tr++) {
+                var candPool = active.slice();
+                // Deterministic pseudo-shuffle per trial
+                for (var si = candPool.length - 1; si > 0; si--) {
+                  var sj = (si * 13 + tr * 17 + rIdx * 29) % (si + 1);
+                  var tmp = candPool[si];
+                  candPool[si] = candPool[sj];
+                  candPool[sj] = tmp;
+                }
+
+                var trialMatches = [];
+                var trialCost = 0;
+
+                for (var mc = 0; mc < state.courtCount; mc++) {
+                  var g = candPool.slice(mc * 4, mc * 4 + 4);
+                  // 3 ways to split 4 players into 2 teams
+                  var splits = [
+                    [[g[0], g[1]], [g[2], g[3]]],
+                    [[g[0], g[2]], [g[1], g[3]]],
+                    [[g[0], g[3]], [g[1], g[2]]]
+                  ];
+                  var bestSplit = splits[0];
+                  var bestSplitCost = Infinity;
+
+                  for (var sp = 0; sp < splits.length; sp++) {
+                    var tA = splits[sp][0];
+                    var tB = splits[sp][1];
+                    var pCost = (getPartner(tA[0], tA[1]) + getPartner(tB[0], tB[1])) * 120;
+                    var oCost = (
+                      getOpp(tA[0], tB[0]) + getOpp(tA[0], tB[1]) +
+                      getOpp(tA[1], tB[0]) + getOpp(tA[1], tB[1])
+                    ) * 18;
+                    var rA = state.players[tA[0]].rating + state.players[tA[1]].rating;
+                    var rB = state.players[tB[0]].rating + state.players[tB[1]].rating;
+                    var skillCost = state.balanceSkill ? Math.abs(rA - rB) * 14 : 0;
+                    var total = pCost + oCost + skillCost;
+                    if (total < bestSplitCost) {
+                      bestSplitCost = total;
+                      bestSplit = splits[sp];
+                    }
+                  }
+
+                  trialCost += bestSplitCost;
+                  trialMatches.push({
+                    court: mc + 1,
+                    teamA: bestSplit[0].slice(),
+                    teamB: bestSplit[1].slice(),
+                    scoreA: '',
+                    scoreB: ''
+                  });
+                }
+
+                if (trialCost < bestRoundCost) {
+                  bestRoundCost = trialCost;
+                  bestRoundAssignment = trialMatches;
+                }
+              }
+
+              roundMatches = bestRoundAssignment || [];
+              roundMatches.forEach(function (m) {
+                partnerCounts[pairKey(m.teamA[0], m.teamA[1])] = getPartner(m.teamA[0], m.teamA[1]) + 1;
+                partnerCounts[pairKey(m.teamB[0], m.teamB[1])] = getPartner(m.teamB[0], m.teamB[1]) + 1;
+                m.teamA.forEach(function (a) {
+                  m.teamB.forEach(function (b) {
+                    oppCounts[pairKey(a, b)] = getOpp(a, b) + 1;
+                  });
+                });
+              });
+            }
+
+            rounds.push({ round: rIdx + 1, matches: roundMatches, byes: byesList });
+          }
+        }
+
+        state.rounds = rounds;
+        saveState();
+        renderAll();
+      }
+
+      function computeFairness() {
+        var n = state.players.length;
+        var games = new Array(n).fill(0);
+        var byes = new Array(n).fill(0);
+        var partners = {};
+        var repeatPartners = 0;
+
+        state.rounds.forEach(function (rd) {
+          rd.byes.forEach(function (id) { if (id < n) byes[id]++; });
+          rd.matches.forEach(function (m) {
+            m.teamA.forEach(function (id) { if (id < n) games[id]++; });
+            m.teamB.forEach(function (id) { if (id < n) games[id]++; });
+            if (m.teamA.length === 2) {
+              var kA = pairKey(m.teamA[0], m.teamA[1]);
+              partners[kA] = (partners[kA] || 0) + 1;
+              if (partners[kA] > 1) repeatPartners++;
+            }
+            if (m.teamB.length === 2) {
+              var kB = pairKey(m.teamB[0], m.teamB[1]);
+              partners[kB] = (partners[kB] || 0) + 1;
+              if (partners[kB] > 1) repeatPartners++;
+            }
+          });
+        });
+
+        var minG = Math.min.apply(null, games);
+        var maxG = Math.max.apply(null, games);
+        var minB = Math.min.apply(null, byes);
+        var maxB = Math.max.apply(null, byes);
+        return { minG: minG, maxG: maxG, minB: minB, maxB: maxB, repeatPartners: repeatPartners };
+      }
+
+      function computeStandings() {
+        var rows = state.players.map(function (p) {
+          return {
+            id: p.id,
+            name: p.name,
+            rating: p.rating,
+            wins: 0,
+            losses: 0,
+            pf: 0,
+            pa: 0
+          };
+        });
+
+        state.rounds.forEach(function (rd) {
+          rd.matches.forEach(function (m) {
+            if (m.scoreA === '' || m.scoreB === '') return;
+            var sA = Number(m.scoreA);
+            var sB = Number(m.scoreB);
+            if (isNaN(sA) || isNaN(sB) || (sA === 0 && sB === 0)) return;
+            var aWon = sA > sB;
+            var bWon = sB > sA;
+
+            m.teamA.forEach(function (id) {
+              if (!rows[id]) return;
+              rows[id].pf += sA;
+              rows[id].pa += sB;
+              if (aWon) rows[id].wins++;
+              else if (bWon) rows[id].losses++;
+            });
+            m.teamB.forEach(function (id) {
+              if (!rows[id]) return;
+              rows[id].pf += sB;
+              rows[id].pa += sA;
+              if (bWon) rows[id].wins++;
+              else if (aWon) rows[id].losses++;
+            });
+          });
+        });
+
+        rows.forEach(function (r) {
+          var gp = r.wins + r.losses;
+          r.winPct = gp > 0 ? (r.wins / gp) * 100 : 0;
+          r.diff = r.pf - r.pa;
+        });
+
+        rows.sort(function (a, b) {
+          if (b.winPct !== a.winPct) return b.winPct - a.winPct;
+          if (b.diff !== a.diff) return b.diff - a.diff;
+          if (b.pf !== a.pf) return b.pf - a.pf;
+          return a.name.localeCompare(b.name);
+        });
+        return rows;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderRoster() {
+        elRosterList.innerHTML = state.players.map(function (p, i) {
+          return (
+            '<div class="roster-item">' +
+              '<span class="roster-num">' + (i + 1) + '</span>' +
+              '<input type="text" data-player-name="' + i + '" value="' + escapeHtml(p.name) + '" maxlength="28" aria-label="Player ' + (i + 1) + ' name">' +
+              '<input type="number" step="0.1" min="2.0" max="6.0" class="roster-rating" data-player-rating="' + i + '" value="' + p.rating.toFixed(1) + '" aria-label="Player ' + (i + 1) + ' skill rating">' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function teamLabel(ids) {
+        return ids.map(function (id) {
+          return state.players[id] ? state.players[id].name : ('P' + (id + 1));
+        }).join(' & ');
+      }
+
+      function teamAvgRating(ids) {
+        if (!ids.length) return '0.0';
+        var sum = ids.reduce(function (acc, id) {
+          return acc + (state.players[id] ? state.players[id].rating : 3.5);
+        }, 0);
+        return (sum / ids.length).toFixed(2);
+      }
+
+      function renderFairness() {
+        var f = computeFairness();
+        var scoredCount = 0;
+        var totalMatches = 0;
+        state.rounds.forEach(function (rd) {
+          rd.matches.forEach(function (m) {
+            totalMatches++;
+            if (m.scoreA !== '' && m.scoreB !== '') scoredCount++;
+          });
+        });
+
+        var partnerText = state.format === 'rotating'
+          ? '<span class="fairness-item">Repeat partners: <strong>' + f.repeatPartners + '</strong></span>'
+          : (state.format === 'fixed' ? '<span class="fairness-item">Format: <strong>Fixed Teams</strong></span>' : '<span class="fairness-item">Format: <strong>Singles</strong></span>');
+
+        elFairnessBar.innerHTML =
+          '<span class="fairness-item">Games/player: <strong>' + (f.minG === f.maxG ? f.minG : (f.minG + '–' + f.maxG)) + '</strong></span>' +
+          '<span class="fairness-item">Byes spread: <strong>' + (f.maxB === 0 ? 'None (0)' : (f.minB + '–' + f.maxB + ' (Δ ' + (f.maxB - f.minB) + ')')) + '</strong></span>' +
+          partnerText +
+          '<span class="fairness-item">Scored: <strong>' + scoredCount + '/' + totalMatches + '</strong></span>';
+
+        elPrintTitle.textContent = state.sessionName || 'Pickleball Round Robin';
+        elPrintMeta.textContent = state.players.length + ' Players · ' + state.courtCount + ' Courts · ' + state.rounds.length + ' Rounds · Games to ' + state.gameTo + ' · Generated by CourtGrid (dinkpawco.etsy.com)';
+      }
+
+      function renderSchedule() {
+        elViewSchedule.innerHTML = state.rounds.map(function (rd, rIdx) {
+          var byeHtml = rd.byes.length
+            ? '<div class="bye-strip"><span>Sitting out:</span>' + rd.byes.map(function (id) {
+                var nm = state.players[id] ? state.players[id].name : ('P' + (id + 1));
+                return '<span class="bye-pill">' + escapeHtml(nm) + '</span>';
+              }).join('') + '</div>'
+            : '<div class="bye-strip">All players active</div>';
+
+          var matchesHtml = rd.matches.map(function (m, mIdx) {
+            var sA = m.scoreA !== '' ? Number(m.scoreA) : null;
+            var sB = m.scoreB !== '' ? Number(m.scoreB) : null;
+            var aWin = sA !== null && sB !== null && sA > sB;
+            var bWin = sA !== null && sB !== null && sB > sA;
+
+            return (
+              '<div class="court-box">' +
+                '<div class="court-label"><span>Court ' + m.court + '</span><span>To ' + state.gameTo + '</span></div>' +
+                '<div class="match-row ' + (aWin ? 'winner' : '') + '">' +
+                  '<div>' +
+                    '<div class="team-names">' + escapeHtml(teamLabel(m.teamA)) + '</div>' +
+                    '<div class="team-rating">Avg ' + teamAvgRating(m.teamA) + '</div>' +
+                  '</div>' +
+                  '<input type="number" min="0" max="40" class="score-input" placeholder="–" value="' + escapeHtml(m.scoreA) + '" data-round="' + rIdx + '" data-match="' + mIdx + '" data-side="A" aria-label="Round ' + rd.round + ' Court ' + m.court + ' Team A score">' +
+                '</div>' +
+                '<div class="vs-divider">VS</div>' +
+                '<div class="match-row ' + (bWin ? 'winner' : '') + '">' +
+                  '<div>' +
+                    '<div class="team-names">' + escapeHtml(teamLabel(m.teamB)) + '</div>' +
+                    '<div class="team-rating">Avg ' + teamAvgRating(m.teamB) + '</div>' +
+                  '</div>' +
+                  '<input type="number" min="0" max="40" class="score-input" placeholder="–" value="' + escapeHtml(m.scoreB) + '" data-round="' + rIdx + '" data-match="' + mIdx + '" data-side="B" aria-label="Round ' + rd.round + ' Court ' + m.court + ' Team B score">' +
+                '</div>' +
+              '</div>'
+            );
+          }).join('');
+
+          return (
+            '<article class="round-card">' +
+              '<div class="round-head">' +
+                '<span class="round-title">Round ' + rd.round + '</span>' +
+                byeHtml +
+              '</div>' +
+              '<div class="courts-grid">' + matchesHtml + '</div>' +
+            '</article>'
+          );
+        }).join('');
+      }
+
+      function renderStandings() {
+        var rows = computeStandings();
+        elStandingsBody.innerHTML = rows.map(function (r, idx) {
+          var diffClass = r.diff > 0 ? 'diff-pos' : (r.diff < 0 ? 'diff-neg' : '');
+          var diffStr = r.diff > 0 ? ('+' + r.diff) : String(r.diff);
+          return (
+            '<tr>' +
+              '<td><span class="rank-medal ' + (idx === 0 && (r.wins + r.losses) > 0 ? 'rank-1' : '') + '">' + (idx + 1) + '</span></td>' +
+              '<td><strong>' + escapeHtml(r.name) + '</strong></td>' +
+              '<td class="num-col">' + r.rating.toFixed(1) + '</td>' +
+              '<td class="num-col">' + r.wins + '-' + r.losses + '</td>' +
+              '<td class="num-col">' + r.winPct.toFixed(0) + '%</td>' +
+              '<td class="num-col">' + r.pf + '</td>' +
+              '<td class="num-col">' + r.pa + '</td>' +
+              '<td class="num-col ' + diffClass + '">' + diffStr + '</td>' +
+            '</tr>'
+          );
+        }).join('');
+
+        renderDiffChart(rows);
+      }
+
+      function renderDiffChart(rows) {
+        var anyScored = rows.some(function (r) { return r.wins + r.losses > 0; });
+        if (!anyScored) {
+          elDiffChart.innerHTML = '<p style="margin:0; font-size:0.82rem; color:var(--muted);">Enter at least one match score in Schedule &amp; Scores to populate the point-differential chart.</p>';
+          return;
+        }
+        var maxAbs = Math.max(5, Math.max.apply(null, rows.map(function (r) { return Math.abs(r.diff); })));
+        var barH = 22;
+        var gap = 6;
+        var height = rows.length * (barH + gap) + 10;
+        var svgRows = rows.map(function (r, i) {
+          var y = i * (barH + gap) + 4;
+          var pct = (Math.abs(r.diff) / maxAbs) * 140;
+          var x = r.diff >= 0 ? 250 : (250 - pct);
+          var fill = r.diff >= 0 ? '#165943' : '#b42318';
+          var label = r.diff > 0 ? ('+' + r.diff) : String(r.diff);
+          return (
+            '<text x="4" y="' + (y + 15) + '" font-size="11" font-weight="600" fill="#13201b">' + escapeHtml(r.name.slice(0, 14)) + '</text>' +
+            '<rect x="' + x.toFixed(1) + '" y="' + (y + 3) + '" width="' + Math.max(2, pct).toFixed(1) + '" height="16" rx="3" fill="' + fill + '"></rect>' +
+            '<text x="' + (r.diff >= 0 ? (256 + pct) : (244 - pct)).toFixed(1) + '" y="' + (y + 15) + '" font-size="11" font-weight="700" text-anchor="' + (r.diff >= 0 ? 'start' : 'end') + '" fill="' + fill + '">' + label + '</text>'
+          );
+        }).join('');
+
+        elDiffChart.innerHTML =
+          '<svg viewBox="0 0 430 ' + height + '" style="width:100%; height:auto; max-height:360px; display:block;" role="img" aria-label="Player point differential chart">' +
+            '<line x1="250" y1="0" x2="250" y2="' + height + '" stroke="#cbd5ce" stroke-width="1"></line>' +
+            svgRows +
+          '</svg>';
+      }
+
+      function renderAll() {
+        renderRoster();
+        renderFairness();
+        renderSchedule();
+        renderStandings();
+        updateTabVisibility();
+      }
+
+      function updateTabVisibility() {
+        var btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(function (b) {
+          var active = b.getAttribute('data-tab') === state.activeTab;
+          b.classList.toggle('active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        elViewSchedule.classList.toggle('hidden', state.activeTab !== 'schedule');
+        elViewStandings.classList.toggle('hidden', state.activeTab !== 'standings');
+      }
+
+      // Persistence & URL Sharing
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function loadInitialState() {
+        var loaded = false;
+        try {
+          if (window.location.hash && window.location.hash.indexOf('#state=') === 0) {
+            var b64 = decodeURIComponent(window.location.hash.slice(7));
+            var parsed = JSON.parse(decodeURIComponent(escape(atob(b64))));
+            if (parsed && Array.isArray(parsed.players) && Array.isArray(parsed.rounds)) {
+              state = Object.assign(state, parsed);
+              loaded = true;
+            }
+          }
+        } catch (e) {}
+
+        if (!loaded) {
+          try {
+            var raw = localStorage.getItem(STORAGE_KEY);
+            if (raw) {
+              var saved = JSON.parse(raw);
+              if (saved && Array.isArray(saved.players) && Array.isArray(saved.rounds) && saved.rounds.length > 0) {
+                state = Object.assign(state, saved);
+                loaded = true;
+              }
+            }
+          } catch (e) {}
+        }
+
+        elSessionName.value = state.sessionName;
+        elFormat.value = state.format;
+        elPlayerCount.value = String(state.playerCount);
+        elCourtCount.value = String(state.courtCount);
+        elRoundCount.value = String(state.roundCount);
+        elGameTo.value = String(state.gameTo);
+        elBalanceSkill.checked = !!state.balanceSkill;
+
+        ensurePlayers(state.playerCount);
+        if (!loaded || !state.rounds.length) {
+          generateSchedule();
+        } else {
+          renderAll();
+        }
+      }
+
+      function copyShareLink() {
+        try {
+          var payload = btoa(unescape(encodeURIComponent(JSON.stringify(state))));
+          var base = window.location.href.split('#')[0];
+          var url = base + '#state=' + encodeURIComponent(payload);
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(function () {
+              showToast('Group link copied — paste in your club chat!');
+            }, function () {
+              fallbackCopy(url);
+            });
+          } else {
+            fallbackCopy(url);
+          }
+        } catch (e) {
+          showToast('Could not build share link.');
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Group link copied — paste in your club chat!');
+        } catch (e) {
+          showToast('Copy failed — use browser address bar.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function exportCsv() {
+        var lines = ['Round,Court,Team A,Score A,Team B,Score B,Byes'];
+        state.rounds.forEach(function (rd) {
+          var byeNames = rd.byes.map(function (id) { return state.players[id] ? state.players[id].name : ''; }).join(' / ');
+          rd.matches.forEach(function (m) {
+            lines.push([
+              rd.round,
+              m.court,
+              '"' + teamLabel(m.teamA).replace(/"/g, '""') + '"',
+              m.scoreA,
+              '"' + teamLabel(m.teamB).replace(/"/g, '""') + '"',
+              m.scoreB,
+              '"' + byeNames.replace(/"/g, '""') + '"'
+            ].join(','));
+          });
+        });
+
+        lines.push('');
+        lines.push('Standings');
+        lines.push('Rank,Player,Skill,Wins,Losses,Win %,PF,PA,Diff');
+        computeStandings().forEach(function (r, idx) {
+          lines.push([
+            idx + 1,
+            '"' + r.name.replace(/"/g, '""') + '"',
+            r.rating.toFixed(1),
+            r.wins,
+            r.losses,
+            r.winPct.toFixed(1) + '%',
+            r.pf,
+            r.pa,
+            r.diff
+          ].join(','));
+        });
+
+        var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement('a');
+        a.href = url;
+        a.download = (state.sessionName || 'pickleball-round-robin').toLowerCase().replace(/[^a-z0-9]+/g, '-') + '.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        showToast('CSV exported with schedule & standings.');
+      }
+
+      // Timer & Audio Chime
+      function formatClock(sec) {
+        var m = Math.floor(sec / 60);
+        var s = sec % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+      }
+
+      function playChime() {
+        if (!timer.soundOn) return;
+        try {
+          var AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          var ctx = new AudioCtx();
+          [880, 1174.66].forEach(function (freq, idx) {
+            var osc = ctx.createOscillator();
+            var gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0.14, ctx.currentTime + idx * 0.22);
+            gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.22 + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(ctx.currentTime + idx * 0.22);
+            osc.stop(ctx.currentTime + idx * 0.22 + 0.36);
+          });
+        } catch (e) {}
+      }
+
+      function stopTimer() {
+        if (timer.intervalId) {
+          clearInterval(timer.intervalId);
+          timer.intervalId = null;
+        }
+        timer.running = false;
+        elBtnTimerToggle.textContent = 'Start';
+      }
+
+      function toggleTimer() {
+        if (timer.running) {
+          stopTimer();
+          return;
+        }
+        if (timer.secondsLeft <= 0) {
+          timer.secondsLeft = Number(elTimerMinutes.value) * 60;
+        }
+        timer.running = true;
+        elBtnTimerToggle.textContent = 'Pause';
+        timer.intervalId = setInterval(function () {
+          timer.secondsLeft = Math.max(0, timer.secondsLeft - 1);
+          elTimerDisplay.textContent = formatClock(timer.secondsLeft);
+          if (timer.secondsLeft === 0) {
+            stopTimer();
+            playChime();
+            showToast('Time! Rotate courts for the next round.');
+          }
+        }, 1000);
+      }
+
+      // Event Listeners
+      elSessionName.addEventListener('input', function () {
+        state.sessionName = elSessionName.value;
+        renderFairness();
+        saveState();
+      });
+
+      elFormat.addEventListener('change', function () {
+        state.format = elFormat.value;
+        var maxC = maxCourtsFor(state.format, state.playerCount);
+        state.courtCount = Math.min(state.courtCount, maxC);
+        elCourtCount.max = String(maxC);
+        elCourtCount.value = String(state.courtCount);
+        generateSchedule();
+      });
+
+      elPlayerCount.addEventListener('change', function () {
+        state.playerCount = clamp(elPlayerCount.value, 4, 24);
+        elPlayerCount.value = String(state.playerCount);
+        ensurePlayers(state.playerCount);
+        var maxC = maxCourtsFor(state.format, state.playerCount);
+        state.courtCount = Math.min(Math.max(1, state.courtCount), maxC);
+        elCourtCount.max = String(maxC);
+        elCourtCount.value = String(state.courtCount);
+        generateSchedule();
+      });
+
+      elCourtCount.addEventListener('change', function () {
+        var maxC = maxCourtsFor(state.format, state.playerCount);
+        state.courtCount = clamp(elCourtCount.value, 1, maxC);
+        elCourtCount.value = String(state.courtCount);
+        generateSchedule();
+      });
+
+      elRoundCount.addEventListener('change', function () {
+        state.roundCount = clamp(elRoundCount.value, 1, 12);
+        elRoundCount.value = String(state.roundCount);
+        generateSchedule();
+      });
+
+      elGameTo.addEventListener('change', function () {
+        state.gameTo = Number(elGameTo.value);
+        renderSchedule();
+        renderFairness();
+        saveState();
+      });
+
+      elBalanceSkill.addEventListener('change', function () {
+        state.balanceSkill = elBalanceSkill.checked;
+        generateSchedule();
+      });
+
+      elRosterList.addEventListener('input', function (e) {
+        var nameIdx = e.target.getAttribute('data-player-name');
+        var ratingIdx = e.target.getAttribute('data-player-rating');
+        if (nameIdx !== null) {
+          var i = Number(nameIdx);
+          if (state.players[i]) {
+            state.players[i].name = e.target.value || ('Player ' + (i + 1));
+            renderSchedule();
+            renderStandings();
+            saveState();
+          }
+        } else if (ratingIdx !== null) {
+          var r = Number(ratingIdx);
+          if (state.players[r]) {
+            state.players[r].rating = clamp(e.target.value, 2.0, 6.0);
+            renderSchedule();
+            renderStandings();
+            saveState();
+          }
+        }
+      });
+
+      document.getElementById('btn-shuffle-names').addEventListener('click', function () {
+        for (var i = state.players.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var tmp = state.players[i];
+          state.players[i] = state.players[j];
+          state.players[j] = tmp;
+        }
+        state.players.forEach(function (p, idx) { p.id = idx; });
+        generateSchedule();
+        showToast('Roster shuffled & schedule regenerated.');
+      });
+
+      document.getElementById('btn-generate').addEventListener('click', function () {
+        generateSchedule();
+        showToast('Balanced schedule generated.');
+      });
+
+      document.getElementById('btn-reset').addEventListener('click', function () {
+        state.sessionName = 'Tuesday Night Open Play';
+        state.format = 'rotating';
+        state.playerCount = 8;
+        state.courtCount = 2;
+        state.roundCount = 7;
+        state.gameTo = 11;
+        state.balanceSkill = true;
+        state.players = [];
+        ensurePlayers(8);
+        elSessionName.value = state.sessionName;
+        elFormat.value = state.format;
+        elPlayerCount.value = '8';
+        elCourtCount.value = '2';
+        elRoundCount.value = '7';
+        elGameTo.value = '11';
+        elBalanceSkill.checked = true;
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        generateSchedule();
+        showToast('Session reset to default 8-player open play.');
+      });
+
+      elViewSchedule.addEventListener('input', function (e) {
+        var rIdx = e.target.getAttribute('data-round');
+        var mIdx = e.target.getAttribute('data-match');
+        var side = e.target.getAttribute('data-side');
+        if (rIdx === null || mIdx === null || !side) return;
+        var match = state.rounds[Number(rIdx)] && state.rounds[Number(rIdx)].matches[Number(mIdx)];
+        if (!match) return;
+        var val = e.target.value === '' ? '' : String(clamp(e.target.value, 0, 40));
+        if (side === 'A') match.scoreA = val;
+        else match.scoreB = val;
+        // Update winner highlight on this match without losing input focus
+        var courtBox = e.target.closest('.court-box');
+        if (courtBox) {
+          var rows = courtBox.querySelectorAll('.match-row');
+          var sA = match.scoreA !== '' ? Number(match.scoreA) : null;
+          var sB = match.scoreB !== '' ? Number(match.scoreB) : null;
+          if (rows[0]) rows[0].classList.toggle('winner', sA !== null && sB !== null && sA > sB);
+          if (rows[1]) rows[1].classList.toggle('winner', sA !== null && sB !== null && sB > sA);
+        }
+        renderFairness();
+        renderStandings();
+        saveState();
+      });
+
+      document.querySelectorAll('.tab-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          state.activeTab = btn.getAttribute('data-tab');
+          updateTabVisibility();
+          if (state.activeTab === 'standings') renderStandings();
+        });
+      });
+
+      document.getElementById('btn-share').addEventListener('click', copyShareLink);
+      document.getElementById('btn-csv').addEventListener('click', exportCsv);
+      document.getElementById('btn-print').addEventListener('click', function () { window.print(); });
+
+      elBtnTimerToggle.addEventListener('click', toggleTimer);
+      document.getElementById('btn-timer-reset').addEventListener('click', function () {
+        stopTimer();
+        timer.secondsLeft = Number(elTimerMinutes.value) * 60;
+        elTimerDisplay.textContent = formatClock(timer.secondsLeft);
+      });
+      elTimerMinutes.addEventListener('change', function () {
+        stopTimer();
+        timer.secondsLeft = Number(elTimerMinutes.value) * 60;
+        elTimerDisplay.textContent = formatClock(timer.secondsLeft);
+      });
+      elBtnSoundToggle.addEventListener('click', function () {
+        timer.soundOn = !timer.soundOn;
+        elBtnSoundToggle.textContent = timer.soundOn ? 'Sound: On' : 'Sound: Off';
+      });
+
+            document.querySelectorAll('.preset-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var parts = btn.getAttribute('data-preset').split(',').map(Number);
+          state.format = 'rotating';
+          state.playerCount = parts[0];
+          state.courtCount = parts[1];
+          state.roundCount = parts[2];
+          elFormat.value = 'rotating';
+          elPlayerCount.value = String(state.playerCount);
+          elCourtCount.value = String(state.courtCount);
+          elRoundCount.value = String(state.roundCount);
+          ensurePlayers(state.playerCount);
+          generateSchedule();
+          showToast('Preset loaded: ' + parts[0] + ' players on ' + parts[1] + ' court' + (parts[1] > 1 ? 's' : '') + ' (' + parts[2] + ' rounds).');
+        });
+      });
+
+      loadInitialState();
+    })();
+  </script>
+</body>
+</html>
