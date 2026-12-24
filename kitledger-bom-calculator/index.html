@@ -1,0 +1,1530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KitLedger — Free Shopify BOM &amp; Reorder Point Calculator for Small-Batch Makers (No Login)</title>
+  <meta name="description" content="Free, offline-ready Bill of Materials (BOM) and Reorder Point calculator for candle, soap, coffee, and craft makers. Calculate max buildable units, bottleneck components, production lead time, safety stock, and unit COGS with 1-click CSV export.">
+  <link rel="canonical" href="https://ndabney562.github.io/kitledger-bom-calculator/">
+  <meta property="og:title" content="KitLedger — Free Shopify BOM &amp; Reorder Point Calculator">
+  <meta property="og:description" content="Find your bottleneck component, calculate true reorder points with supplier + cure days, and export a clean reorder CSV. Zero login required.">
+  <meta property="og:type" content="website">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How do you calculate a raw-material Reorder Point with production or cure time?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Reorder Point = (Average Daily Material Usage × Actual Lead Time) + Safety Stock, where Actual Lead Time equals Supplier Shipping/Sourcing Days plus In-House Production or Cure Days."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What is a BOM bottleneck component and how is Max Buildable calculated?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "For each component, buildable units equal floor(On-Hand Quantity / Qty per Finished Unit). Max Buildable is the lowest value across all components—the single bottleneck item that physically caps your next batch."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "When should I use Simple 30% Buffer vs. Structured Min/Max Safety Stock?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Simple 30% Buffer adds 30% to your average lead-time demand and works well for steady sellers. Structured Min/Max uses (Max Daily Usage × Max Total Lead Time) minus (Average Daily Usage × Average Total Lead Time) to protect against demand spikes and supplier delays."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Does this BOM calculator require an account or send my recipes to a server?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. It runs 100% locally in your browser with zero login, zero tracking, and ungated CSV export. Your recipes and unit costs never leave your device."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-soft: #f9faf8;
+      --border: #e1e5df;
+      --border-strong: #c8d0c6;
+      --ink: #16211c;
+      --ink-muted: #4f5e56;
+      --ink-subtle: #6e7d75;
+      --brand: #0d5c46;
+      --brand-hover: #094534;
+      --brand-tint: #e8f4ef;
+      --brand-border: #b6d9cb;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+      --warn: #b54708;
+      --warn-bg: #fffaeb;
+      --warn-border: #fedf89;
+      --ok: #067647;
+      --ok-bg: #ecfdf3;
+      --ok-border: #abefc6;
+      --radius: 12px;
+      --radius-sm: 8px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .brand-name {
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .brand-tag {
+      font-size: 12px;
+      color: var(--ink-subtle);
+    }
+
+    .top-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero {
+      background: linear-gradient(135deg, #10392d 0%, #0d5c46 65%, #147458 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px 26px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 29px);
+      line-height: 1.2;
+      letter-spacing: -0.025em;
+      font-weight: 750;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 660px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14.5px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    button, .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.05s ease;
+      text-decoration: none;
+    }
+
+    button:hover, .btn:hover {
+      background: var(--surface-soft);
+      border-color: #9aa89e;
+    }
+
+    button:active, .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-hover);
+      border-color: var(--brand-hover);
+      color: #fff;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: transparent;
+      color: var(--ink-muted);
+      padding: 6px 8px;
+    }
+
+    .btn-ghost:hover {
+      background: #eef1ed;
+      border-color: transparent;
+      color: var(--danger);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .card-sub {
+      font-size: 13px;
+      color: var(--ink-subtle);
+      margin: 2px 0 0;
+    }
+
+    /* Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .preset-btn {
+      text-align: left;
+      justify-content: flex-start;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 2px;
+      padding: 11px 13px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-soft);
+    }
+
+    .preset-btn.active {
+      background: var(--brand-tint);
+      border-color: var(--brand);
+      box-shadow: 0 0 0 1px var(--brand);
+    }
+
+    .preset-name {
+      font-weight: 700;
+      font-size: 13.5px;
+      color: var(--ink);
+    }
+
+    .preset-meta {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-muted);
+    }
+
+    /* Demand inputs */
+    .field-grid {
+      display: grid;
+      grid-template-columns: 1.5fr repeat(3, minmax(0, 1fr)) 1.3fr;
+      gap: 12px;
+      align-items: end;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--ink);
+      background: #fff;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-variant-numeric: tabular-nums;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus, select:focus {
+      outline: none;
+      border-color: var(--brand);
+      box-shadow: 0 0 0 3px rgba(13, 92, 70, 0.14);
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #edf0ec;
+      padding: 3px;
+      border-radius: 9px;
+      gap: 3px;
+    }
+
+    .segmented button {
+      border: none;
+      background: transparent;
+      font-size: 12.5px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      color: var(--ink-muted);
+    }
+
+    .segmented button.active {
+      background: #fff;
+      color: var(--brand);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    /* KPI Strip */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .kpi-value {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      margin: 4px 0 2px;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    .kpi-value.danger { color: var(--danger); }
+    .kpi-value.brand { color: var(--brand); }
+
+    .kpi-note {
+      font-size: 12.5px;
+      color: var(--ink-muted);
+    }
+
+    /* Bottleneck alert */
+    .bottleneck-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-left: 4px solid var(--warn);
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 16px;
+      font-size: 14px;
+      color: #7a2e0e;
+    }
+
+    .bottleneck-bar.critical {
+      background: var(--danger-bg);
+      border-color: var(--danger-border);
+      border-left-color: var(--danger);
+      color: #7a271a;
+    }
+
+    .bottleneck-bar.healthy {
+      background: var(--ok-bg);
+      border-color: var(--ok-border);
+      border-left-color: var(--ok);
+      color: #054f31;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-variant-numeric: tabular-nums;
+    }
+
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      padding: 8px 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 8px 6px;
+      border-bottom: 1px solid #eef1ed;
+      vertical-align: middle;
+    }
+
+    tbody tr:last-child td { border-bottom: none; }
+
+    .bom-table input[type="text"] { min-width: 145px; }
+    .bom-table input[type="number"] { min-width: 72px; }
+    .bom-table select { min-width: 68px; }
+
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .badge-danger {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid var(--danger-border);
+    }
+
+    .badge-warn {
+      background: var(--warn-bg);
+      color: var(--warn);
+      border: 1px solid var(--warn-border);
+    }
+
+    .badge-ok {
+      background: var(--ok-bg);
+      color: var(--ok);
+      border: 1px solid var(--ok-border);
+    }
+
+    .tag-bottleneck {
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 2px 6px;
+      border-radius: 5px;
+      background: #16211c;
+      color: #fff;
+      vertical-align: middle;
+    }
+
+    /* Visual capacity bars */
+    .bar-list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .bar-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 190px) 1fr 90px;
+      align-items: center;
+      gap: 12px;
+      font-size: 13.5px;
+    }
+
+    .bar-label {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bar-track {
+      height: 12px;
+      background: #edf0ec;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--brand);
+      transition: width 0.2s ease;
+    }
+
+    .bar-fill.is-bottleneck { background: var(--danger); }
+    .bar-fill.is-warn { background: var(--warn); }
+
+    .bar-val {
+      text-align: right;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--ink);
+    }
+
+    /* Soft Conversion Banner */
+    .cta-banner {
+      background: var(--brand-tint);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .cta-banner h3 {
+      margin: 0 0 4px;
+      font-size: 15.5px;
+      color: #0b4635;
+    }
+
+    .cta-banner p {
+      margin: 0;
+      font-size: 13.5px;
+      color: #264d40;
+      max-width: 720px;
+    }
+
+    .tier-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tier-chip {
+      background: #fff;
+      border: 1px solid var(--brand-border);
+      color: #0b4635;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    /* FAQ */
+    .faq-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .faq-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 13px 15px;
+    }
+
+    .faq-item h4 {
+      margin: 0 0 5px;
+      font-size: 14px;
+      color: var(--ink);
+    }
+
+    .faq-item p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .formula-note {
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+      margin-top: 12px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16211c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .footer {
+      text-align: center;
+      font-size: 12.5px;
+      color: var(--ink-subtle);
+      margin-top: 24px;
+    }
+
+    @media (max-width: 920px) {
+      .preset-grid { grid-template-columns: 1fr; }
+      .field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .faq-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 560px) {
+      .field-grid { grid-template-columns: 1fr; }
+      .bar-row { grid-template-columns: 110px 1fr 76px; }
+    }
+
+    @media print {
+      body { background: #fff; }
+      .top-actions, .preset-grid, .cta-banner, .btn-ghost, #addRowBtn, #resetBtn, .toast { display: none !important; }
+      .card, .kpi { box-shadow: none; break-inside: avoid; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KitLedger Free Shopify BOM & Reorder Point Calculator",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KitLedger — Free Shopify BOM &amp; Reorder Point Calculator for Small-Batch Makers (No Login)">
+<meta name="twitter:description" content="Free, offline-ready Bill of Materials (BOM) and Reorder Point calculator for candle, soap, coffee, and craft makers. Calculate max buildable units, bottleneck components, production lead time, safety stock, and unit COGS with 1-click CSV export.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0B1F1A">
+  <meta property="og:image" content="https://ndabney562.github.io/kitledger-bom-calculator/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KitLedger — Free Shopify BOM &amp; Reorder Point Calculator">
+  <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-bom-calculator/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:url" content="https://ndabney562.github.io/kitledger-bom-calculator/">
+  <meta property="og:site_name" content="KitLedger">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "KitLedger \u2014 Free Shopify BOM & Reorder Point Calculator",
+  "description": "Find your bottleneck component, calculate true reorder points with supplier + cure days, and export a clean reorder CSV. Zero login required.",
+  "url": "https://ndabney562.github.io/kitledger-bom-calculator/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path>
+            <path d="m3.3 7 8.7 5 8.7-5"></path>
+            <path d="M12 22V12"></path>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">KitLedger BOM Calculator</div>
+          <div class="brand-tag">Raw-material reorder planner for small-batch makers</div>
+        </div>
+      </div>
+      <div class="top-actions">
+        <button type="button" id="copyLinkBtn">Copy Shareable Link</button>
+        <button type="button" id="printBtn">Print Sheet</button>
+        <button type="button" class="btn-primary" id="csvBtn">Download Reorder Sheet (CSV)</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Free Shopify BOM &amp; Reorder Point Calculator</h1>
+        <p>Find your bottleneck component, factor in both supplier shipping days and in-house cure/prep time, and export a clean reorder sheet—no login, no email gate, 100% browser-side.</p>
+      </div>
+      <div class="pill-row">
+        <span class="hero-pill">Zero Login</span>
+        <span class="hero-pill">Offline-Ready</span>
+        <span class="hero-pill">1-Click CSV</span>
+      </div>
+    </section>
+
+    <!-- Card A: Presets & Product Demand -->
+    <section class="card" aria-label="Maker Presets and Sales Velocity">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">1. Choose a Maker Preset &amp; Demand Pace</h2>
+          <p class="card-sub">Load a real batch example or type your own finished SKU numbers below.</p>
+        </div>
+        <button type="button" id="resetBtn">Reset Preset</button>
+      </div>
+
+      <div class="preset-grid" id="presetGrid">
+        <button type="button" class="preset-btn active" data-preset="candle">
+          <span class="preset-name">8 oz Soy Candle Studio</span>
+          <span class="preset-meta">3/day avg · 2d cure · 4 components</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="soap">
+          <span class="preset-name">Cold-Process Lavender Soap Bar</span>
+          <span class="preset-meta">2/day avg · 5d prep/cure · 4 components</span>
+        </button>
+        <button type="button" class="preset-btn" data-preset="coffee">
+          <span class="preset-name">Specialty Coffee Roaster (12 oz Bag)</span>
+          <span class="preset-meta">8/day avg · 2d roast/rest · 16% roast loss</span>
+        </button>
+      </div>
+
+      <div class="field-grid">
+        <div class="field">
+          <label for="productName">Finished Product / Kit Name</label>
+          <input type="text" id="productName" value="8 oz Soy Candle">
+        </div>
+        <div class="field">
+          <label for="avgSales">Avg Daily Sales (units/day)</label>
+          <input type="number" id="avgSales" min="0" step="0.1" value="3">
+        </div>
+        <div class="field">
+          <label for="maxSales">Max Daily Sales (peak/day)</label>
+          <input type="number" id="maxSales" min="0" step="0.1" value="5">
+        </div>
+        <div class="field">
+          <label for="prodDays">In-House Prod / Cure Days</label>
+          <input type="number" id="prodDays" min="0" step="1" value="2">
+        </div>
+        <div class="field">
+          <label>Safety Stock Mode</label>
+          <div class="segmented" role="group" aria-label="Safety Stock Mode">
+            <button type="button" id="modeSimple" class="active">Simple 30%</button>
+            <button type="button" id="modeStructured">Min / Max</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live KPI Strip -->
+    <section class="kpi-grid" aria-label="Live BOM Summary">
+      <div class="kpi">
+        <div class="kpi-label">Max Buildable Today</div>
+        <div class="kpi-value brand" id="kpiMaxBuildable">24</div>
+        <div class="kpi-note" id="kpiBottleneckNote">Capped by Fragrance Oil</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Order Now Alerts</div>
+        <div class="kpi-value danger" id="kpiOrderNow">2</div>
+        <div class="kpi-note" id="kpiOrderNowNote">2 of 4 components at or below ROP</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Unit Raw-Material COGS</div>
+        <div class="kpi-value" id="kpiUnitCogs">$4.44</div>
+        <div class="kpi-note">Sum of BOM qty × unit cost</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">On-Hand Material Value</div>
+        <div class="kpi-value" id="kpiInventoryVal">$173.35</div>
+        <div class="kpi-note">Current raw stock value</div>
+      </div>
+    </section>
+
+    <div class="bottleneck-bar critical" id="bottleneckBanner" role="status">
+      <div id="bottleneckText"></div>
+    </div>
+
+    <!-- Card B: Dynamic BOM Table -->
+    <section class="card" aria-label="Bill of Materials Components">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">2. Raw Materials &amp; Recipe (BOM)</h2>
+          <p class="card-sub">Edit any cell—reorder points, bottleneck checks, and COGS recalculate instantly.</p>
+        </div>
+        <button type="button" id="addRowBtn">+ Add Component</button>
+      </div>
+      <div class="table-wrap">
+        <table class="bom-table">
+          <thead>
+            <tr>
+              <th>Component Name</th>
+              <th>Qty / Unit</th>
+              <th>Unit</th>
+              <th>On-Hand</th>
+              <th>Supplier Lead (d)</th>
+              <th>Max Lead (d)</th>
+              <th>Unit Cost ($)</th>
+              <th aria-label="Remove"></th>
+            </tr>
+          </thead>
+          <tbody id="bomBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Card C: Live Reorder Schedule & Visual Capacity -->
+    <section class="card" aria-label="Reorder Schedule and Bottleneck Capacity">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">3. Live Reorder Schedule &amp; Bottleneck Check</h2>
+          <p class="card-sub" id="modeSubtitle">Using Simple 30% Buffer: ROP = (Daily Usage × Total Lead Time) × 1.30</p>
+        </div>
+        <button type="button" class="btn-primary" id="csvBtnBottom">Download Reorder Sheet (CSV)</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Component</th>
+              <th class="num">Buildable</th>
+              <th class="num">Daily Usage</th>
+              <th class="num">Actual Lead</th>
+              <th class="num">Safety Stock</th>
+              <th class="num">Reorder Point</th>
+              <th class="num">Days to ROP</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="formula-note" id="formulaNote">
+        <strong>Formula check:</strong> Actual Lead Time = Supplier Lead Days + In-House Production/Cure Days. Reorder Point (ROP) = (Avg Daily Usage × Actual Lead Time) + Safety Stock. Days to ROP = floor((On-Hand − ROP) ÷ Avg Daily Usage).
+      </div>
+    </section>
+
+    <section class="card" aria-label="Buildable Units Capacity Chart">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">Buildable Capacity by Component</h2>
+          <p class="card-sub">The shortest bar is your silent bottleneck capping finished batches.</p>
+        </div>
+      </div>
+      <div class="bar-list" id="capacityBars"></div>
+    </section>
+
+    <!-- Soft Conversion Callout -->
+    <section class="cta-banner" aria-label="KitLedger Shopify App">
+      <div>
+        <h3>Updating this by hand after every Shopify order?</h3>
+        <p><strong>KitLedger: Raw Materials BOM</strong> deducts these exact components automatically in Shopify Admin when orders or bundles clear checkout, tracks immutable audit history with 1-click rollback, and flags supplier reorders before you stock out.</p>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:10px;"><a href="mailto:kitledgersupport@gmail.com?subject=KitLedger%20Shopify%20Early%20Access" style="display:inline-flex;align-items:center;gap:6px;background:#0d5c46;color:#ffffff;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:9px;text-decoration:none;white-space:nowrap;">Request Early Access (14-Day Free Trial) &rarr;</a><div class="tier-chips">
+        <span class="tier-chip">14-Day Free Trial</span>
+        <span class="tier-chip">Starter $29/mo</span>
+        <span class="tier-chip">Growth $79/mo</span>
+        <span class="tier-chip">Scale $149/mo</span>
+      </div></div>
+    </section>
+
+    <!-- Compact Maker FAQ -->
+    <section class="card" aria-label="Frequently Asked Questions">
+      <div class="card-head">
+        <h2 class="card-title">Maker BOM &amp; Reorder Math FAQ</h2>
+      </div>
+      <div class="faq-grid">
+        <div class="faq-item">
+          <h4>Why add production or cure days to supplier lead time?</h4>
+          <p>If wax takes 5 days to ship and candles cure for 2 days before shipping, your true replenishment horizon is 7 days of sales—not 5. Leaving out cure time causes stockouts right after weekend spikes.</p>
+        </div>
+        <div class="faq-item">
+          <h4>What is the silent component bottleneck?</h4>
+          <p>Having 150 wicks and 320 oz of wax on hand still caps you at 24 candles if you only have 12 oz of fragrance oil left. Max Buildable finds the lowest common denominator across every ingredient.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Simple 30% Buffer vs. Structured Min/Max?</h4>
+          <p>Simple 30% adds a flat 30% cushion to lead-time demand—great for steady products. Structured Min/Max uses your peak daily sales and worst-case supplier delay to cover seasonal spikes.</p>
+        </div>
+        <div class="faq-item">
+          <h4>Does this tool save or upload my recipes?</h4>
+          <p>Never. Every calculation and CSV export runs locally in your browser. Use <strong>Copy Shareable Link</strong> only if you want to bookmark your recipe in the URL hash.</p>
+        </div>
+      </div>
+    </section>
+
+    
+    <section style="max-width:960px;margin:28px auto 12px;padding:18px 20px;border:1px solid #d1e7dd;background:#f4fbf7;border-radius:12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      <div style="flex:1 1 320px;">
+        <strong style="display:block;font-size:15px;color:#0d5c46;margin-bottom:4px;">Automate BOM &amp; Component Reordering in Shopify</strong>
+        <p style="margin:0;font-size:13.5px;color:#334155;">KitLedger tracks raw materials, kit builds, and supplier reorder points natively for Shopify makers (14-day free trial).</p>
+      </div>
+      <span style="display:inline-flex;align-items:center;border:1.5px solid #0d5c46;color:#0d5c46;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:9px;">Coming soon to the Shopify App Store</span>
+    </section>
+    <footer class="footer">
+      KitLedger Free Web BOM &amp; Reorder Point Calculator · Built for small-batch Shopify &amp; craft makers · Runs 100% offline in your browser
+    </footer>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const PRESETS = {
+        candle: {
+          productName: "8 oz Soy Candle",
+          avgSales: 3,
+          maxSales: 5,
+          prodDays: 2,
+          components: [
+            { name: "Soy Wax", qty: 8, unit: "oz", onHand: 320, lead: 5, maxLead: 8, cost: 0.22 },
+            { name: "Amber Glass Jar", qty: 1, unit: "pcs", onHand: 35, lead: 7, maxLead: 10, cost: 1.45 },
+            { name: "Cotton Wick", qty: 1, unit: "pcs", onHand: 150, lead: 4, maxLead: 7, cost: 0.18 },
+            { name: "Fragrance Oil", qty: 0.5, unit: "oz", onHand: 12, lead: 6, maxLead: 9, cost: 2.10 }
+          ]
+        },
+        soap: {
+          productName: "Cold-Process Lavender Soap Bar",
+          avgSales: 2,
+          maxSales: 4,
+          prodDays: 5,
+          components: [
+            { name: "Olive Oil", qty: 4, unit: "oz", onHand: 140, lead: 5, maxLead: 8, cost: 0.32 },
+            { name: "Shea Butter", qty: 2, unit: "oz", onHand: 52, lead: 6, maxLead: 10, cost: 0.45 },
+            { name: "Lavender Essential Oil", qty: 0.25, unit: "oz", onHand: 8.5, lead: 7, maxLead: 11, cost: 3.20 },
+            { name: "Kraft Sleeve", qty: 1, unit: "pcs", onHand: 95, lead: 4, maxLead: 6, cost: 0.28 }
+          ]
+        },
+        coffee: {
+          productName: "Specialty Coffee Roaster (12 oz Bag)",
+          avgSales: 8,
+          maxSales: 14,
+          prodDays: 2,
+          components: [
+            { name: "Green Coffee Beans (16% roast loss)", qty: 14.4, unit: "oz", onHand: 1440, lead: 7, maxLead: 11, cost: 0.34 },
+            { name: "12 oz Valve Bag", qty: 1, unit: "pcs", onHand: 110, lead: 8, maxLead: 12, cost: 0.62 },
+            { name: "Front Roast Label", qty: 1, unit: "pcs", onHand: 280, lead: 4, maxLead: 7, cost: 0.19 }
+          ]
+        }
+      };
+
+      const UNITS = ["oz", "g", "ml", "pcs", "lb"];
+      const MAX_ROWS = 12;
+
+      let state = {
+        preset: "candle",
+        productName: PRESETS.candle.productName,
+        avgSales: PRESETS.candle.avgSales,
+        maxSales: PRESETS.candle.maxSales,
+        prodDays: PRESETS.candle.prodDays,
+        mode: "simple", // "simple" | "structured"
+        components: PRESETS.candle.components.map(c => ({ ...c }))
+      };
+
+      const $ = id => document.getElementById(id);
+      const bomBody = $("bomBody");
+      const resultsBody = $("resultsBody");
+      const capacityBars = $("capacityBars");
+      const toastEl = $("toast");
+      let toastTimer = null;
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+      }
+
+      function num(v, fallback = 0) {
+        const n = parseFloat(v);
+        return Number.isFinite(n) && n >= 0 ? n : fallback;
+      }
+
+      function fmtQty(v, unit) {
+        if (!Number.isFinite(v)) return "0";
+        if (unit === "pcs") return Math.ceil(v).toLocaleString();
+        const rounded = Math.round(v * 10) / 10;
+        return Number.isInteger(rounded) ? rounded.toLocaleString() : rounded.toFixed(1);
+      }
+
+      function fmtNum(v) {
+        if (!Number.isFinite(v)) return "0";
+        const rounded = Math.round(v * 10) / 10;
+        return Number.isInteger(rounded) ? rounded.toLocaleString() : rounded.toFixed(1);
+      }
+
+      function fmtMoney(v) {
+        if (!Number.isFinite(v)) return "$0.00";
+        return "$" + v.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function computeRows() {
+        const avgSales = num(state.avgSales, 0);
+        const maxSales = Math.max(num(state.maxSales, avgSales), avgSales);
+        const prodDays = num(state.prodDays, 0);
+
+        const rows = state.components.map((c, idx) => {
+          const qty = num(c.qty, 0);
+          const onHand = num(c.onHand, 0);
+          const lead = num(c.lead, 0);
+          const maxLead = Math.max(num(c.maxLead, lead), lead);
+          const cost = num(c.cost, 0);
+
+          const buildable = qty > 0 ? Math.floor(onHand / qty) : Infinity;
+          const dailyUsage = avgSales * qty;
+          const actualLead = lead + prodDays;
+          const maxTotalLead = maxLead + prodDays;
+          const leadDemand = dailyUsage * actualLead;
+
+          let safetyStock = 0;
+          if (state.mode === "simple") {
+            safetyStock = 0.30 * leadDemand;
+          } else {
+            safetyStock = Math.max(0, (maxSales * qty * maxTotalLead) - leadDemand);
+          }
+
+          const rawRop = leadDemand + safetyStock;
+          const displayRop = c.unit === "pcs" ? Math.ceil(rawRop) : rawRop;
+          const daysToRop = dailyUsage > 0 ? Math.floor((onHand - rawRop) / dailyUsage) : Infinity;
+
+          let status = "healthy";
+          let statusLabel = Number.isFinite(daysToRop) ? `Healthy (${daysToRop}d)` : "Healthy";
+          if (dailyUsage > 0) {
+            if (daysToRop <= 0) {
+              status = "danger";
+              statusLabel = "ORDER NOW";
+            } else if (daysToRop <= 7) {
+              status = "warn";
+              statusLabel = `ORDER IN ${daysToRop} ${daysToRop === 1 ? "DAY" : "DAYS"}`;
+            }
+          }
+
+          const unitCostContrib = qty * cost;
+          const stockValue = onHand * cost;
+
+          return {
+            idx,
+            ...c,
+            qty,
+            onHand,
+            lead,
+            maxLead,
+            cost,
+            buildable,
+            dailyUsage,
+            actualLead,
+            safetyStock,
+            rawRop,
+            displayRop,
+            daysToRop,
+            status,
+            statusLabel,
+            unitCostContrib,
+            stockValue
+          };
+        });
+
+        const finiteBuildables = rows.filter(r => Number.isFinite(r.buildable));
+        const maxBuildable = finiteBuildables.length
+          ? Math.min(...finiteBuildables.map(r => r.buildable))
+          : 0;
+        const maxCapacity = finiteBuildables.length
+          ? Math.max(...finiteBuildables.map(r => r.buildable), 1)
+          : 1;
+        const bottlenecks = finiteBuildables.filter(r => r.buildable === maxBuildable);
+        const highestRow = finiteBuildables.reduce((best, r) => (!best || r.buildable > best.buildable ? r : best), null);
+
+        return { rows, maxBuildable, maxCapacity, bottlenecks, highestRow };
+      }
+
+      function renderBomInputs() {
+        bomBody.innerHTML = state.components.map((c, i) => `
+          <tr data-idx="${i}">
+            <td><input type="text" data-field="name" value="${escapeHtml(c.name)}" aria-label="Component name"></td>
+            <td><input type="number" data-field="qty" min="0" step="0.05" value="${c.qty}" aria-label="Qty per unit"></td>
+            <td>
+              <select data-field="unit" aria-label="Unit">
+                ${UNITS.map(u => `<option value="${u}" ${c.unit === u ? "selected" : ""}>${u}</option>`).join("")}
+              </select>
+            </td>
+            <td><input type="number" data-field="onHand" min="0" step="0.5" value="${c.onHand}" aria-label="On-hand quantity"></td>
+            <td><input type="number" data-field="lead" min="0" step="1" value="${c.lead}" aria-label="Supplier lead time in days"></td>
+            <td><input type="number" data-field="maxLead" min="0" step="1" value="${c.maxLead}" aria-label="Max supplier lead time in days"></td>
+            <td><input type="number" data-field="cost" min="0" step="0.01" value="${c.cost}" aria-label="Unit cost in dollars"></td>
+            <td><button type="button" class="btn-ghost" data-remove="${i}" title="Remove component" aria-label="Remove ${escapeHtml(c.name)}">✕</button></td>
+          </tr>
+        `).join("");
+      }
+
+      function renderOutputs() {
+        const { rows, maxBuildable, maxCapacity, bottlenecks, highestRow } = computeRows();
+        const orderNowCount = rows.filter(r => r.status === "danger").length;
+        const unitCogs = rows.reduce((s, r) => s + r.unitCostContrib, 0);
+        const totalInvVal = rows.reduce((s, r) => s + r.stockValue, 0);
+
+        $("kpiMaxBuildable").textContent = maxBuildable.toLocaleString();
+        const bottleneckNames = bottlenecks.map(b => b.name || "Unnamed").join(", ");
+        $("kpiBottleneckNote").textContent = bottlenecks.length
+          ? `Capped by ${bottleneckNames}`
+          : "Add a component with Qty > 0";
+
+        $("kpiOrderNow").textContent = String(orderNowCount);
+        $("kpiOrderNow").className = "kpi-value " + (orderNowCount > 0 ? "danger" : "brand");
+        $("kpiOrderNowNote").textContent = orderNowCount > 0
+          ? `${orderNowCount} of ${rows.length} components at or below ROP`
+          : `All ${rows.length} components above ROP`;
+
+        $("kpiUnitCogs").textContent = fmtMoney(unitCogs);
+        $("kpiInventoryVal").textContent = fmtMoney(totalInvVal);
+
+        // Bottleneck Banner
+        const banner = $("bottleneckBanner");
+        const prodLabel = state.productName.trim() || "finished units";
+        if (!rows.length || !bottlenecks.length) {
+          banner.className = "bottleneck-bar";
+          $("bottleneckText").innerHTML = "<strong>Ready:</strong> Add at least one raw material with Qty/Unit &gt; 0 to calculate your bottleneck.";
+        } else {
+          const b = bottlenecks[0];
+          const contrast = highestRow && highestRow.idx !== b.idx
+            ? ` even though <strong>${escapeHtml(highestRow.name)}</strong> can build ${highestRow.buildable.toLocaleString()} units`
+            : "";
+          banner.className = "bottleneck-bar " + (orderNowCount > 0 ? "critical" : "healthy");
+          $("bottleneckText").innerHTML = `<strong>Bottleneck:</strong> ${escapeHtml(b.name)} caps you at <strong>${maxBuildable.toLocaleString()} units</strong> of ${escapeHtml(prodLabel)}${contrast}.`;
+        }
+
+        $("modeSubtitle").textContent = state.mode === "simple"
+          ? "Using Simple 30% Buffer: ROP = (Daily Usage × Total Lead Time) × 1.30"
+          : "Using Structured Min/Max Safety Stock: (Max Daily Usage × Max Total Lead) − (Avg Daily Usage × Avg Total Lead)";
+
+        // Results Table
+        const bottleneckIdxs = new Set(bottlenecks.map(b => b.idx));
+        resultsBody.innerHTML = rows.map(r => {
+          const isB = bottleneckIdxs.has(r.idx);
+          const badgeClass = r.status === "danger" ? "badge-danger" : (r.status === "warn" ? "badge-warn" : "badge-ok");
+          const daysText = !Number.isFinite(r.daysToRop)
+            ? "—"
+            : (r.daysToRop <= 0 ? `${r.daysToRop}d` : `${r.daysToRop}d`);
+          return `
+            <tr>
+              <td>
+                <strong>${escapeHtml(r.name || "Unnamed")}</strong>
+                ${isB ? '<span class="tag-bottleneck">Bottleneck</span>' : ""}
+              </td>
+              <td class="num">${Number.isFinite(r.buildable) ? r.buildable.toLocaleString() : "—"}</td>
+              <td class="num">${fmtNum(r.dailyUsage)} ${escapeHtml(r.unit)}/d</td>
+              <td class="num">${fmtNum(r.actualLead)}d</td>
+              <td class="num">${fmtNum(r.safetyStock)} ${escapeHtml(r.unit)}</td>
+              <td class="num"><strong>${fmtQty(r.displayRop, r.unit)} ${escapeHtml(r.unit)}</strong></td>
+              <td class="num">${daysText}</td>
+              <td><span class="badge ${badgeClass}">${escapeHtml(r.statusLabel)}</span></td>
+            </tr>
+          `;
+        }).join("");
+
+        // Capacity Bars
+        capacityBars.innerHTML = rows.map(r => {
+          const isB = bottleneckIdxs.has(r.idx);
+          const pct = Number.isFinite(r.buildable)
+            ? Math.max(4, Math.min(100, Math.round((r.buildable / maxCapacity) * 100)))
+            : 0;
+          const fillClass = isB ? "is-bottleneck" : (r.status === "warn" ? "is-warn" : "");
+          return `
+            <div class="bar-row">
+              <div class="bar-label" title="${escapeHtml(r.name)}">${escapeHtml(r.name || "Unnamed")}</div>
+              <div class="bar-track"><div class="bar-fill ${fillClass}" style="width:${pct}%"></div></div>
+              <div class="bar-val">${Number.isFinite(r.buildable) ? r.buildable.toLocaleString() + " units" : "—"}</div>
+            </div>
+          `;
+        }).join("");
+
+        persistLocal();
+      }
+
+      function syncHeaderInputs() {
+        $("productName").value = state.productName;
+        $("avgSales").value = state.avgSales;
+        $("maxSales").value = state.maxSales;
+        $("prodDays").value = state.prodDays;
+        $("modeSimple").classList.toggle("active", state.mode === "simple");
+        $("modeStructured").classList.toggle("active", state.mode === "structured");
+        document.querySelectorAll(".preset-btn").forEach(btn => {
+          btn.classList.toggle("active", btn.dataset.preset === state.preset);
+        });
+      }
+
+      function loadPreset(key) {
+        const p = PRESETS[key];
+        if (!p) return;
+        state = {
+          preset: key,
+          productName: p.productName,
+          avgSales: p.avgSales,
+          maxSales: p.maxSales,
+          prodDays: p.prodDays,
+          mode: state.mode,
+          components: p.components.map(c => ({ ...c }))
+        };
+        syncHeaderInputs();
+        renderBomInputs();
+        renderOutputs();
+      }
+
+      function persistLocal() {
+        try {
+          localStorage.setItem("kitledger_bom_calc_v1", JSON.stringify(state));
+        } catch (_) {}
+      }
+
+      function tryRestoreState() {
+        if (window.location.hash && window.location.hash.startsWith("#bom=")) {
+          try {
+            const raw = decodeURIComponent(window.location.hash.slice(5));
+            const parsed = JSON.parse(atob(raw));
+            if (parsed && Array.isArray(parsed.components) && parsed.components.length) {
+              state = {
+                preset: parsed.preset || "custom",
+                productName: String(parsed.productName || "My Product"),
+                avgSales: num(parsed.avgSales, 3),
+                maxSales: num(parsed.maxSales, 5),
+                prodDays: num(parsed.prodDays, 2),
+                mode: parsed.mode === "structured" ? "structured" : "simple",
+                components: parsed.components.slice(0, MAX_ROWS)
+              };
+              return;
+            }
+          } catch (_) {}
+        }
+        try {
+          const saved = localStorage.getItem("kitledger_bom_calc_v1");
+          if (saved) {
+            const parsed = JSON.parse(saved);
+            if (parsed && Array.isArray(parsed.components) && parsed.components.length) {
+              state = parsed;
+            }
+          }
+        } catch (_) {}
+      }
+
+      function csvEscape(v) {
+        const s = String(v == null ? "" : v);
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function downloadCsv() {
+        const { rows } = computeRows();
+        const headers = [
+          "Product",
+          "Component",
+          "Qty Per Unit",
+          "Unit",
+          "On-Hand",
+          "Buildable Units",
+          "Avg Daily Usage",
+          "Supplier Lead (Days)",
+          "Production/Cure (Days)",
+          "Actual Lead Time (Days)",
+          "Safety Stock",
+          "Reorder Point",
+          "Days Until Reorder",
+          "Status",
+          "Unit Cost ($)"
+        ];
+        const lines = [headers.map(csvEscape).join(",")];
+        rows.forEach(r => {
+          lines.push([
+            state.productName,
+            r.name,
+            r.qty,
+            r.unit,
+            r.onHand,
+            Number.isFinite(r.buildable) ? r.buildable : "",
+            fmtNum(r.dailyUsage),
+            r.lead,
+            state.prodDays,
+            r.actualLead,
+            fmtNum(r.safetyStock),
+            fmtQty(r.displayRop, r.unit),
+            Number.isFinite(r.daysToRop) ? r.daysToRop : "",
+            r.statusLabel,
+            r.cost.toFixed(2)
+          ].map(csvEscape).join(","));
+        });
+        const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const slug = (state.productName || "kitledger-reorder")
+          .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+        a.href = url;
+        a.download = `${slug || "kitledger"}-reorder-sheet.csv`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast("Downloaded reorder sheet CSV");
+      }
+
+      function copyShareLink() {
+        try {
+          const encoded = encodeURIComponent(btoa(JSON.stringify(state)));
+          const shareUrl = window.location.origin + window.location.pathname + "#bom=" + encoded;
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(shareUrl).then(
+              () => showToast("Shareable BOM link copied"),
+              () => fallbackCopy(shareUrl)
+            );
+          } else {
+            fallbackCopy(shareUrl);
+          }
+        } catch (_) {
+          showToast("Could not encode link");
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Shareable BOM link copied");
+        } catch (_) {
+          showToast("Copy blocked by browser");
+        }
+        ta.remove();
+      }
+
+      // Event Listeners
+      $("presetGrid").addEventListener("click", e => {
+        const btn = e.target.closest(".preset-btn");
+        if (!btn) return;
+        loadPreset(btn.dataset.preset);
+        showToast(`Loaded ${PRESETS[btn.dataset.preset].productName} preset`);
+      });
+
+      $("resetBtn").addEventListener("click", () => {
+        const key = PRESETS[state.preset] ? state.preset : "candle";
+        loadPreset(key);
+        showToast("Preset restored");
+      });
+
+      $("productName").addEventListener("input", e => {
+        state.productName = e.target.value;
+        renderOutputs();
+      });
+      $("avgSales").addEventListener("input", e => {
+        state.avgSales = num(e.target.value, 0);
+        renderOutputs();
+      });
+      $("maxSales").addEventListener("input", e => {
+        state.maxSales = num(e.target.value, 0);
+        renderOutputs();
+      });
+      $("prodDays").addEventListener("input", e => {
+        state.prodDays = num(e.target.value, 0);
+        renderOutputs();
+      });
+
+      $("modeSimple").addEventListener("click", () => {
+        state.mode = "simple";
+        syncHeaderInputs();
+        renderOutputs();
+      });
+
+      $("modeStructured").addEventListener("click", () => {
+        state.mode = "structured";
+        syncHeaderInputs();
+        renderOutputs();
+      });
+
+      bomBody.addEventListener("input", e => {
+        const tr = e.target.closest("tr[data-idx]");
+        if (!tr) return;
+        const idx = parseInt(tr.dataset.idx, 10);
+        const field = e.target.dataset.field;
+        if (!field || !state.components[idx]) return;
+        state.components[idx][field] = (field === "name" || field === "unit")
+          ? e.target.value
+          : num(e.target.value, 0);
+        renderOutputs();
+      });
+
+      bomBody.addEventListener("change", e => {
+        const tr = e.target.closest("tr[data-idx]");
+        if (!tr || e.target.dataset.field !== "unit") return;
+        const idx = parseInt(tr.dataset.idx, 10);
+        if (!state.components[idx]) return;
+        state.components[idx].unit = e.target.value;
+        renderOutputs();
+      });
+
+      bomBody.addEventListener("click", e => {
+        const btn = e.target.closest("button[data-remove]");
+        if (!btn) return;
+        const idx = parseInt(btn.dataset.remove, 10);
+        if (state.components.length <= 1) {
+          showToast("Keep at least one component row");
+          return;
+        }
+        state.components.splice(idx, 1);
+        renderBomInputs();
+        renderOutputs();
+      });
+
+      $("addRowBtn").addEventListener("click", () => {
+        if (state.components.length >= MAX_ROWS) {
+          showToast(`Maximum ${MAX_ROWS} components reached`);
+          return;
+        }
+        state.components.push({
+          name: "New Component",
+          qty: 1,
+          unit: "pcs",
+          onHand: 50,
+          lead: 5,
+          maxLead: 8,
+          cost: 0.50
+        });
+        renderBomInputs();
+        renderOutputs();
+      });
+
+      $("csvBtn").addEventListener("click", downloadCsv);
+      $("csvBtnBottom").addEventListener("click", downloadCsv);
+      $("copyLinkBtn").addEventListener("click", copyShareLink);
+      $("printBtn").addEventListener("click", () => window.print());
+
+      tryRestoreState();
+      syncHeaderInputs();
+      renderBomInputs();
+      renderOutputs();
+    })();
+  </script>
+</body>
+</html>

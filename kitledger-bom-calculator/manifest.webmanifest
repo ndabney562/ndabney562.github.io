@@ -1,0 +1,21 @@
+{
+  "name": "KitLedger \u2014 Free Shopify BOM & Reorder Point Calculator",
+  "short_name": "KitLedger",
+  "description": "Find your bottleneck component, calculate true reorder points with supplier + cure days, and export a clean reorder CSV. Zero login required.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1F1A",
+  "theme_color": "#0B1F1A",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
