@@ -324,6 +324,7 @@
       { name: "Corporate Finance", band: "6–9%", mid: 7.5, lms: 7, shift: "Renamed" },
       { name: "Alternative Investments", band: "6–9%", mid: 7.5, lms: 7, shift: "↓ from 7–10%" }
     ];
+    const midTotal = TOPICS.reduce((sum, t) => sum + t.mid, 0);
 
     const windowSelect = document.getElementById("windowSelect");
     const customDateWrap = document.getElementById("customDateWrap");
@@ -343,6 +344,7 @@
 
       const examDateStr = isCustom ? customDate.value : windowSelect.value;
       const examDate = new Date(examDateStr + "T09:00:00");
+      if (isNaN(examDate)) return; // date field cleared: keep the last result
       const now = new Date();
       const msPerDay = 86400000;
       const days = Math.max(1, Math.ceil((examDate - now) / msPerDay));
@@ -384,7 +386,7 @@
       const showShifts = retakerToggle.checked;
       const tbody = document.getElementById("topicTable");
       tbody.innerHTML = TOPICS.map(t => {
-        const hrs = Math.round(tHrs * (t.mid / 100));
+        const hrs = Math.round(tHrs * (t.mid / midTotal));
         const shiftBadge = (showShifts && t.shift) ? `<span class="shift-tag">${t.shift}</span>` : "";
         return `<tr>
           <td><strong>${t.name}</strong>${shiftBadge}</td>

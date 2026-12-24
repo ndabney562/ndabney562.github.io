@@ -352,6 +352,7 @@
 
     function update() {
       const dt = new Date(examDate.value + "T08:00:00");
+      if (isNaN(dt)) return; // date field cleared: keep the last result
       const now = new Date();
       const days = Math.max(1, Math.ceil((dt - now) / 86400000));
       const weeks = Math.max(1, +(days / 7).toFixed(1));

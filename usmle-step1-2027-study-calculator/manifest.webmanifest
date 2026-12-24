@@ -1,7 +1,7 @@
 {
-  "name": "USMLE Step 1 2027 NBME EPC Pass-Safety & Organ-System Calcul",
-  "short_name": "USMLE Step 1 2027 NBME E",
-  "description": "Calculate your USMLE Step 1 \u00b14-point NBME EPC pass-safety floor, dedicated daily QBank blocks, and official 2026\u20132027 organ-system study hours.",
+  "name": "USMLE Step 1 2027 NBME EPC Pass-Safety & Organ-System Calculator (Free)",
+  "short_name": "USMLE Step 1 2027",
+  "description": "Calculate your USMLE Step 1 ±4-point NBME EPC pass-safety floor, dedicated daily QBank blocks, and official 2026–2027 organ-system study hours.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#111827",

@@ -1,6 +1,6 @@
 {
-  "name": "NextGen UBE 2027 9-Hour Pacing & Jurisdiction Calculator (Fr",
-  "short_name": "NextGen UBE 2027 9-Hour ",
+  "name": "NextGen UBE 2027 9-Hour Pacing & Jurisdiction Calculator (Free)",
+  "short_name": "NextGen UBE 2027",
   "description": "Check your NextGen UBE adoption cohort, 72-hour NCBE secure browser deadline, 9-hour exam pacing (49% MCQ / 21% IQS / 30% PT), and 8-subject study hours.",
   "start_url": "./",
   "display": "standalone",

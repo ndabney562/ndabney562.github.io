@@ -6,7 +6,7 @@
   <title>CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp; Form 2290 Deadline Calculator (2026–2027)</title>
   <meta name="description" content="Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export." />
   <meta property="og:type" content="website">
-  <meta property="og:title" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp;amp; Form 2290 Deadline Calculator (2026–2027)">
+  <meta property="og:title" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp; Form 2290 Deadline Calculator (2026–2027)">
   <meta property="og:description" content="Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export.">
   <meta property="og:url" content="https://ndabney562.github.io/dotdue-usdot-calculator/">
   <link rel="canonical" href="https://ndabney562.github.io/dotdue-usdot-calculator/" />
@@ -206,7 +206,7 @@
   <meta property="og:image" content="https://ndabney562.github.io/dotdue-usdot-calculator/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp;amp; Form 2290 Deadline Calculator (2026–2027)">
+  <meta property="og:image:alt" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp; Form 2290 Deadline Calculator (2026–2027)">
   <meta name="twitter:image" content="https://ndabney562.github.io/dotdue-usdot-calculator/og.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -421,6 +421,7 @@
       `).join("");
     }
 
+    function icsText(s) { return String(s).replace(/([\\;,])/g, "\\$1").replace(/\r?\n/g, "\\n"); }
     function downloadICS() {
       if (!currentDeadlines.length) return;
       const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CarrierDue//FMCSA Compliance Calendar//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:CarrierDue Compliance Deadlines"];
@@ -433,10 +434,10 @@
           `DTSTAMP:${stamp}`,
           `DTSTART;VALUE=DATE:${yyyymmdd(ev.due)}`,
           `DTEND;VALUE=DATE:${yyyymmdd(next)}`,
-          `SUMMARY:${ev.title}`,
-          `DESCRIPTION:${ev.summary} Penalty: ${ev.penalty} Source: ${ev.url}`,
-          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${ev.title}`, "TRIGGER:-P30D", "END:VALARM",
-          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${ev.title}`, "TRIGGER:-P7D", "END:VALARM",
+          `SUMMARY:${icsText(ev.title)}`,
+          `DESCRIPTION:${icsText(`${ev.summary} Penalty: ${ev.penalty} Source: ${ev.url}`)}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${icsText(ev.title)}`, "TRIGGER:-P30D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${icsText(ev.title)}`, "TRIGGER:-P7D", "END:VALARM",
           "END:VEVENT"
         );
       }

@@ -359,6 +359,7 @@
 
       const dateStr = isCustom ? customDate.value : testDate.value;
       const dt = new Date(dateStr + "T09:00:00");
+      if (isNaN(dt)) return; // date field cleared: keep the last result
       const now = new Date();
       const days = Math.max(1, Math.ceil((dt - now) / 86400000));
       const weeks = Math.max(1, +(days / 7).toFixed(1));

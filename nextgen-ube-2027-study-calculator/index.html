@@ -405,6 +405,7 @@
       customDateWrap.style.display = isCustom ? "block" : "none";
       const examDateStr = isCustom ? customDate.value : examWindow.value;
       const examDate = new Date(examDateStr + "T08:00:00");
+      if (isNaN(examDate)) return; // date field cleared: keep the last result
       const now = new Date();
       const msPerDay = 86400000;
       const days = Math.max(1, Math.ceil((examDate - now) / msPerDay));
