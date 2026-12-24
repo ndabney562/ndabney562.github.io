@@ -1,3 +1,0 @@
-User-agent: *
-Allow: /
-Sitemap: https://ndabney562.github.io/hivegrind-site/sitemap.xml

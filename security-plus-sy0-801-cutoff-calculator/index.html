@@ -112,6 +112,7 @@
       const progress = Math.max(0, Math.min(100, Number(document.getElementById('progress').value) || 0));
       const hours = Math.max(1, Number(document.getElementById('hours').value) || 10);
       const targetStr = document.getElementById('target').value;
+      const isoDay = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
       const cutoff = lang === 'en' ? new Date('2027-06-11T00:00:00') : new Date('2027-08-13T00:00:00');
       const safeCutoff = new Date(cutoff.getTime() - (42 * 86400000)); // 6-week retake buffer
       const target = targetStr ? new Date(targetStr + 'T00:00:00') : new Date('2027-04-15T00:00:00');
@@ -130,11 +131,11 @@
       } else if (progress >= 30 && target <= safeCutoff) {
         box.className = 'card result';
         v.textContent = 'Recommendation: Finish SY0-701 Before Cutoff';
-        d.textContent = `You already have ${progress}% done and your target date clears the 6-week retake buffer before ${cutoff.toISOString().slice(0,10)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).`;
+        d.textContent = `You already have ${progress}% done and your target date clears the 6-week retake buffer before ${isoDay(cutoff)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).`;
       } else {
         box.className = 'card result warn';
         v.textContent = 'Recommendation: Start Fresh on SY0-801 (V8)';
-        d.textContent = `With ${progress}% completed and a target date of ${target.toISOString().slice(0,10)}, starting on SY0-801 avoids the ${cutoff.toISOString().slice(0,10)} retirement clock, cuts acronyms from 334 to 106, and covers the new AI Security Risk objective (~${weeksNeeded} weeks at ${hours} hrs/week).`;
+        d.textContent = `With ${progress}% completed and a target date of ${isoDay(target)}, starting on SY0-801 avoids the ${isoDay(cutoff)} retirement clock, cuts acronyms from 334 to 106, and covers the new AI Security Risk objective (~${weeksNeeded} weeks at ${hours} hrs/week).`;
       }
     }
   </script>
