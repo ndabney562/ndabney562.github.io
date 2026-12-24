@@ -1576,7 +1576,7 @@
         { code: 'IN', name: 'Indiana', rate: 0.6300, note: '' },
         { code: 'IA', name: 'Iowa', rate: 0.3250, note: '' },
         { code: 'KS', name: 'Kansas', rate: 0.2600, note: '' },
-        { code: 'KY', name: 'Kentucky', rate: 0.2200, note: 'KY has an additional $0.1050/gal diesel surcharge on all taxable gallons (filed on a separate surcharge line).' },
+        { code: 'KY', name: 'Kentucky', rate: 0.2200, surcharge: 0.1050, note: 'KY adds a $0.1050/gal diesel surcharge on all taxable gallons. It is included in the totals here and filed on a separate surcharge line.' },
         { code: 'LA', name: 'Louisiana', rate: 0.2000, note: '' },
         { code: 'ME', name: 'Maine', rate: 0.3120, note: '' },
         { code: 'MD', name: 'Maryland', rate: 0.4745, note: '' },
@@ -1589,7 +1589,7 @@
         { code: 'NE', name: 'Nebraska', rate: 0.3180, note: '' },
         { code: 'NV', name: 'Nevada', rate: 0.2700, note: '' },
         { code: 'NH', name: 'New Hampshire', rate: 0.2220, note: '' },
-        { code: 'NJ', name: 'New Jersey', rate: 0.5610, note: '' },
+        { code: 'NJ', name: 'New Jersey', rate: 0.5510, note: '' },
         { code: 'NM', name: 'New Mexico', rate: 0.2100, note: '' },
         { code: 'NY', name: 'New York', rate: 0.3805, note: '' },
         { code: 'NC', name: 'North Carolina', rate: 0.4100, note: '' },
@@ -1605,7 +1605,7 @@
         { code: 'TX', name: 'Texas', rate: 0.2000, note: '' },
         { code: 'UT', name: 'Utah', rate: 0.3790, note: '' },
         { code: 'VT', name: 'Vermont', rate: 0.3100, note: '' },
-        { code: 'VA', name: 'Virginia', rate: 0.3360, note: 'VA has an additional $0.1430/gal diesel surcharge on all taxable gallons (filed on a separate surcharge line).' },
+        { code: 'VA', name: 'Virginia', rate: 0.3360, surcharge: 0.1430, note: 'VA adds a $0.1430/gal diesel surcharge on all taxable gallons. It is included in the totals here and filed on a separate surcharge line.' },
         { code: 'WA', name: 'Washington', rate: 0.5950, note: '' },
         { code: 'WV', name: 'West Virginia', rate: 0.3570, note: '' },
         { code: 'WI', name: 'Wisconsin', rate: 0.3290, note: '' },
@@ -1616,6 +1616,13 @@
       for (var i = 0; i < IFTA_STATES.length; i++) {
         STATE_MAP[IFTA_STATES[i].code] = IFTA_STATES[i];
       }
+
+      var QUARTER_DUE = {
+        'Q4 2026': 'Jan 31, 2027 (Mon, Feb 1, 2027 next business day)',
+        'Q1 2027': 'Apr 30, 2027',
+        'Q2 2027': 'Jul 31, 2027 (Mon, Aug 2, 2027 next business day)',
+        'Q3 2027': 'Oct 31, 2027 (Mon, Nov 1, 2027 next business day)'
+      };
 
       var NEXT_PICK_ORDER = ['IL', 'IN', 'CA', 'GA', 'FL', 'TN', 'NC', 'VA', 'NJ', 'MO', 'MI', 'AZ', 'WA', 'KY', 'AL', 'LA'];
 
@@ -1680,7 +1687,7 @@
           if (!raw) return;
           var parsed = JSON.parse(raw);
           if (parsed && typeof parsed.quarter === 'string') {
-            appState.quarter = parsed.quarter;
+            appState.quarter = QUARTER_DUE[parsed.quarter] ? parsed.quarter : 'Q4 2026';
           }
           if (parsed && Array.isArray(parsed.rows) && parsed.rows.length > 0) {
             appState.rows = parsed.rows.map(function (r) {
@@ -1751,7 +1758,10 @@
           var rate = toNonNegNum(row.rate);
           var taxableGal = fleetMpg > 0 ? miles / fleetMpg : 0;
           var netGal = taxableGal - gallons;
-          var taxDue = netGal * rate;
+          // Surcharges apply to every taxable gallon, with no credit for fuel bought in the state.
+          var surchargeRate = (STATE_MAP[row.code] && STATE_MAP[row.code].surcharge) || 0;
+          var surcharge = taxableGal * surchargeRate;
+          var taxDue = netGal * rate + surcharge;
 
           totalTaxableGal += taxableGal;
           totalNetGal += netGal;
@@ -1766,6 +1776,8 @@
             rate: rate,
             taxableGal: taxableGal,
             netGal: netGal,
+            surchargeRate: surchargeRate,
+            surcharge: surcharge,
             taxDue: taxDue
           };
         });
@@ -1898,7 +1910,7 @@
         }
 
         // Breakdown Table
-        tableQuarterLabelEl.textContent = appState.quarter;
+        tableQuarterLabelEl.textContent = appState.quarter + (appState.quarter === 'Q4 2026' ? '' : ', using Q4 2026 rates unless you edit them');
 
         if (result.rows.length === 0) {
           tbodyEl.innerHTML = '<tr><td colspan="7" style="text-align:center;color:var(--text-muted);padding:24px;">Add at least one state above to generate your IFTA breakdown.</td></tr>';
@@ -1917,7 +1929,7 @@
               '<td>' + fmtDec(row.taxableGal, 2) + '</td>' +
               '<td>' + fmtDec(row.gallons, 2) + '</td>' +
               '<td>' + fmtSignedGal(row.netGal) + '</td>' +
-              '<td>$' + row.rate.toFixed(4) + '</td>' +
+              '<td>$' + row.rate.toFixed(4) + (row.surchargeRate ? '<br><small>+ $' + row.surchargeRate.toFixed(4) + ' surcharge</small>' : '') + '</td>' +
               '<td><span class="tax-pill ' + pillClass + '">' + fmtSignedMoney(row.taxDue) + '</span></td>' +
             '</tr>';
         }
@@ -2003,12 +2015,16 @@
             fmtDec(r.gallons, 2) + ' | ' +
             fmtSignedGal(r.netGal) + ' | $' +
             r.rate.toFixed(4) + ' | ' +
-            fmtSignedMoney(r.taxDue)
+            fmtSignedMoney(r.taxDue) +
+            (r.surchargeRate ? ' (includes $' + fmtDec(r.surcharge, 2) + ' surcharge)' : '')
           );
         }
 
         lines.push('');
-        lines.push('Next IFTA Deadline: Q4 2026 Return Due Jan 31, 2027 (Mon, Feb 1, 2027 next business day).');
+        lines.push('IFTA Deadline: ' + appState.quarter + ' Return Due ' + QUARTER_DUE[appState.quarter] + '.');
+        if (appState.quarter !== 'Q4 2026') {
+          lines.push('WARNING: Built-in rates and surcharges are for Q4 2026. Replace them with the official ' + appState.quarter + ' rates.');
+        }
         lines.push('Note: Verify final quarterly diesel rates against your base jurisdiction official IFTA tax matrix before filing.');
         lines.push('Generated with CarrierDue IFTA Calculator: https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/');
         return lines.join('\n');
@@ -2049,15 +2065,15 @@
       function updateDeadlineCountdown() {
         if (!countdownEl) return;
         var now = new Date();
-        // Statutory Q4 2026 due date: Jan 31, 2027
-        var due = new Date(2027, 0, 31, 23, 59, 59);
+        // Jan 31, 2027 is a Sunday, so the return is timely through Mon, Feb 1
+        var due = new Date(2027, 1, 1, 23, 59, 59);
         var diffDays = Math.ceil((due.getTime() - now.getTime()) / (1000 * 60 * 60 * 24));
         if (diffDays > 0) {
           countdownEl.textContent = diffDays + (diffDays === 1 ? ' day left' : ' days left');
         } else if (diffDays === 0) {
           countdownEl.textContent = 'Due Today';
         } else {
-          countdownEl.textContent = 'Q4 Due Jan 31, 2027';
+          countdownEl.textContent = 'Q4 was due Feb 1, 2027';
         }
       }
 

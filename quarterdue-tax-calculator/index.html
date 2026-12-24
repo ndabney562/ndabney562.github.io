@@ -401,6 +401,18 @@
       if (wd === 0) return new Date(d.getTime() + 1 * 86400000);
       return d;
     }
+    // Holidays that can land on a 1040-ES due date: MLK Day (3rd Mon of Jan) and DC Emancipation Day (Apr 16, observed)
+    function isIrsHoliday(d) {
+      const m = d.getUTCMonth(), day = d.getUTCDate(), wd = d.getUTCDay();
+      if (m === 0) return wd === 1 && day >= 15 && day <= 21;
+      if (m === 3) return (day === 16 && wd >= 1 && wd <= 5) || (day === 15 && wd === 5) || (day === 17 && wd === 1);
+      return false;
+    }
+    function rollUS(d) {
+      let r = rollWeekend(d);
+      while (isIrsHoliday(r)) r = rollWeekend(new Date(r.getTime() + 86400000));
+      return r;
+    }
     function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
     function fmtDate(d) {
       return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
@@ -433,7 +445,7 @@
       for (let y = startY; y <= startY + 2; y++) {
         for (const s of cfg.specs(y)) {
           const stat = utcDate(y, s.m, s.d);
-          const eff = cfg.noRoll ? stat : rollWeekend(stat);
+          const eff = cfg.noRoll ? stat : code === "US" ? rollUS(stat) : rollWeekend(stat);
           if (eff < ref) continue;
           items.push({
             id: `${code}-${y}-${s.code}`,
@@ -456,7 +468,7 @@
             <div class="deadline-title">${item.title}</div>
             <span class="badge ${badgeClass(item.days)}">${item.days} days left</span>
           </div>
-          <div class="due-date">Due: ${fmtDate(item.due)}${item.rolled ? " (weekend-adjusted to Monday)" : ""}</div>
+          <div class="due-date">Due: ${fmtDate(item.due)}${item.rolled ? " (moved to the next business day)" : ""}</div>
           <div class="meta">${item.summary}</div>
           <a class="citation" href="${item.url}" target="_blank" rel="noopener noreferrer">Official Source: ${item.label} &rarr;</a>
         </div>
@@ -509,6 +521,11 @@
       const code = document.getElementById("stateSelect").value;
       const rule = LLC_RULES.find(r => r.code === code);
       const formDate = parseInputDate(document.getElementById("formationDate").value);
+      if (!formDate || Number.isNaN(formDate.getTime())) {
+        currentLLCItem = null;
+        document.getElementById("llcResult").innerHTML = '<div class="deadline-item">Enter your LLC formation date to see the next deadline.</div>';
+        return;
+      }
       const entity = (document.getElementById("entityName").value || `${rule.name} LLC`).trim();
       const now = new Date();
       const ref = utcDate(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
@@ -583,7 +600,8 @@
     }
 
     (function init() {
-      const todayISO = new Date().toISOString().slice(0, 10);
+      const t = new Date();
+      const todayISO = `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, "0")}-${String(t.getDate()).padStart(2, "0")}`;
       document.getElementById("taxRefDate").value = todayISO;
       const sel = document.getElementById("stateSelect");
       sel.innerHTML = LLC_RULES.map(r => `<option value="${r.code}">${r.name} (${r.code}) — ${r.filing}</option>`).join("");
