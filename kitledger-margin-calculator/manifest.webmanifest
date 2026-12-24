@@ -1,7 +1,7 @@
 {
-  "name": "KitLedger Maker Margin, Bundle & Wholesale Pricing Calculato",
-  "short_name": "KitLedger Maker Margin, ",
-  "description": "Free offline maker pricing calculator for Shopify sellers. Compute landed COGS, wholesale (50% keystone) vs. DTC retail margins, and multi-SKU bundle profitabil",
+  "name": "KitLedger Maker Margin, Bundle & Wholesale Pricing Calculator",
+  "short_name": "KitLedger Maker Margin, Bundle",
+  "description": "Free offline maker pricing calculator for Shopify sellers. Compute landed COGS, wholesale (50% keystone) vs. DTC retail margins, and multi-SKU bundle profitability.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#0B1F1A",

@@ -140,12 +140,17 @@
       return (D / Q) * S + (Q / 2) * H;
     }
 
-    function update() {
+    function readInputs() {
       const D = Math.max(1, parseFloat(el.demand.value) || 1);
       const S = Math.max(0.01, parseFloat(el.orderCost.value) || 0.01);
       const C = Math.max(0.01, parseFloat(el.unitCost.value) || 0.01);
       const hp = Math.max(0.01, parseFloat(el.holdPct.value) || 1) / 100;
       const H = C * hp;
+      return { D, S, C, H };
+    }
+
+    function update() {
+      const { D, S, C, H } = readInputs();
       const curQ = Math.max(1, parseFloat(el.currentQty.value) || 1);
 
       const eoq = Math.sqrt((2 * D * S) / H);
@@ -178,7 +183,7 @@
       update();
     });
     document.getElementById("exportCsv").addEventListener("click", () => {
-      const D = parseFloat(el.demand.value)||1, S = parseFloat(el.orderCost.value)||1, C = parseFloat(el.unitCost.value)||1, H = C * ((parseFloat(el.holdPct.value)||25)/100);
+      const { D, S, C, H } = readInputs();
       const eoq = Math.round(Math.sqrt((2*D*S)/H));
       const csv = `Metric,Value\nAnnual Demand,${D}\nOrder Cost,$${S}\nUnit Cost,$${C}\nAnnual Holding Cost/Unit,$${H.toFixed(2)}\nOptimal EOQ,${eoq}\nOrders per Year,${(D/eoq).toFixed(2)}\nDays Between Orders,${Math.round(365/(D/eoq))}\n`;
       const a = document.createElement("a");

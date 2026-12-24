@@ -1165,16 +1165,16 @@
         bomBody.innerHTML = state.components.map((c, i) => `
           <tr data-idx="${i}">
             <td><input type="text" data-field="name" value="${escapeHtml(c.name)}" aria-label="Component name"></td>
-            <td><input type="number" data-field="qty" min="0" step="0.05" value="${c.qty}" aria-label="Qty per unit"></td>
+            <td><input type="number" data-field="qty" min="0" step="0.05" value="${escapeHtml(c.qty)}" aria-label="Qty per unit"></td>
             <td>
               <select data-field="unit" aria-label="Unit">
                 ${UNITS.map(u => `<option value="${u}" ${c.unit === u ? "selected" : ""}>${u}</option>`).join("")}
               </select>
             </td>
-            <td><input type="number" data-field="onHand" min="0" step="0.5" value="${c.onHand}" aria-label="On-hand quantity"></td>
-            <td><input type="number" data-field="lead" min="0" step="1" value="${c.lead}" aria-label="Supplier lead time in days"></td>
-            <td><input type="number" data-field="maxLead" min="0" step="1" value="${c.maxLead}" aria-label="Max supplier lead time in days"></td>
-            <td><input type="number" data-field="cost" min="0" step="0.01" value="${c.cost}" aria-label="Unit cost in dollars"></td>
+            <td><input type="number" data-field="onHand" min="0" step="0.5" value="${escapeHtml(c.onHand)}" aria-label="On-hand quantity"></td>
+            <td><input type="number" data-field="lead" min="0" step="1" value="${escapeHtml(c.lead)}" aria-label="Supplier lead time in days"></td>
+            <td><input type="number" data-field="maxLead" min="0" step="1" value="${escapeHtml(c.maxLead)}" aria-label="Max supplier lead time in days"></td>
+            <td><input type="number" data-field="cost" min="0" step="0.01" value="${escapeHtml(c.cost)}" aria-label="Unit cost in dollars"></td>
             <td><button type="button" class="btn-ghost" data-remove="${i}" title="Remove component" aria-label="Remove ${escapeHtml(c.name)}">✕</button></td>
           </tr>
         `).join("");
@@ -1299,21 +1299,46 @@
         } catch (_) {}
       }
 
+      function cleanComponents(list) {
+        return list.filter(c => c && typeof c === "object").slice(0, MAX_ROWS).map(c => ({
+          name: String(c.name == null ? "" : c.name),
+          qty: num(c.qty, 0),
+          unit: UNITS.includes(c.unit) ? c.unit : "pcs",
+          onHand: num(c.onHand, 0),
+          lead: num(c.lead, 0),
+          maxLead: num(c.maxLead, 0),
+          cost: num(c.cost, 0)
+        }));
+      }
+
+      function cleanState(p) {
+        return {
+          preset: String(p.preset || "custom"),
+          productName: String(p.productName || "My Product"),
+          avgSales: num(p.avgSales, 3),
+          maxSales: num(p.maxSales, 5),
+          prodDays: num(p.prodDays, 2),
+          mode: p.mode === "structured" ? "structured" : "simple",
+          components: cleanComponents(p.components)
+        };
+      }
+
+      function decodeShare(raw) {
+        const bin = atob(raw);
+        try {
+          return new TextDecoder("utf-8", { fatal: true }).decode(Uint8Array.from(bin, ch => ch.charCodeAt(0)));
+        } catch (_) {
+          return bin; // links made before UTF-8 support
+        }
+      }
+
       function tryRestoreState() {
         if (window.location.hash && window.location.hash.startsWith("#bom=")) {
           try {
             const raw = decodeURIComponent(window.location.hash.slice(5));
-            const parsed = JSON.parse(atob(raw));
+            const parsed = JSON.parse(decodeShare(raw));
             if (parsed && Array.isArray(parsed.components) && parsed.components.length) {
-              state = {
-                preset: parsed.preset || "custom",
-                productName: String(parsed.productName || "My Product"),
-                avgSales: num(parsed.avgSales, 3),
-                maxSales: num(parsed.maxSales, 5),
-                prodDays: num(parsed.prodDays, 2),
-                mode: parsed.mode === "structured" ? "structured" : "simple",
-                components: parsed.components.slice(0, MAX_ROWS)
-              };
+              state = cleanState(parsed);
               return;
             }
           } catch (_) {}
@@ -1323,7 +1348,7 @@
           if (saved) {
             const parsed = JSON.parse(saved);
             if (parsed && Array.isArray(parsed.components) && parsed.components.length) {
-              state = parsed;
+              state = cleanState(parsed);
             }
           }
         } catch (_) {}
@@ -1389,7 +1414,7 @@
 
       function copyShareLink() {
         try {
-          const encoded = encodeURIComponent(btoa(JSON.stringify(state)));
+          const encoded = encodeURIComponent(btoa(Array.from(new TextEncoder().encode(JSON.stringify(state)), b => String.fromCharCode(b)).join("")));
           const shareUrl = window.location.origin + window.location.pathname + "#bom=" + encoded;
           if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(shareUrl).then(

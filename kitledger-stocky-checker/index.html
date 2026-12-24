@@ -7,7 +7,7 @@
   <meta name="description" content="Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.">
   <link rel="canonical" href="https://ndabney562.github.io/kitledger-stocky-checker/">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp;amp; BOM Migration Cleaner">
+  <meta property="og:title" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner">
   <meta property="og:description" content="Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.">
   <meta property="og:url" content="https://ndabney562.github.io/kitledger-stocky-checker/">
   <style>
@@ -384,7 +384,7 @@
   <meta property="og:image" content="https://ndabney562.github.io/kitledger-stocky-checker/og.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp;amp; BOM Migration Cleaner">
+  <meta property="og:image:alt" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner">
   <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-stocky-checker/og.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="manifest" href="./manifest.webmanifest">
@@ -554,7 +554,7 @@
         "WICK-CD12,CD 12 Cotton Wick,Lone Star Candle,150,0.18,4,25",
         "FO-LAV-16,Lavender Essential Fragrance Oil (oz),Bramble Berry,12,0,,16",
         "JAR-AMB-8OZ,8 oz Amber Straight-Sided Jar (Shelf B),CandleScience,15,1.45,7,40",
-        "LID-BLK-70,Black Metal Plastisol Lid,-4,0.34,6,30",
+        "LID-BLK-70,Black Metal Plastisol Lid,Uline,-4,0.34,6,30",
         ",Kraft Gift Box (Missing SKU),Uline,80,0.85,5,20"
       ].join("\n");
 
@@ -862,10 +862,10 @@
             r.sku,
             r.name,
             r.supplier,
-            Number.isFinite(r.onHand) ? r.onHand : 0,
-            Number.isFinite(r.cost) ? r.cost.toFixed(2) : "0.00",
-            Number.isFinite(r.lead) ? r.lead : 7,
-            Number.isFinite(r.reorder) ? r.reorder : 0
+            Number.isFinite(r.onHand) ? r.onHand : "",
+            Number.isFinite(r.cost) ? r.cost.toFixed(2) : "",
+            Number.isFinite(r.lead) ? r.lead : "",
+            Number.isFinite(r.reorder) ? r.reorder : ""
           ].map(csvEscape).join(","));
         });
         const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
@@ -877,7 +877,10 @@
         a.click();
         a.remove();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
-        showToast("Downloaded kitledger-ready-import.csv");
+        const open = rows.filter(r => r.issues.length > 0).length;
+        showToast(open
+          ? `Downloaded, but ${open} ${open === 1 ? "row still has" : "rows still have"} issues to fix before importing`
+          : "Downloaded kitledger-ready-import.csv");
       }
 
       // Events

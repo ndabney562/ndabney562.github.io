@@ -917,7 +917,7 @@
       `<span><span class="dot" style="background:${s.color}"></span>${s.label}: <strong>${fmtMoney(s.val)}</strong> (${fmtPct((s.val / denom) * 100)})</span>`
     ).join('');
 
-    $('recommendedPriceNote').innerHTML = `Target 50% DTC net margin price (at 0% discount): <strong>${fmtMoney(m.recDtcPrice)}</strong> · Recommended 2× keystone wholesale floor: <strong>${fmtMoney(m.landedCogs * 2.4)}</strong>.`;
+    $('recommendedPriceNote').innerHTML = `Target 50% DTC net margin price (at 0% discount): <strong>${fmtMoney(m.recDtcPrice)}</strong> · Recommended 2× keystone wholesale floor: <strong>${fmtMoney(m.landedCogs * 2)}</strong>.`;
   }
 
   function syncInputsFromState() {

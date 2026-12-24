@@ -138,7 +138,7 @@ function calc() {
 function exportCSV() {
   const r = calc();
   const csv = "SKU,ServiceZ,AvgDailyUsage,DemandStdDev,TotalLeadDays,LeadStdDev,OnHand,SafetyStock,ReorderPoint\n" +
-    [JSON.stringify(r.sku), r.z, r.dAvg, r.dStd, r.lTot, r.lStd, r.onHand, r.ss, r.rop].join(",");
+    ['"' + String(r.sku).replace(/"/g, '""') + '"', r.z, r.dAvg, r.dStd, r.lTot, r.lStd, r.onHand, r.ss, r.rop].join(",");
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
   a.download = "kitledger-safety-stock.csv";
