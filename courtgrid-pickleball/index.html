@@ -2037,6 +2037,28 @@
         });
       });
 
+      // These controls rebuild the schedule and clear every score, so ask first once scores exist.
+      function okToRebuild() {
+        var scored = state.rounds.some(function (r) {
+          return (r.matches || []).some(function (m) { return m.scoreA !== '' || m.scoreB !== ''; });
+        });
+        return !scored || window.confirm('This rebuilds the schedule and clears the scores you entered. Continue?');
+      }
+      document.addEventListener('change', function (e) {
+        var controls = [elFormat, elPlayerCount, elCourtCount, elRoundCount, elBalanceSkill];
+        if (controls.indexOf(e.target) === -1 || okToRebuild()) return;
+        e.stopImmediatePropagation();
+        elFormat.value = state.format;
+        elPlayerCount.value = String(state.playerCount);
+        elCourtCount.value = String(state.courtCount);
+        elRoundCount.value = String(state.roundCount);
+        elBalanceSkill.checked = !!state.balanceSkill;
+      }, true);
+      document.addEventListener('click', function (e) {
+        var btn = e.target.closest && e.target.closest('.preset-btn, #btn-generate, #btn-shuffle-names, #btn-reset');
+        if (btn && !okToRebuild()) e.stopImmediatePropagation();
+      }, true);
+
       loadInitialState();
     })();
   </script>
