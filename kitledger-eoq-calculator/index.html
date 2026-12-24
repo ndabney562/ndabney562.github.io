@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Free EOQ &amp; Order Frequency Calculator for Makers &amp; Shopify Brands | KitLedger</title>
+  <meta name="description" content="Calculate your exact Economic Order Quantity (EOQ), optimal supplier order frequency, annual holding vs. ordering costs, and cash savings. Free offline calculator by KitLedger." />
+  <meta name="robots" content="index, follow, max-image-preview:large" />
+  <meta name="theme-color" content="#10b981" />
+  <link rel="canonical" href="https://ndabney562.github.io/kitledger-eoq-calculator/" />
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="KitLedger Tools" />
+  <meta property="og:title" content="Free EOQ &amp; Order Frequency Calculator | KitLedger" />
+  <meta property="og:description" content="Find the exact order quantity that minimizes supplier shipping fees and inventory holding costs." />
+  <meta property="og:url" content="https://ndabney562.github.io/kitledger-eoq-calculator/" />
+  <meta property="og:image" content="https://ndabney562.github.io/kitledger-eoq-calculator/og.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Free EOQ &amp; Order Frequency Calculator | KitLedger" />
+  <meta name="twitter:description" content="Calculate Economic Order Quantity (EOQ), days between POs, and annual inventory savings." />
+  <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-eoq-calculator/og.png" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "KitLedger EOQ & Order Frequency Calculator",
+    "url": "https://ndabney562.github.io/kitledger-eoq-calculator/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
+  }
+  </script>
+  <style>
+    :root { --bg:#0f172a; --card:#1e293b; --muted:#94a3b8; --text:#f8fafc; --accent:#10b981; --accent2:#34d399; --border:#334155; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.55; }
+    .wrap { max-width:960px; margin:0 auto; padding:24px 16px 64px; }
+    header { margin-bottom:24px; }
+    .badge { display:inline-block; font-size:12px; font-weight:700; letter-spacing:.04em; text-transform:uppercase; color:#052e16; background:var(--accent2); padding:4px 10px; border-radius:999px; }
+    h1 { font-size:clamp(26px,4vw,38px); margin:12px 0 8px; line-height:1.15; }
+    .sub { color:var(--muted); max-width:680px; margin:0; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:18px; margin-top:20px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:20px; }
+    .card h2 { margin:0 0 14px; font-size:18px; }
+    label { display:block; font-size:13px; color:var(--muted); margin:12px 0 4px; font-weight:600; }
+    input { width:100%; padding:10px 12px; border-radius:8px; border:1px solid var(--border); background:#0f172a; color:var(--text); font-size:15px; }
+    input:focus { outline:2px solid var(--accent); border-color:transparent; }
+    .kpis { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; }
+    .kpi { background:#0f172a; border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .kpi .lbl { font-size:12px; color:var(--muted); }
+    .kpi .val { font-size:24px; font-weight:800; color:var(--accent2); margin-top:4px; }
+    .kpi.highlight { border-color:var(--accent); }
+    .btn-row { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    button, .cta-btn { cursor:pointer; border:none; border-radius:9px; padding:10px 16px; font-weight:700; font-size:14px; text-decoration:none; display:inline-block; }
+    .btn-primary { background:var(--accent); color:#052e16; }
+    .btn-ghost { background:#0f172a; color:var(--text); border:1px solid var(--border); }
+    table { width:100%; border-collapse:collapse; margin-top:14px; font-size:13px; }
+    th, td { padding:9px 8px; text-align:right; border-bottom:1px solid var(--border); }
+    th:first-child, td:first-child { text-align:left; }
+    th { color:var(--muted); font-weight:600; }
+    tr.best { background:rgba(16,185,129,.12); font-weight:700; }
+    .cta { margin-top:24px; background:linear-gradient(135deg,#064e3b,#0f172a); border:1px solid var(--accent); border-radius:14px; padding:22px; display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; }
+    .cta h3 { margin:0 0 6px; font-size:19px; }
+    .cta p { margin:0; color:#cbd5e1; max-width:560px; font-size:14px; }
+    .links { margin-top:28px; padding-top:18px; border-top:1px solid var(--border); font-size:13px; color:var(--muted); display:flex; flex-wrap:wrap; gap:14px; }
+    .links a { color:var(--accent2); text-decoration:none; }
+    .links a:hover { text-decoration:underline; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="badge">Free Shopify Maker Tool</span>
+      <h1>EOQ &amp; Order Frequency Calculator</h1>
+      <p class="sub">Stop over-ordering raw materials or paying extra freight on tiny POs. Calculate your exact Economic Order Quantity, ideal days between supplier orders, and annual cash savings.</p>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>1. Component / SKU Inputs</h2>
+        <label for="demand">Annual Unit Demand (D)</label>
+        <input id="demand" type="number" min="1" step="10" value="4800" />
+        <label for="orderCost">Fixed Cost per Purchase Order — Freight, Setup, Admin ($ S)</label>
+        <input id="orderCost" type="number" min="1" step="5" value="85" />
+        <label for="unitCost">Unit Purchase Cost ($ C)</label>
+        <input id="unitCost" type="number" min="0.01" step="0.25" value="4.50" />
+        <label for="holdPct">Annual Holding Cost Rate (% of unit cost — storage, capital, spoilage)</label>
+        <input id="holdPct" type="number" min="1" max="100" step="1" value="25" />
+        <label for="currentQty">Your Current Order Quantity (optional comparison)</label>
+        <input id="currentQty" type="number" min="1" step="10" value="400" />
+        <div class="btn-row">
+          <button class="btn-primary" id="exportCsv">Export CSV</button>
+          <button class="btn-ghost" id="resetBtn">Reset Defaults</button>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Optimal Reorder Plan</h2>
+        <div class="kpis">
+          <div class="kpi highlight"><div class="lbl">Optimal Order Qty (EOQ)</div><div class="val" id="eoqVal">—</div></div>
+          <div class="kpi"><div class="lbl">Orders per Year</div><div class="val" id="ordersYr">—</div></div>
+          <div class="kpi"><div class="lbl">Days Between Orders</div><div class="val" id="daysBetween">—</div></div>
+          <div class="kpi"><div class="lbl">Annual Savings vs. Current</div><div class="val" id="savingsVal">—</div></div>
+        </div>
+        <table aria-label="Order quantity sensitivity comparison">
+          <thead>
+            <tr><th>Scenario</th><th>Order Qty</th><th>POs/Yr</th><th>Total Inv. Cost</th></tr>
+          </thead>
+          <tbody id="sensBody"></tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="cta">
+      <div>
+        <h3>Track BOM Components &amp; Reorder POs Automatically in Shopify</h3>
+        <p>KitLedger turns your live Shopify orders into component-level BOM deductions, reorder alerts, and supplier PO drafts — built for makers and kit brands.</p>
+      </div>
+      <span style="font-weight:700;">Coming soon to the Shopify App Store</span>
+    </section>
+
+    <footer class="links">
+      <span>More free KitLedger tools:</span>
+      <a href="https://ndabney562.github.io/kitledger-bom-calculator/">BOM Cost Calculator</a>
+      <a href="https://ndabney562.github.io/kitledger-margin-calculator/">Bundle Margin Calculator</a>
+      <a href="https://ndabney562.github.io/kitledger-safety-stock-calculator/">Reorder Point Calculator</a>
+      <span>&middot; Support: kitledgersupport@gmail.com</span>
+    </footer>
+  </div>
+
+  <script>
+    const ids = ["demand","orderCost","unitCost","holdPct","currentQty"];
+    const el = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
+    const fmtInt = n => Math.round(n).toLocaleString("en-US");
+    const fmtMoney = n => "$" + n.toLocaleString("en-US", {minimumFractionDigits:2, maximumFractionDigits:2});
+
+    function calcCost(D, S, H, Q) {
+      return (D / Q) * S + (Q / 2) * H;
+    }
+
+    function readInputs() {
+      const D = Math.max(1, parseFloat(el.demand.value) || 1);
+      const S = Math.max(0.01, parseFloat(el.orderCost.value) || 0.01);
+      const C = Math.max(0.01, parseFloat(el.unitCost.value) || 0.01);
+      const hp = Math.max(0.01, parseFloat(el.holdPct.value) || 1) / 100;
+      const H = C * hp;
+      return { D, S, C, H };
+    }
+
+    function update() {
+      const { D, S, C, H } = readInputs();
+      const curQ = Math.max(1, parseFloat(el.currentQty.value) || 1);
+
+      const eoq = Math.sqrt((2 * D * S) / H);
+      const ordersYr = D / eoq;
+      const daysBetween = 365 / ordersYr;
+      const eoqCost = calcCost(D, S, H, eoq);
+      const curCost = calcCost(D, S, H, curQ);
+      const savings = Math.max(0, curCost - eoqCost);
+
+      document.getElementById("eoqVal").textContent = fmtInt(eoq) + " units";
+      document.getElementById("ordersYr").textContent = ordersYr.toFixed(1) + " / yr";
+      document.getElementById("daysBetween").textContent = Math.round(daysBetween) + " days";
+      document.getElementById("savingsVal").textContent = fmtMoney(savings);
+
+      const rows = [
+        { name: "Half EOQ (Frequent POs)", q: Math.max(1, eoq * 0.5), best: false },
+        { name: "Optimal EOQ (Lowest Cost)", q: eoq, best: true },
+        { name: "Your Current Order Size", q: curQ, best: false },
+        { name: "Double EOQ (Bulk Overbuy)", q: eoq * 2, best: false }
+      ];
+      document.getElementById("sensBody").innerHTML = rows.map(r => {
+        const c = calcCost(D, S, H, r.q);
+        return `<tr class="${r.best ? "best" : ""}"><td>${r.name}</td><td>${fmtInt(r.q)}</td><td>${(D / r.q).toFixed(1)}</td><td>${fmtMoney(c)}</td></tr>`;
+      }).join("");
+    }
+
+    ids.forEach(id => el[id].addEventListener("input", update));
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      el.demand.value = 4800; el.orderCost.value = 85; el.unitCost.value = 4.50; el.holdPct.value = 25; el.currentQty.value = 400;
+      update();
+    });
+    document.getElementById("exportCsv").addEventListener("click", () => {
+      const { D, S, C, H } = readInputs();
+      const eoq = Math.round(Math.sqrt((2*D*S)/H));
+      const csv = `Metric,Value\nAnnual Demand,${D}\nOrder Cost,$${S}\nUnit Cost,$${C}\nAnnual Holding Cost/Unit,$${H.toFixed(2)}\nOptimal EOQ,${eoq}\nOrders per Year,${(D/eoq).toFixed(2)}\nDays Between Orders,${Math.round(365/(D/eoq))}\n`;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+      a.download = "kitledger-eoq-plan.csv";
+      a.click();
+    });
+    update();
+  </script>
+</body>
+</html>

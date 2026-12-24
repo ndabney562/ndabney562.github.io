@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KitLedger — Free Shopify Safety Stock &amp; Lead-Time Buffer Calculator</title>
+  <meta name="description" content="Calculate statistical safety stock, reorder point, and stockout buffer for Shopify makers and small-batch brands. Accounts for demand variability, supplier shipping days, and cure/production lead time with 1-click CSV export.">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+  <link rel="canonical" href="https://ndabney562.github.io/kitledger-safety-stock-calculator/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="KitLedger">
+  <meta property="og:url" content="https://ndabney562.github.io/kitledger-safety-stock-calculator/">
+  <meta property="og:title" content="KitLedger — Free Shopify Safety Stock &amp; Lead-Time Buffer Calculator">
+  <meta property="og:description" content="Calculate true safety stock and reorder points using Z-score service levels plus supplier &amp; cure lead time. Free, offline-ready, zero login.">
+  <meta property="og:image" content="https://ndabney562.github.io/kitledger-safety-stock-calculator/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="KitLedger — Free Shopify Safety Stock &amp; Lead-Time Buffer Calculator">
+  <meta name="twitter:description" content="Stop running out of bottleneck components. Calculate statistical safety stock and reorder points in seconds.">
+  <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-safety-stock-calculator/og.png">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta name="theme-color" content="#0B1F1A">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "KitLedger Free Shopify Safety Stock & Lead-Time Buffer Calculator",
+    "url": "https://ndabney562.github.io/kitledger-safety-stock-calculator/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {"@type": "Question", "name": "How is statistical safety stock calculated for Shopify makers?", "acceptedAnswer": {"@type": "Answer", "text": "Statistical safety stock uses Z × sqrt(Avg Lead Time × Demand Std Dev² + Avg Daily Demand² × Lead Time Std Dev²), where Lead Time includes both supplier transit days and in-house production or cure days."}},
+      {"@type": "Question", "name": "What service level Z-score should a small-batch brand pick?", "acceptedAnswer": {"@type": "Answer", "text": "Most Shopify makers use 95% (Z = 1.65) for core SKUs, 98% (Z = 2.05) for hero bestsellers, and 90% (Z = 1.28) for slow-moving seasonal components."}}
+    ]
+  }
+  </script>
+  <style>
+    :root { --bg:#071512; --card:#0E231E; --border:#1E3F37; --text:#ECFDF5; --muted:#94A3B8; --accent:#10B981; --accent2:#34D399; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:-apple-system,BlinkMacSystemFont,"Inter",system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; padding:24px 16px 64px; }
+    .wrap { max-width:860px; margin:0 auto; }
+    .badge { display:inline-block; background:rgba(16,185,129,.15); color:var(--accent2); border:1px solid rgba(16,185,129,.35); padding:4px 12px; border-radius:999px; font-size:12px; font-weight:700; letter-spacing:.04em; margin-bottom:12px; }
+    h1 { font-size:clamp(26px,4vw,38px); line-height:1.15; margin-bottom:10px; }
+    .sub { color:var(--muted); margin-bottom:24px; font-size:15px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:18px; margin-bottom:16px; }
+    label { display:block; font-size:13px; color:var(--muted); margin-bottom:6px; font-weight:600; }
+    input, select { width:100%; background:#06120F; color:var(--text); border:1px solid var(--border); border-radius:8px; padding:10px 12px; font-size:15px; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-top:8px; }
+    .kpi { background:#06120F; border:1px solid var(--border); border-radius:12px; padding:14px; }
+    .kpi .lbl { font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .kpi .val { font-size:28px; font-weight:800; color:var(--accent2); margin-top:4px; }
+    .btns { display:flex; flex-wrap:wrap; gap:10px; margin-top:16px; }
+    button, .cta { background:var(--accent); color:#04120E; font-weight:700; border:none; border-radius:10px; padding:11px 16px; cursor:pointer; font-size:14px; text-decoration:none; display:inline-block; }
+    button.sec { background:transparent; color:var(--text); border:1px solid var(--border); }
+    .links { display:flex; flex-wrap:wrap; gap:12px; margin-top:20px; font-size:13px; }
+    .links a { color:var(--accent2); text-decoration:none; }
+    .cta-box { background:linear-gradient(135deg,#0D2922,#0A1F2B); border:1px solid rgba(16,185,129,.45); border-radius:14px; padding:20px; margin-top:20px; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <span class="badge">KITLEDGER • FREE SHOPIFY MAKER UTILITY</span>
+  <h1>Safety Stock &amp; Lead-Time Buffer Calculator</h1>
+  <p class="sub">Size your stockout buffer for raw materials, packaging, and finished kits using statistical demand &amp; supplier variability — including in-house production or cure days.</p>
+
+  <div class="card">
+    <div class="grid">
+      <div><label>SKU / Component Name</label><input id="sku" value="8oz Amber Candle Jar"></div>
+      <div><label>Target Service Level (Z-Score)</label>
+        <select id="z">
+          <option value="1.28">90% — Slow / Seasonal (Z = 1.28)</option>
+          <option value="1.645" selected>95% — Core SKU Standard (Z = 1.65)</option>
+          <option value="2.054">98% — Hero Bestseller (Z = 2.05)</option>
+          <option value="2.326">99% — Zero-Stockout Critical (Z = 2.33)</option>
+        </select>
+      </div>
+      <div><label>Avg Daily Usage (units/day)</label><input id="dAvg" type="number" step="0.1" value="18"></div>
+      <div><label>Daily Usage Std Dev (± units/day)</label><input id="dStd" type="number" step="0.1" value="5.5"></div>
+      <div><label>Supplier Lead Time (days)</label><input id="lSup" type="number" step="1" value="14"></div>
+      <div><label>Production / Cure Time (days)</label><input id="lCure" type="number" step="1" value="4"></div>
+      <div><label>Lead Time Variability (± days)</label><input id="lStd" type="number" step="0.5" value="3"></div>
+      <div><label>Current On-Hand Stock</label><input id="onHand" type="number" step="1" value="420"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Safety Stock</div><div class="val" id="outSS">—</div></div>
+      <div class="kpi"><div class="lbl">Reorder Point</div><div class="val" id="outROP">—</div></div>
+      <div class="kpi"><div class="lbl">Total Lead Time</div><div class="val" id="outLT">—</div></div>
+      <div class="kpi"><div class="lbl">Days Until Reorder</div><div class="val" id="outDays">—</div></div>
+    </div>
+    <div class="btns">
+      <button onclick="exportCSV()">Export CSV</button>
+      <button class="sec" onclick="resetDefaults()">Reset Example</button>
+    </div>
+  </div>
+
+  <div class="cta-box">
+    <h2 style="font-size:19px;margin-bottom:6px;">Automate BOM &amp; Reorder Alerts Inside Shopify</h2>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:14px;">KitLedger tracks raw-material bills of materials, calculates true reorder points across every kit and variant, and generates clean supplier purchase orders automatically.</p>
+    <div class="links">
+      <a href="https://ndabney562.github.io/kitledger-bom-calculator/">BOM &amp; Reorder Calculator →</a>
+      <a href="https://ndabney562.github.io/kitledger-margin-calculator/">Kit Margin Calculator →</a>
+      <a href="https://ndabney562.github.io/kitledger-stocky-checker/">Stocky Migration Checker →</a>
+    </div>
+  </div>
+</div>
+<script>
+const ids = ["sku","z","dAvg","dStd","lSup","lCure","lStd","onHand"];
+function calc() {
+  const z = parseFloat(document.getElementById("z").value) || 1.645;
+  const dAvg = Math.max(0, parseFloat(document.getElementById("dAvg").value) || 0);
+  const dStd = Math.max(0, parseFloat(document.getElementById("dStd").value) || 0);
+  const lTot = Math.max(0, (parseFloat(document.getElementById("lSup").value)||0) + (parseFloat(document.getElementById("lCure").value)||0));
+  const lStd = Math.max(0, parseFloat(document.getElementById("lStd").value) || 0);
+  const onHand = Math.max(0, parseFloat(document.getElementById("onHand").value) || 0);
+  const ss = Math.ceil(z * Math.sqrt(lTot * dStd * dStd + dAvg * dAvg * lStd * lStd));
+  const rop = Math.ceil(dAvg * lTot + ss);
+  const days = dAvg > 0 ? Math.max(0, Math.floor((onHand - rop) / dAvg)) : 0;
+  document.getElementById("outSS").textContent = ss.toLocaleString() + " u";
+  document.getElementById("outROP").textContent = rop.toLocaleString() + " u";
+  document.getElementById("outLT").textContent = lTot + " d";
+  document.getElementById("outDays").textContent = onHand <= rop ? "ORDER NOW" : days + " d";
+  return {sku:document.getElementById("sku").value, z, dAvg, dStd, lTot, lStd, onHand, ss, rop, days};
+}
+function exportCSV() {
+  const r = calc();
+  const csv = "SKU,ServiceZ,AvgDailyUsage,DemandStdDev,TotalLeadDays,LeadStdDev,OnHand,SafetyStock,ReorderPoint\n" +
+    ['"' + String(r.sku).replace(/"/g, '""') + '"', r.z, r.dAvg, r.dStd, r.lTot, r.lStd, r.onHand, r.ss, r.rop].join(",");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  a.download = "kitledger-safety-stock.csv";
+  a.click();
+}
+function resetDefaults() {
+  document.getElementById("sku").value="8oz Amber Candle Jar";
+  document.getElementById("z").value="1.645";
+  document.getElementById("dAvg").value=18; document.getElementById("dStd").value=5.5;
+  document.getElementById("lSup").value=14; document.getElementById("lCure").value=4;
+  document.getElementById("lStd").value=3; document.getElementById("onHand").value=420;
+  calc();
+}
+ids.forEach(i => document.getElementById(i).addEventListener("input", calc));
+calc();
+</script>
+
+    <section style="margin:20px 0;padding:18px 20px;border-radius:12px;background:#e8f4ef;border:1px solid #b6d9cb;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:15.5px;color:#0b4635;">Automate BOM deductions &amp; reorder POs inside Shopify</h3>
+        <p style="margin:0;font-size:13.5px;color:#264d40;">KitLedger syncs live Shopify orders directly to raw-material stock and flags supplier reorders before you stock out (14-day free trial).</p>
+      </div>
+      <span style="display:inline-flex;align-items:center;border:1.5px solid #0d5c46;color:#0d5c46;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:9px;">Coming soon to the Shopify App Store</span>
+    </section>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "Stocksmith & Inventora vs. KitLedger — 2026 Maker Inventory Savings Calculator",
+  "short_name": "Stocksmith",
+  "description": "Compare annual Shopify BOM and raw-materials inventory software costs across Stocksmith, Inventora, Craftybase, and KitLedger by recipe and material count.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1F1A",
+  "theme_color": "#0B1F1A",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

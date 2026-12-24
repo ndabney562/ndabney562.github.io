@@ -1,0 +1,21 @@
+{
+  "name": "KitLedger — Free Stocky CSV Pre-Flight Checker & BOM Migration Cleaner",
+  "short_name": "KitLedger",
+  "description": "Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0B1F1A",
+  "theme_color": "#0B1F1A",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

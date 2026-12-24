@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ndabney562.github.io/kitledger-safety-stock-calculator/sitemap.xml

@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner</title>
+  <meta name="description" content="Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.">
+  <link rel="canonical" href="https://ndabney562.github.io/kitledger-stocky-checker/">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner">
+  <meta property="og:description" content="Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.">
+  <meta property="og:url" content="https://ndabney562.github.io/kitledger-stocky-checker/">
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --surface-soft: #f9faf8;
+      --border: #dfe4de;
+      --border-strong: #c5cec4;
+      --ink: #16211c;
+      --ink-muted: #4f5e56;
+      --ink-subtle: #6e7d75;
+      --brand: #0d5c46;
+      --brand-hover: #094534;
+      --brand-tint: #e8f4ef;
+      --brand-border: #b6d9cb;
+      --danger: #b42318;
+      --danger-bg: #fef3f2;
+      --danger-border: #fecdca;
+      --warn: #b54708;
+      --warn-bg: #fffaeb;
+      --warn-border: #fedf89;
+      --ok: #067647;
+      --ok-bg: #ecfdf3;
+      --ok-border: #abefc6;
+      --radius: 12px;
+      --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    .wrap {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding: 20px 18px 56px;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: var(--brand);
+      color: #fff;
+      display: grid;
+      place-items: center;
+    }
+
+    .brand-name { font-weight: 700; font-size: 16px; letter-spacing: -0.02em; }
+    .brand-tag { font-size: 12px; color: var(--ink-subtle); }
+
+    .hero {
+      background: linear-gradient(135deg, #10392d 0%, #0d5c46 65%, #147458 100%);
+      color: #fff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .hero h1 {
+      margin: 0 0 6px;
+      font-size: clamp(21px, 3vw, 28px);
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      margin: 0;
+      max-width: 680px;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 14.5px;
+    }
+
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; }
+    .hero-pill {
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    button, .btn {
+      font-family: inherit;
+      font-size: 13.5px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      padding: 8px 13px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    button:hover { background: var(--surface-soft); border-color: #9aa89e; }
+    .btn-primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-hover); border-color: var(--brand-hover); }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 20px;
+      margin-bottom: 16px;
+    }
+
+    .card-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .card-title { margin: 0; font-size: 16px; font-weight: 700; }
+    .card-sub { margin: 2px 0 0; font-size: 13px; color: var(--ink-subtle); }
+
+    .dropzone {
+      border: 2px dashed var(--brand-border);
+      background: var(--brand-tint);
+      border-radius: 12px;
+      padding: 22px 18px;
+      text-align: center;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--brand);
+      background: #d8eee4;
+    }
+
+    .dropzone p { margin: 0 0 12px; color: #194538; font-size: 14px; }
+    .drop-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 15px 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 11.5px; font-weight: 700; color: var(--ink-subtle); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi-value { font-size: 25px; font-weight: 800; margin: 4px 0 2px; font-variant-numeric: tabular-nums; }
+    .kpi-value.brand { color: var(--brand); }
+    .kpi-value.warn { color: var(--warn); }
+    .kpi-value.danger { color: var(--danger); }
+    .kpi-note { font-size: 12.5px; color: var(--ink-muted); }
+
+    .fix-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      gap: 12px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+    }
+
+    .fix-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="number"], select {
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 7px 9px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .map-item {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+
+    .map-item label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+
+    .map-item select { width: 100%; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th {
+      text-align: left;
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--ink-subtle);
+      padding: 8px 8px 10px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+    td {
+      padding: 8px;
+      border-bottom: 1px solid #eef1ed;
+      font-size: 13.5px;
+      vertical-align: middle;
+    }
+    tbody tr:last-child td { border-bottom: none; }
+    .num { text-align: right; }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .badge-warn { background: var(--warn-bg); color: var(--warn); border: 1px solid var(--warn-border); }
+    .badge-danger { background: var(--danger-bg); color: var(--danger); border: 1px solid var(--danger-border); }
+
+    .issue-list { display: flex; flex-wrap: wrap; gap: 5px; }
+
+    .filter-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+    .filter-pills button.active {
+      background: var(--brand);
+      border-color: var(--brand);
+      color: #fff;
+    }
+
+    .cta-banner {
+      background: var(--brand-tint);
+      border: 1px solid var(--brand-border);
+      border-radius: var(--radius);
+      padding: 16px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .cta-banner h3 { margin: 0 0 4px; font-size: 15px; color: #0b4635; }
+    .cta-banner p { margin: 0; font-size: 13.5px; color: #264d40; max-width: 720px; }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #16211c;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 9px;
+      font-size: 13.5px;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (max-width: 860px) {
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .map-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "KitLedger Free Stocky CSV Pre-Flight Checker & BOM Migration Cleaner",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Does this Stocky CSV checker upload my Shopify inventory data to a server?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "No. Everything runs 100% locally in your browser with zero login or cloud upload, so your supplier SKUs, costs, and stock counts stay private on your device."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What does the pre-flight check catch before migrating off Stocky?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "It flags missing SKUs, negative or blank stock quantities, duplicate variants, and unmapped component units so your Bill of Materials import into KitLedger or Shopify stays clean."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner">
+<meta name="twitter:description" content="Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#0B1F1A">
+  <meta property="og:image" content="https://ndabney562.github.io/kitledger-stocky-checker/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="KitLedger — Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner">
+  <meta name="twitter:image" content="https://ndabney562.github.io/kitledger-stocky-checker/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:site_name" content="KitLedger">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "KitLedger \u2014 Free Stocky CSV Pre-Flight Checker &amp; BOM Migration Cleaner",
+  "description": "Free, offline browser tool for Shopify makers migrating off Stocky. Upload your Stocky CSV export to auto-map columns, catch missing lead times, zero unit costs, and duplicate SKUs, and export a clean KitLedger-ready CSV.",
+  "url": "https://ndabney562.github.io/kitledger-stocky-checker/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="brand-lockup">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <polyline points="9 15 11 17 15 13"></polyline>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">KitLedger Stocky CSV Pre-Flight Checker</div>
+          <div class="brand-tag">Validate &amp; clean exported Stocky spreadsheets before importing to Shopify BOM tools</div>
+        </div>
+      </div>
+      <div>
+        <button type="button" class="btn-primary" id="exportBtn">Download Clean KitLedger CSV</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <h1>Free Stocky-to-BOM CSV Pre-Flight Checker</h1>
+        <p>Drop your exported Stocky inventory CSV to auto-map headers, flag missing supplier lead times, zero unit costs, negative on-hand counts, and duplicate SKUs, apply 1-click fixes, and export a clean CSV—100% locally in your browser.</p>
+      </div>
+      <div class="pill-row">
+        <span class="hero-pill">100% Private (Local)</span>
+        <span class="hero-pill">Zero Login</span>
+        <span class="hero-pill">RFC-4180 CSV</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="dropzone" id="dropzone">
+        <p><strong>Drop your Stocky / Shopify Inventory CSV here</strong> — nothing is uploaded to any server.</p>
+        <div class="drop-actions">
+          <input type="file" id="fileInput" accept=".csv,text/csv" style="display:none">
+          <button type="button" class="btn-primary" id="uploadBtn">Choose CSV File</button>
+          <button type="button" id="loadSampleBtn">Load Sample Stocky Export (with errors)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="kpi-grid">
+      <div class="kpi">
+        <div class="kpi-label">Rows Parsed</div>
+        <div class="kpi-value brand" id="kpiRows">0</div>
+        <div class="kpi-note" id="kpiFileNote">Sample Stocky export loaded</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Ready Rows</div>
+        <div class="kpi-value brand" id="kpiReady">0</div>
+        <div class="kpi-note">Clean &amp; import-ready</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Rows Needing Fixes</div>
+        <div class="kpi-value danger" id="kpiIssues">0</div>
+        <div class="kpi-note" id="kpiIssueBreakdown">Missing lead time, cost, or SKU</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Total Stock Value</div>
+        <div class="kpi-value" id="kpiValue">$0.00</div>
+        <div class="kpi-note">Sum of positive on-hand × unit cost</div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">1. Auto-Mapped Stocky Columns</h2>
+          <p class="card-sub">Adjust any column mapping if your export uses custom headers.</p>
+        </div>
+      </div>
+      <div class="map-grid" id="mapGrid"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h2 class="card-title">2. One-Click Migration Cleanup</h2>
+          <p class="card-sub">Fill blank Stocky lead times, clamp negative stock to zero, and deduplicate SKUs before export.</p>
+        </div>
+      </div>
+      <div class="fix-bar">
+        <div class="fix-field">
+          <label for="defaultLead">Default Lead Time (days) for blank rows</label>
+          <input type="number" id="defaultLead" min="1" step="1" value="7">
+        </div>
+        <div class="fix-field">
+          <label for="defaultReorder">Default Reorder Point for blank rows</label>
+          <input type="number" id="defaultReorder" min="0" step="1" value="25">
+        </div>
+        <button type="button" class="btn-primary" id="applyFixesBtn">Apply Bulk Fixes to All Rows</button>
+        <button type="button" id="dedupeBtn">Merge Duplicate SKUs</button>
+      </div>
+
+      <div class="card-head" style="margin-top:8px;">
+        <div class="filter-pills" id="filterPills">
+          <button type="button" class="active" data-filter="all">All Rows</button>
+          <button type="button" data-filter="issues">Issues Only</button>
+          <button type="button" data-filter="ready">Clean Only</button>
+        </div>
+        <button type="button" class="btn-primary" id="exportBtnBottom">Download Clean KitLedger CSV</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>SKU</th>
+              <th>Material / Item Name</th>
+              <th>Supplier</th>
+              <th class="num">On-Hand</th>
+              <th class="num">Unit Cost</th>
+              <th class="num">Lead (d)</th>
+              <th class="num">Reorder Pt</th>
+              <th>Pre-Flight Status</th>
+            </tr>
+          </thead>
+          <tbody id="previewBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="cta-banner">
+      <div>
+        <h3>Ready to auto-deduct raw materials on every Shopify order?</h3>
+        <p>Import this cleaned CSV straight into <strong>KitLedger: Raw Materials BOM</strong> (Shopify Admin) to link SKUs to raw-material recipes, track real-time Max Buildable capacity, and catch reorders before you stock out—14-day free trial, starting at $29/mo.</p>
+      </div>
+      <a class="btn btn-primary" href="https://ndabney562.github.io/kitledger-bom-calculator/" target="_blank" rel="noopener">Open Free BOM Calculator →</a>
+    </section>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      const SAMPLE_CSV = [
+        "SKU,Title,Vendor,Stock,Cost Price,Lead Time (Days),Reorder Point",
+        "WAX-SOY-464,Golden Brands 464 Soy Wax (oz),CandleScience,320,0.22,5,220",
+        "JAR-AMB-8OZ,8 oz Amber Straight-Sided Jar,CandleScience,35,1.45,,40",
+        "WICK-CD12,CD 12 Cotton Wick,Lone Star Candle,150,0.18,4,25",
+        "FO-LAV-16,Lavender Essential Fragrance Oil (oz),Bramble Berry,12,0,,16",
+        "JAR-AMB-8OZ,8 oz Amber Straight-Sided Jar (Shelf B),CandleScience,15,1.45,7,40",
+        "LID-BLK-70,Black Metal Plastisol Lid,Uline,-4,0.34,6,30",
+        ",Kraft Gift Box (Missing SKU),Uline,80,0.85,5,20"
+      ].join("\n");
+
+      const TARGET_FIELDS = [
+        { key: "sku", label: "SKU", aliases: ["sku", "variant sku", "item sku", "code"] },
+        { key: "name", label: "Material / Item Name", aliases: ["title", "name", "material", "product", "item", "description"] },
+        { key: "supplier", label: "Supplier / Vendor", aliases: ["vendor", "supplier", "brand", "manufacturer"] },
+        { key: "onHand", label: "On-Hand Quantity", aliases: ["stock", "on hand", "on_hand", "onhand", "quantity", "qty", "available"] },
+        { key: "cost", label: "Unit Cost ($)", aliases: ["cost price", "unit cost", "cost", "price", "unit_cost"] },
+        { key: "lead", label: "Supplier Lead Time (Days)", aliases: ["lead time (days)", "lead time", "lead_time", "lead days", "lead"] },
+        { key: "reorder", label: "Reorder Point", aliases: ["reorder point", "reorder_point", "reorder", "min stock", "threshold"] }
+      ];
+
+      let rawHeaders = [];
+      let rawRows = [];
+      let mapping = {};
+      let activeFilter = "all";
+      let currentFileName = "sample-stocky-export.csv";
+
+      const $ = id => document.getElementById(id);
+      let toastTimer = null;
+
+      function showToast(msg) {
+        const el = $("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
+      }
+
+      function escapeHtml(s) {
+        return String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+      }
+
+      // RFC-4180 CSV parser
+      function parseCsv(text) {
+        const rows = [];
+        let row = [];
+        let cell = "";
+        let inQuotes = false;
+        for (let i = 0; i < text.length; i++) {
+          const ch = text[i];
+          const next = text[i + 1];
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              cell += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              cell += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === ",") {
+              row.push(cell.trim());
+              cell = "";
+            } else if (ch === "\r" && next === "\n") {
+              row.push(cell.trim());
+              rows.push(row);
+              row = [];
+              cell = "";
+              i++;
+            } else if (ch === "\n" || ch === "\r") {
+              row.push(cell.trim());
+              rows.push(row);
+              row = [];
+              cell = "";
+            } else {
+              cell += ch;
+            }
+          }
+        }
+        if (cell.length || row.length) {
+          row.push(cell.trim());
+          rows.push(row);
+        }
+        return rows.filter(r => r.some(c => c !== ""));
+      }
+
+      function autoMapHeaders(headers) {
+        const norm = headers.map(h => h.toLowerCase().trim());
+        const map = {};
+        TARGET_FIELDS.forEach(tf => {
+          let found = -1;
+          for (const alias of tf.aliases) {
+            const idx = norm.indexOf(alias);
+            if (idx !== -1) { found = idx; break; }
+          }
+          if (found === -1) {
+            for (const alias of tf.aliases) {
+              const idx = norm.findIndex(h => h.includes(alias));
+              if (idx !== -1) { found = idx; break; }
+            }
+          }
+          map[tf.key] = found;
+        });
+        return map;
+      }
+
+      function getNormalizedRows() {
+        const skuCounts = {};
+        const prelim = rawRows.map((r, i) => {
+          const val = k => (mapping[k] >= 0 && mapping[k] < r.length) ? (r[mapping[k]] || "").trim() : "";
+          const sku = val("sku");
+          if (sku) skuCounts[sku.toUpperCase()] = (skuCounts[sku.toUpperCase()] || 0) + 1;
+          return {
+            rowNum: i + 1,
+            sku,
+            name: val("name"),
+            supplier: val("supplier"),
+            onHandRaw: val("onHand"),
+            costRaw: val("cost"),
+            leadRaw: val("lead"),
+            reorderRaw: val("reorder")
+          };
+        });
+
+        return prelim.map(item => {
+          const onHand = parseFloat(item.onHandRaw.replace(/[^0-9.-]/g, ""));
+          const cost = parseFloat(item.costRaw.replace(/[^0-9.-]/g, ""));
+          const lead = parseFloat(item.leadRaw.replace(/[^0-9.-]/g, ""));
+          const reorder = parseFloat(item.reorderRaw.replace(/[^0-9.-]/g, ""));
+          const issues = [];
+
+          if (!item.sku) issues.push({ level: "danger", text: "Missing SKU" });
+          else if (skuCounts[item.sku.toUpperCase()] > 1) issues.push({ level: "warn", text: "Duplicate SKU" });
+
+          if (!item.name) issues.push({ level: "danger", text: "Missing Name" });
+          if (!Number.isFinite(onHand)) issues.push({ level: "danger", text: "Invalid On-Hand" });
+          else if (onHand < 0) issues.push({ level: "danger", text: "Negative Stock" });
+
+          if (!Number.isFinite(cost) || cost <= 0) issues.push({ level: "warn", text: "Zero/Blank Cost" });
+          if (!Number.isFinite(lead) || lead <= 0) issues.push({ level: "warn", text: "Blank Lead Time" });
+          if (!Number.isFinite(reorder)) issues.push({ level: "warn", text: "Blank Reorder Pt" });
+
+          return { ...item, onHand, cost, lead, reorder, issues };
+        });
+      }
+
+      function renderMapping() {
+        const opts = ['<option value="-1">— Not Mapped —</option>']
+          .concat(rawHeaders.map((h, i) => `<option value="${i}">${escapeHtml(h)}</option>`))
+          .join("");
+        $("mapGrid").innerHTML = TARGET_FIELDS.map(tf => `
+          <div class="map-item">
+            <label for="map_${tf.key}">${escapeHtml(tf.label)}</label>
+            <select id="map_${tf.key}" data-mapkey="${tf.key}">${opts}</select>
+          </div>
+        `).join("");
+        TARGET_FIELDS.forEach(tf => {
+          const sel = $("map_" + tf.key);
+          if (sel) sel.value = String(mapping[tf.key] ?? -1);
+        });
+      }
+
+      function renderTableAndKpis() {
+        const rows = getNormalizedRows();
+        const ready = rows.filter(r => r.issues.length === 0).length;
+        const withIssues = rows.length - ready;
+        const totalVal = rows.reduce((sum, r) => {
+          if (Number.isFinite(r.onHand) && r.onHand > 0 && Number.isFinite(r.cost) && r.cost > 0) {
+            return sum + (r.onHand * r.cost);
+          }
+          return sum;
+        }, 0);
+
+        $("kpiRows").textContent = String(rows.length);
+        $("kpiFileNote").textContent = currentFileName;
+        $("kpiReady").textContent = String(ready);
+        $("kpiIssues").textContent = String(withIssues);
+        $("kpiIssues").className = "kpi-value " + (withIssues > 0 ? "danger" : "brand");
+        $("kpiValue").textContent = "$" + totalVal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+        const filtered = rows.filter(r => {
+          if (activeFilter === "issues") return r.issues.length > 0;
+          if (activeFilter === "ready") return r.issues.length === 0;
+          return true;
+        });
+
+        $("previewBody").innerHTML = filtered.map(r => {
+          const badges = r.issues.length === 0
+            ? '<span class="badge badge-ok">Ready</span>'
+            : '<div class="issue-list">' + r.issues.map(iss =>
+                `<span class="badge ${iss.level === "danger" ? "badge-danger" : "badge-warn"}">${escapeHtml(iss.text)}</span>`
+              ).join("") + "</div>";
+          return `
+            <tr>
+              <td>${r.rowNum}</td>
+              <td><strong>${escapeHtml(r.sku || "—")}</strong></td>
+              <td>${escapeHtml(r.name || "—")}</td>
+              <td>${escapeHtml(r.supplier || "—")}</td>
+              <td class="num">${Number.isFinite(r.onHand) ? r.onHand : "—"}</td>
+              <td class="num">${Number.isFinite(r.cost) ? "$" + r.cost.toFixed(2) : "—"}</td>
+              <td class="num">${Number.isFinite(r.lead) ? r.lead + "d" : "—"}</td>
+              <td class="num">${Number.isFinite(r.reorder) ? r.reorder : "—"}</td>
+              <td>${badges}</td>
+            </tr>
+          `;
+        }).join("") || '<tr><td colspan="9" style="text-align:center;color:#6e7d75;padding:20px;">No rows match this filter.</td></tr>';
+      }
+
+      function loadCsvText(text, fileName) {
+        const parsed = parseCsv(text);
+        if (parsed.length < 2) {
+          showToast("CSV needs a header row and at least 1 data row");
+          return;
+        }
+        rawHeaders = parsed[0];
+        rawRows = parsed.slice(1).map(r => {
+          const copy = r.slice();
+          while (copy.length < rawHeaders.length) copy.push("");
+          return copy;
+        });
+        currentFileName = fileName;
+        mapping = autoMapHeaders(rawHeaders);
+        renderMapping();
+        renderTableAndKpis();
+      }
+
+      function applyBulkFixes() {
+        const defLead = String(Math.max(1, parseInt($("defaultLead").value, 10) || 7));
+        const defReorder = String(Math.max(0, parseInt($("defaultReorder").value, 10) || 25));
+        let fixedCount = 0;
+
+        rawRows = rawRows.map((r, idx) => {
+          const row = r.slice();
+          if (mapping.sku >= 0 && !row[mapping.sku].trim()) {
+            row[mapping.sku] = "AUTO-SKU-" + String(idx + 1).padStart(3, "0");
+            fixedCount++;
+          }
+          if (mapping.onHand >= 0) {
+            const v = parseFloat((row[mapping.onHand] || "").replace(/[^0-9.-]/g, ""));
+            if (!Number.isFinite(v) || v < 0) {
+              row[mapping.onHand] = "0";
+              fixedCount++;
+            }
+          }
+          if (mapping.lead >= 0) {
+            const v = parseFloat((row[mapping.lead] || "").replace(/[^0-9.-]/g, ""));
+            if (!Number.isFinite(v) || v <= 0) {
+              row[mapping.lead] = defLead;
+              fixedCount++;
+            }
+          }
+          if (mapping.reorder >= 0) {
+            const v = parseFloat((row[mapping.reorder] || "").replace(/[^0-9.-]/g, ""));
+            if (!Number.isFinite(v)) {
+              row[mapping.reorder] = defReorder;
+              fixedCount++;
+            }
+          }
+          return row;
+        });
+
+        renderTableAndKpis();
+        showToast(fixedCount > 0 ? `Applied ${fixedCount} automatic fixes` : "No blank or negative fields to fix");
+      }
+
+      function mergeDuplicates() {
+        if (mapping.sku < 0) {
+          showToast("Map the SKU column first");
+          return;
+        }
+        const seen = new Map();
+        const merged = [];
+        let merges = 0;
+
+        rawRows.forEach(r => {
+          const sku = (r[mapping.sku] || "").trim().toUpperCase();
+          if (!sku || !seen.has(sku)) {
+            const copy = r.slice();
+            if (sku) seen.set(sku, copy);
+            merged.push(copy);
+          } else {
+            const existing = seen.get(sku);
+            r.forEach((v, i) => { if (!String(existing[i] || "").trim() && i !== mapping.onHand) existing[i] = v; });
+            if (mapping.onHand >= 0) {
+              const a = parseFloat(String(existing[mapping.onHand]).replace(/[^0-9.-]/g, "")) || 0;
+              const b = parseFloat(String(r[mapping.onHand]).replace(/[^0-9.-]/g, "")) || 0;
+              existing[mapping.onHand] = String(Math.max(0, a) + Math.max(0, b));
+            }
+            merges++;
+          }
+        });
+
+        rawRows = merged;
+        renderTableAndKpis();
+        showToast(merges > 0 ? `Merged ${merges} duplicate SKU row(s)` : "No duplicate SKUs found");
+      }
+
+      function csvEscape(v) {
+        const s = String(v == null ? "" : v);
+        return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+      }
+
+      function exportCleanCsv() {
+        const rows = getNormalizedRows();
+        const headers = ["SKU", "Material Name", "Supplier", "On-Hand", "Unit Cost", "Supplier Lead Days", "Reorder Point"];
+        const lines = [headers.map(csvEscape).join(",")];
+        rows.forEach(r => {
+          lines.push([
+            r.sku,
+            r.name,
+            r.supplier,
+            Number.isFinite(r.onHand) ? r.onHand : "",
+            Number.isFinite(r.cost) ? r.cost.toFixed(2) : "",
+            Number.isFinite(r.lead) ? r.lead : "",
+            Number.isFinite(r.reorder) ? r.reorder : ""
+          ].map(csvEscape).join(","));
+        });
+        const blob = new Blob([lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "kitledger-ready-import.csv";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        const open = rows.filter(r => r.issues.length > 0).length;
+        showToast(open
+          ? `Downloaded, but ${open} ${open === 1 ? "row still has" : "rows still have"} issues to fix before importing`
+          : "Downloaded kitledger-ready-import.csv");
+      }
+
+      // Events
+      $("uploadBtn").addEventListener("click", () => $("fileInput").click());
+      $("fileInput").addEventListener("change", e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadCsvText(String(reader.result || ""), file.name);
+        reader.readAsText(file);
+      });
+
+      const dz = $("dropzone");
+      dz.addEventListener("dragover", e => { e.preventDefault(); dz.classList.add("dragover"); });
+      dz.addEventListener("dragleave", () => dz.classList.remove("dragover"));
+      dz.addEventListener("drop", e => {
+        e.preventDefault();
+        dz.classList.remove("dragover");
+        const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => loadCsvText(String(reader.result || ""), file.name);
+        reader.readAsText(file);
+      });
+
+      $("loadSampleBtn").addEventListener("click", () => {
+        loadCsvText(SAMPLE_CSV, "sample-stocky-export.csv");
+        showToast("Loaded sample Stocky export");
+      });
+
+      $("mapGrid").addEventListener("change", e => {
+        const key = e.target.dataset.mapkey;
+        if (!key) return;
+        mapping[key] = parseInt(e.target.value, 10);
+        renderTableAndKpis();
+      });
+
+      $("filterPills").addEventListener("click", e => {
+        const btn = e.target.closest("button[data-filter]");
+        if (!btn) return;
+        activeFilter = btn.dataset.filter;
+        $("filterPills").querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+        renderTableAndKpis();
+      });
+
+      $("applyFixesBtn").addEventListener("click", applyBulkFixes);
+      $("dedupeBtn").addEventListener("click", mergeDuplicates);
+      $("exportBtn").addEventListener("click", exportCleanCsv);
+      $("exportBtnBottom").addEventListener("click", exportCleanCsv);
+
+      loadCsvText(SAMPLE_CSV, "sample-stocky-export.csv");
+    })();
+  </script>
+
+  <section aria-label="Frequently Asked Questions" style="max-width:1040px;margin:24px auto 0;padding:0 16px;">
+    <h2 style="font-size:1.05rem;margin:0 0 12px;">Frequently Asked Questions</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;"><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">Does this Stocky CSV checker upload my Shopify inventory data to a server?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">No. Everything runs 100% locally in your browser with zero login or cloud upload, so your supplier SKUs, costs, and stock counts stay private on your device.</p></div><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">What does the pre-flight check catch before migrating off Stocky?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">It flags missing SKUs, negative or blank stock quantities, duplicate variants, and unmapped component units so your Bill of Materials import into KitLedger or Shopify stays clean.</p></div></div>
+  </section>
+
+    <section style="margin:20px 0;padding:18px 20px;border-radius:12px;background:#e8f4ef;border:1px solid #b6d9cb;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;">
+      <div>
+        <h3 style="margin:0 0 4px;font-size:15.5px;color:#0b4635;">Automate BOM deductions &amp; reorder POs inside Shopify</h3>
+        <p style="margin:0;font-size:13.5px;color:#264d40;">KitLedger syncs live Shopify orders directly to raw-material stock and flags supplier reorders before you stock out (14-day free trial).</p>
+      </div>
+      <span style="display:inline-flex;align-items:center;border:1.5px solid #0d5c46;color:#0d5c46;font-weight:700;font-size:13.5px;padding:10px 16px;border-radius:9px;">Coming soon to the Shopify App Store</span>
+    </section>
+</body>
+</html>
