@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>2027 Freelancer 1099-NEC Self-Employment &amp; Quarterly Tax Calculator</title>
+<meta name="description" content="Free 2027 1099-NEC quarterly estimated tax calculator using the verified $192,300 Social Security wage base, 15.3% SE tax formula."/>
+<style>
+:root{--bg:#0f172a;--card:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--ind:#818cf8;--em:#10b981;}
+*{box-sizing:border-box;margin:0;padding:0;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:20px 16px 48px;line-height:1.5;}
+.w{max-width:820px;margin:0 auto;}.badge{display:inline-block;background:#4f46e5;color:#fff;font-size:12px;font-weight:700;padding:4px 10px;border-radius:6px;margin-bottom:10px;}
+h1{font-size:clamp(1.6rem,4vw,2.2rem);margin-bottom:8px;}.sub{color:var(--mut);margin-bottom:20px;font-size:.95rem;}
+.card{background:var(--card);border:1px solid var(--bdr);border-radius:14px;padding:20px;margin-bottom:18px;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;margin-bottom:16px;}
+label{display:block;font-size:.82rem;color:var(--mut);font-weight:600;margin-bottom:5px;}
+input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr);background:var(--bg);color:var(--txt);font-size:1rem;}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;}
+.kpi{background:var(--bg);border:1px solid var(--bdr);border-radius:10px;padding:14px;}.kpi .l{font-size:.76rem;color:var(--mut);text-transform:uppercase;}.kpi .v{font-size:1.45rem;font-weight:800;color:var(--em);margin-top:4px;}
+.cta{background:var(--card);border:1.5px solid var(--em);border-radius:14px;padding:20px;margin-top:20px;}
+.btn{display:inline-block;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:700;margin-right:10px;margin-top:10px;}
+.bp{background:var(--em);color:#052e16;}.bs{background:var(--bg);color:var(--txt);border:1px solid var(--bdr);}
+.disc{margin-top:16px;font-size:.78rem;color:#64748b;}
+</style></head><body><div class="w">
+<span class="badge">2027 Schedule SE ($192,300 Wage Base)</span>
+<h1>2027 Freelancer &amp; 1099-NEC Quarterly Tax Calculator</h1>
+<p class="sub">Estimate your 2027 Self-Employment Tax (15.3% on 92.35% net profit) and quarterly Form 1040-ES set-aside—100% client-side, zero login.</p>
+<div class="card"><div class="grid">
+<div><label>Est. 2027 Gross 1099-NEC Income ($)</label><input id="inc" type="number" value="85000" oninput="calc()"/></div>
+<div><label>Est. Schedule C Expenses + Mileage ($)</label><input id="exp" type="number" value="15000" oninput="calc()"/></div>
+<div><label>Est. Marginal Federal Income Tax Rate (%)</label><input id="rate" type="number" value="22" oninput="calc()"/></div>
+</div><div class="kpis">
+<div class="kpi"><div class="l">Net Schedule C Profit</div><div class="v" id="net">$70,000</div></div>
+<div class="kpi"><div class="l">2027 SE Tax (15.3%)</div><div class="v" id="se">$9,891</div></div>
+<div class="kpi"><div class="l">Est. Quarterly 1040-ES</div><div class="v" id="qtr">$6,024</div></div>
+</div></div>
+<p class="disc">Informational estimator only; not affiliated with the IRS. Consult a CPA for individualized tax filing advice.</p>
+</div><script>
+function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
+function calc(){
+  const inc=Math.max(0,+document.getElementById('inc').value||0);
+  const exp=Math.max(0,+document.getElementById('exp').value||0);
+  const r=Math.max(0,+document.getElementById('rate').value||0)/100;
+  const net=Math.max(0,inc-exp);
+  const seBase=net*0.9235;
+  const se=Math.min(seBase,192300)*0.124 + seBase*0.029;
+  const fed=Math.max(0,net-(se*0.5))*r;
+  document.getElementById('net').textContent=fmt(net);
+  document.getElementById('se').textContent=fmt(se);
+  document.getElementById('qtr').textContent=fmt((se+fed)/4);
+}
+calc();
+</script></body></html>

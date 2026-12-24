@@ -17,3 +17,6 @@ The portfolio website: a tour of the apps, games and tools built here.
   - `#case-study/hive-ecosystem` — HiveMind AI: one app, two shared packages (`HiveDesign` and `HiveKit`).
   - `#case-study/world-simulator` — Continuous-scale Rust/WASM 3D + `LocalTripo3D` Blender asset pipeline.
 - **Filterable Engineering Index:** Search and filter across all personal & engineering builds.
+
+## Small sites in this repo
+Each folder with an `index.html` is its own page at `ndabney562.github.io/<folder>/`: the free tools, the weighted-plush guide, and the HiveMind AI and DueCheck information and privacy pages. Edit the folder here; the old one-page repos are private archives. Keep folder names: apps and sign-in approvals use these addresses.

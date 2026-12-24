@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2027 Owner-Operator UCR, DOT Per-Diem &amp; MCS-150 Calculator (Free)</title>
+  <meta name="description" content="Free 2027 trucking tax &amp; compliance calculator: compute IRS Notice 2026-60 $80/day DOT per-diem (80% deduction), 2027 UCR fee brackets (49 CFR 367.50), FMCSA MCS-150 USDOT filing month/year, and 2027 IFTA dates." />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://ndabney562.github.io/owner-operator-2027-calculator/" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --amber: #f59e0b;
+      --emerald: #10b981;
+      --sky: #38bdf8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      padding: 20px 16px 48px;
+    }
+    .wrap { max-width: 860px; margin: 0 auto; }
+    .badge {
+      display: inline-block;
+      background: var(--amber);
+      color: #0f172a;
+      font-weight: 700;
+      font-size: 12px;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.2; margin-bottom: 8px; }
+    .sub { color: var(--muted); font-size: 0.96rem; margin-bottom: 22px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn.active {
+      background: var(--amber);
+      color: #0f172a;
+      border-color: var(--amber);
+    }
+    .panel {
+      display: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      margin-bottom: 20px;
+    }
+    .panel.active { display: block; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    label { display: block; font-size: 0.84rem; color: var(--muted); margin-bottom: 5px; font-weight: 600; }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .results {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-top: 14px;
+    }
+    .kpi {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .kpi .lbl { font-size: 0.78rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .val { font-size: 1.5rem; font-weight: 800; margin-top: 4px; color: var(--emerald); }
+    .kpi.amber .val { color: var(--amber); }
+    .kpi.sky .val { color: var(--sky); }
+    table { width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 0.9rem; }
+    th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+    th { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; }
+    .cta-box {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      border: 1.5px solid var(--emerald);
+      border-radius: 14px;
+      padding: 20px;
+      margin-top: 22px;
+    }
+    .cta-box h2 { font-size: 1.2rem; margin-bottom: 6px; }
+    .cta-box p { color: var(--muted); font-size: 0.92rem; margin-bottom: 14px; }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      display: inline-block;
+      padding: 11px 18px;
+      border-radius: 9px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .btn-primary { background: var(--emerald); color: #052e16; }
+    .btn-secondary { background: var(--bg); color: var(--text); border: 1px solid var(--border); }
+    .links { margin-top: 22px; font-size: 0.84rem; color: var(--muted); }
+    .links a { color: var(--sky); text-decoration: none; margin-right: 14px; }
+    .disc { margin-top: 18px; font-size: 0.78rem; color: #64748b; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <span class="badge">2027 Verified Statutory Rates</span>
+    <h1>2027 Owner-Operator UCR, DOT Per-Diem &amp; MCS-150 Calculator</h1>
+    <p class="sub">100% client-side, zero-login calculator built on IRS Notice 2026-60 ($80/$86 DOT per diem), 49 CFR 367.50 (2027 UCR fees), 49 CFR 390.19 (MCS-150), and IFTA R960.</p>
+
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('perdiem', this)">1. DOT Per-Diem (80%)</button>
+      <button class="tab-btn" onclick="showTab('ucr', this)">2. 2027 UCR Fee Bracket</button>
+      <button class="tab-btn" onclick="showTab('mcs', this)">3. MCS-150 &amp; IFTA Dates</button>
+    </div>
+
+    <!-- TAB 1: DOT PER DIEM -->
+    <div id="perdiem" class="panel active">
+      <div class="grid">
+        <div>
+          <label for="zone">Travel Zone (IRS Notice 2026-60)</label>
+          <select id="zone" onchange="calcPerDiem()">
+            <option value="80">CONUS — $80 / full day</option>
+            <option value="86">OCONUS (AK/HI/Canada) — $86 / full day</option>
+          </select>
+        </div>
+        <div>
+          <label for="fullDays">Full Days Away from Tax Home</label>
+          <input id="fullDays" type="number" min="0" max="365" value="210" oninput="calcPerDiem()" />
+        </div>
+        <div>
+          <label for="partialDays">Partial Days (Departure / Return @ 75%)</label>
+          <input id="partialDays" type="number" min="0" max="365" value="70" oninput="calcPerDiem()" />
+        </div>
+        <div>
+          <label for="taxRate">Est. Combined Tax Rate (Income + SE %)</label>
+          <input id="taxRate" type="number" min="10" max="50" value="30" oninput="calcPerDiem()" />
+        </div>
+      </div>
+      <div class="results">
+        <div class="kpi"><div class="lbl">Gross Per-Diem Allowance</div><div class="val" id="pdGross">$21,000</div></div>
+        <div class="kpi"><div class="lbl">80% DOT Deduction (Sched C 24b)</div><div class="val" id="pdDed">$16,800</div></div>
+        <div class="kpi amber"><div class="lbl">Est. Federal Tax Saved</div><div class="val" id="pdSave">$5,040</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 2: 2027 UCR -->
+    <div id="ucr" class="panel">
+      <div class="grid">
+        <div>
+          <label for="entityType">Entity Type</label>
+          <select id="entityType" onchange="calcUcr()">
+            <option value="carrier">Motor Carrier / Freight Forwarder</option>
+            <option value="broker">Broker / Leasing Company (No Vehicles)</option>
+          </select>
+        </div>
+        <div>
+          <label for="powerUnits">Countable Power Units (Trailers Do NOT Count)</label>
+          <input id="powerUnits" type="number" min="0" max="5000" value="1" oninput="calcUcr()" />
+        </div>
+      </div>
+      <div class="results">
+        <div class="kpi amber"><div class="lbl">2027 UCR Fee (Due Dec 31, 2026)</div><div class="val" id="ucr2027">$55</div></div>
+        <div class="kpi sky"><div class="lbl">2026 Prior Fee</div><div class="val" id="ucr2026">$46</div></div>
+        <div class="kpi"><div class="lbl">YoY Increase (49 CFR 367.50)</div><div class="val" id="ucrDiff">+$9</div></div>
+      </div>
+    </div>
+
+    <!-- TAB 3: MCS-150 & IFTA -->
+    <div id="mcs" class="panel">
+      <div class="grid">
+        <div>
+          <label for="usdot">Enter Your USDOT Number</label>
+          <input id="usdot" type="text" inputmode="numeric" value="3456712" oninput="calcMcs()" placeholder="e.g. 3456712" />
+        </div>
+      </div>
+      <div class="results">
+        <div class="kpi sky"><div class="lbl">MCS-150 Filing Month</div><div class="val" id="mcsMonth">February</div></div>
+        <div class="kpi amber"><div class="lbl">Filing Year Schedule</div><div class="val" id="mcsYear">Odd Years (2027)</div></div>
+      </div>
+      <table>
+        <thead><tr><th>2027 Filing</th><th>Official Due Date</th><th>Rule Note</th></tr></thead>
+        <tbody>
+          <tr><td>Q4 2026 IFTA Return</td><td>Monday, Feb 1, 2027</td><td>Jan 31 is Sunday (R960.100)</td></tr>
+          <tr><td>Q1 2027 IFTA Return</td><td>Friday, Apr 30, 2027</td><td>Jan–Mar miles &amp; fuel</td></tr>
+          <tr><td>Q2 2027 IFTA Return</td><td>Monday, Aug 2, 2027</td><td>Jul 31 is Saturday</td></tr>
+          <tr><td>IRS Form 2290 (HVUT)</td><td>Tuesday, Aug 31, 2027</td><td>Vehicles &ge; 55,000 lbs (2027–28)</td></tr>
+          <tr><td>Q3 2027 IFTA Return</td><td>Monday, Nov 1, 2027</td><td>Oct 31 is Sunday</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+
+    <div class="links">
+      Related free 2027 tools:
+      <a href="https://ndabney562.github.io/dotdue-usdot-calculator/" target="_blank" rel="noopener">CarrierDue USDOT Deadline Tool</a>
+      <a href="https://ndabney562.github.io/seller-1099k-tax-calculator-2027/" target="_blank" rel="noopener">2027 1099-K Tax Calculator</a>
+      <a href="https://ndabney562.github.io/quarterdue-tax-calculator/" target="_blank" rel="noopener">2027 Quarterly 1040-ES Calculator</a>
+    </div>
+    <p class="disc">Independent calculator for educational and bookkeeping planning only. Not affiliated with FMCSA, USDOT, UCR Plan, IFTA, Inc., or the IRS. Not tax or legal advice.</p>
+  </div>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(id).classList.add('active');
+      btn.classList.add('active');
+    }
+    function fmt(n) { return '$' + Math.round(n).toLocaleString('en-US'); }
+    function calcPerDiem() {
+      const rate = parseFloat(document.getElementById('zone').value) || 80;
+      const full = Math.max(0, parseFloat(document.getElementById('fullDays').value) || 0);
+      const part = Math.max(0, parseFloat(document.getElementById('partialDays').value) || 0);
+      const tax = Math.max(0, parseFloat(document.getElementById('taxRate').value) || 0) / 100;
+      const gross = full * rate + part * rate * 0.75;
+      const ded = gross * 0.80;
+      document.getElementById('pdGross').textContent = fmt(gross);
+      document.getElementById('pdDed').textContent = fmt(ded);
+      document.getElementById('pdSave').textContent = fmt(ded * tax);
+    }
+    function calcUcr() {
+      const type = document.getElementById('entityType').value;
+      const u = Math.max(0, parseInt(document.getElementById('powerUnits').value, 10) || 0);
+      let f26 = 46, f27 = 55;
+      if (type === 'carrier') {
+        if (u <= 2) { f26 = 46; f27 = 55; }
+        else if (u <= 5) { f26 = 138; f27 = 167; }
+        else if (u <= 20) { f26 = 276; f27 = 333; }
+        else if (u <= 100) { f26 = 963; f27 = 1163; }
+        else if (u <= 1000) { f26 = 4592; f27 = 5548; }
+        else { f26 = 44836; f27 = 54165; }
+      }
+      document.getElementById('ucr2027').textContent = fmt(f27);
+      document.getElementById('ucr2026').textContent = fmt(f26);
+      document.getElementById('ucrDiff').textContent = '+' + fmt(f27 - f26);
+    }
+    function calcMcs() {
+      const digits = (document.getElementById('usdot').value || '').replace(/\D/g, '');
+      const months = ['October','January','February','March','April','May','June','July','August','September'];
+      if (!digits.length) {
+        document.getElementById('mcsMonth').textContent = 'Enter USDOT';
+        document.getElementById('mcsYear').textContent = '—';
+        return;
+      }
+      const last = parseInt(digits[digits.length - 1], 10);
+      const secondLast = digits.length >= 2 ? parseInt(digits[digits.length - 2], 10) : 0;
+      document.getElementById('mcsMonth').textContent = months[last];
+      document.getElementById('mcsYear').textContent = (secondLast % 2 === 1) ? 'Odd Years (2027, 2029)' : 'Even Years (2028, 2030)';
+    }
+    calcPerDiem(); calcUcr(); calcMcs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp; Form 2290 Deadline Calculator (2026–2027)</title>
+  <meta name="description" content="Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export." />
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp;amp; Form 2290 Deadline Calculator (2026–2027)">
+  <meta property="og:description" content="Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export.">
+  <meta property="og:url" content="https://ndabney562.github.io/dotdue-usdot-calculator/">
+  <link rel="canonical" href="https://ndabney562.github.io/dotdue-usdot-calculator/" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "CarrierDue USDOT MCS-150, IFTA & Form 2290 Calculator",
+    "url": "https://ndabney562.github.io/dotdue-usdot-calculator/",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Any",
+    "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+    "description": "Free offline calculator for US motor carriers and owner-operators covering FMCSA MCS-150, UCR, IRS Form 2290 HVUT, IFTA quarterly returns, Annual DOT Inspection, and DOT Medical Certificates."
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --red: #b91c1c;
+      --red-bg: #fef2f2;
+      --amber: #b45309;
+      --amber-bg: #fffbeb;
+      --green: #15803d;
+      --green-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 28px 18px 64px; }
+    header { margin-bottom: 22px; }
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(24px, 4vw, 34px); letter-spacing: -0.02em; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 15px; max-width: 68ch; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .controls {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+    label { display: block; font-size: 13px; font-weight: 600; color: var(--muted); margin-bottom: 6px; }
+    input[type="text"], input[type="date"], select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+      padding: 10px 0;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-weight: 600;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .deadline-list { display: grid; gap: 12px; }
+    .deadline-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .deadline-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .deadline-title { font-weight: 700; font-size: 16px; }
+    .badge {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.red { background: var(--red-bg); color: var(--red); }
+    .badge.amber { background: var(--amber-bg); color: var(--amber); }
+    .badge.green { background: var(--green-bg); color: var(--green); }
+    .due-date { font-size: 15px; font-weight: 600; color: var(--ink); }
+    .meta { font-size: 14px; color: var(--muted); }
+    .penalty { font-size: 13px; color: var(--red); }
+    .citation { font-size: 13px; font-weight: 600; color: var(--accent); text-decoration: none; }
+    .citation:hover { text-decoration: underline; }
+    .callout {
+      background: var(--accent-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 14px;
+      padding: 18px 20px;
+      margin-top: 24px;
+    }
+    .callout h2 { margin: 0 0 4px; font-size: 17px; }
+    .callout p { margin: 0; font-size: 14px; color: var(--muted); }
+    footer {
+      margin-top: 36px;
+      font-size: 12px;
+      color: var(--muted);
+      border-top: 1px solid var(--border);
+      padding-top: 16px;
+    }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CarrierDue Free USDOT MCS-150, IFTA, UCR & Form 2290 Deadline Calculator",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "How does my USDOT number determine my FMCSA MCS-150 biennial update month and year?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "The last digit of your USDOT number sets your filing month (1 = January through 0 = October), and the second-to-last digit sets whether you file in odd or even calendar years."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Which federal trucking deadlines does CarrierDue track?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CarrierDue tracks FMCSA MCS-150 biennial updates, quarterly IFTA fuel tax filings, annual UCR registration, and IRS Form 2290 Heavy Highway Vehicle Use Tax deadlines offline with no account needed."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp; Form 2290 Deadline Calculator (2026–2027)">
+<meta name="twitter:description" content="Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#1C1917">
+  <meta property="og:image" content="https://ndabney562.github.io/dotdue-usdot-calculator/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CarrierDue — Free USDOT MCS-150, IFTA, UCR &amp;amp; Form 2290 Deadline Calculator (2026–2027)">
+  <meta name="twitter:image" content="https://ndabney562.github.io/dotdue-usdot-calculator/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:site_name" content="CarrierDue">
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <span class="eyebrow">100% Client-Side &bull; Zero Sign-Up &bull; Verified FMCSA / IRS Rules</span>
+      <h1>CarrierDue: USDOT MCS-150, IFTA &amp; Form 2290 Deadline Calculator</h1>
+      <p class="subtitle">Enter your USDOT number to decode your exact FMCSA MCS-150 biennial filing month and year parity, plus UCR, IRS Form 2290 HVUT, IFTA quarterly weekend rollovers, Annual DOT Inspection, and Medical Card dates.</p>
+    </header>
+
+    <div class="card">
+      <div class="controls">
+        <div>
+          <label for="usdot">USDOT Number (2+ digits)</label>
+          <input type="text" id="usdot" value="394810" inputmode="numeric" oninput="render()" />
+        </div>
+        <div>
+          <label for="firstUseMonth">Form 2290 First-Use Month (55,000+ lbs)</label>
+          <select id="firstUseMonth" onchange="render()"></select>
+        </div>
+        <div>
+          <label for="lastInsp">Last Annual DOT Inspection (Optional)</label>
+          <input type="date" id="lastInsp" onchange="render()" />
+        </div>
+        <div>
+          <label for="medExp">DOT Medical Card Expiration (Optional)</label>
+          <input type="date" id="medExp" onchange="render()" />
+        </div>
+        <div class="checkbox-row">
+          <input type="checkbox" id="iftaToggle" checked onchange="render()" />
+          <label for="iftaToggle" style="margin:0; color:var(--ink);">Interstate Carrier (IFTA Quarterly)</label>
+        </div>
+        <div>
+          <button class="btn" onclick="downloadICS()">Download .ics Calendar (30d &amp; 7d Alerts)</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="results" class="deadline-list"></div>
+
+    <div class="callout">
+      <h2>Paying quarterly estimated taxes too?</h2>
+      <p>Running an LLC? Try our free <a href="https://ndabney562.github.io/quarterdue-tax-calculator/" class="citation">QuarterDue Tax &amp; US LLC Calculator</a>.</p>
+    </div>
+
+    
+  <section aria-label="Frequently Asked Questions" style="max-width:1040px;margin:24px auto 0;padding:0 16px;">
+    <h2 style="font-size:1.05rem;margin:0 0 12px;">Frequently Asked Questions</h2>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;"><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">How does my USDOT number determine my FMCSA MCS-150 biennial update month and year?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">The last digit of your USDOT number sets your filing month (1 = January through 0 = October), and the second-to-last digit sets whether you file in odd or even calendar years.</p></div><div style="background:rgba(128,128,128,0.08);border:1px solid rgba(128,128,128,0.22);border-radius:12px;padding:14px 16px;"><h3 style="margin:0 0 6px;font-size:0.95rem;">Which federal trucking deadlines does CarrierDue track?</h3><p style="margin:0;font-size:0.86rem;opacity:0.85;line-height:1.5;">CarrierDue tracks FMCSA MCS-150 biennial updates, quarterly IFTA fuel tax filings, annual UCR registration, and IRS Form 2290 Heavy Highway Vehicle Use Tax deadlines offline with no account needed.</p></div></div>
+  </section>
+  <footer>
+      Federal compliance schedules verified December 2026 against 49 CFR 390.19 / 390.19T (FMCSA), plan.ucr.gov, IRS Form 2290, IFTA, 49 CFR 396.17, and 49 CFR 391.45 (eCFR). Informational calendar tool only — verify final filing windows on official government portals.
+    </footer>
+  </div>
+
+  <script>
+    const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+    function utcDate(y, m, d) { return new Date(Date.UTC(y, m - 1, d)); }
+    function lastDay(y, m) { return new Date(Date.UTC(y, m, 0)); }
+    function rollWeekend(d) {
+      const wd = d.getUTCDay();
+      if (wd === 6) return new Date(d.getTime() + 2 * 86400000);
+      if (wd === 0) return new Date(d.getTime() + 1 * 86400000);
+      return d;
+    }
+    function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
+    function fmtDate(d) {
+      return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
+    }
+    function yyyymmdd(d) {
+      return `${d.getUTCFullYear()}${String(d.getUTCMonth() + 1).padStart(2, "0")}${String(d.getUTCDate()).padStart(2, "0")}`;
+    }
+    function badgeClass(days) {
+      if (days <= 14) return "red";
+      if (days <= 45) return "amber";
+      return "green";
+    }
+
+    let currentDeadlines = [];
+
+    function computeDeadlines() {
+      const now = new Date();
+      const today = utcDate(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
+      const refYear = today.getUTCFullYear();
+      const digits = (document.getElementById("usdot").value || "").replace(/\D/g, "");
+      const list = [];
+
+      if (digits.length >= 2) {
+        const last = Number(digits[digits.length - 1]);
+        const prev = Number(digits[digits.length - 2]);
+        const filingMonth = last === 0 ? 10 : last;
+        const requiresOdd = prev % 2 === 1;
+        let cy = refYear;
+        if ((cy % 2 === 1) !== requiresOdd) cy += 1;
+        let due = lastDay(cy, filingMonth);
+        if (due < today) { cy += 2; due = lastDay(cy, filingMonth); }
+        list.push({
+          id: `mcs150-${cy}-${filingMonth}`,
+          title: `Form MCS-150 Biennial Update (${cy})`,
+          due,
+          summary: `USDOT ending in ${prev}${last}: file by the last day of ${MONTHS[filingMonth - 1]} every ${requiresOdd ? "odd-numbered" : "even-numbered"} year (49 CFR 390.19).`,
+          penalty: "USDOT deactivation and civil penalties up to $1,584/day ($15,846 cap, 49 CFR Part 386 App. B).",
+          label: "FMCSA Form MCS-150 Schedule",
+          url: "https://www.fmcsa.dot.gov/registration/ask-fmcsa"
+        });
+      }
+
+      const dec31 = utcDate(refYear, 12, 31);
+      const ucrYear = dec31 >= today ? refYear : refYear + 1;
+      const regYear = ucrYear + 1;
+      list.push({
+        id: `ucr-${regYear}`,
+        title: `${regYear} UCR Annual Registration`,
+        due: utcDate(ucrYear, 12, 31),
+        summary: `Portal opens Oct 1; file by Dec 31 before ${regYear} roadside enforcement begins Jan 1.`,
+        penalty: "State roadside citations and out-of-service holds for unregistered interstate carriers.",
+        label: "Official UCR Registration Portal",
+        url: "https://plan.ucr.gov/"
+      });
+
+      const firstUse = Number(document.getElementById("firstUseMonth").value);
+      const dueMonth = firstUse === 12 ? 1 : firstUse + 1;
+      let f2290Year = refYear;
+      let f2290Due = rollWeekend(lastDay(f2290Year, dueMonth));
+      if (f2290Due < today) { f2290Year += 1; f2290Due = rollWeekend(lastDay(f2290Year, dueMonth)); }
+      list.push({
+        id: `form2290-${f2290Year}-${dueMonth}`,
+        title: "IRS Form 2290 (HVUT)",
+        due: f2290Due,
+        summary: `Vehicles 55,000+ lbs first used in ${MONTHS[firstUse - 1]}: due last day of ${MONTHS[dueMonth - 1]} (weekend-adjusted).`,
+        penalty: "4.5%/mo failure-to-file penalty + blocked IRP tag renewal without stamped Schedule 1.",
+        label: "IRS Form 2290 Due Dates",
+        url: "https://www.irs.gov/businesses/small-businesses-self-employed/when-form-2290-taxes-are-due"
+      });
+
+      if (document.getElementById("iftaToggle").checked) {
+        const sched = [
+          [`Q4 ${refYear - 1}`, refYear, 1, 31],
+          [`Q1 ${refYear}`, refYear, 4, 30],
+          [`Q2 ${refYear}`, refYear, 7, 31],
+          [`Q3 ${refYear}`, refYear, 10, 31],
+          [`Q4 ${refYear}`, refYear + 1, 1, 31]
+        ];
+        for (const [lbl, y, m, d] of sched) {
+          const adj = rollWeekend(utcDate(y, m, d));
+          if (adj >= today) {
+            list.push({
+              id: `ifta-${lbl.replace(/\s+/g, "-")}`,
+              title: `IFTA ${lbl} Fuel Tax Return`,
+              due: adj,
+              summary: "Quarterly returns are due Apr 30, Jul 31, Oct 31, and Jan 31 (weekend-adjusted).",
+              penalty: "Greater of $50 or 10% of tax due, plus monthly interest and license suspension.",
+              label: "Official IFTA Quarterly Schedule",
+              url: "https://www.tax.ny.gov/bus/ifta/fuel.htm"
+            });
+            break;
+          }
+        }
+      }
+
+      const lastInspVal = document.getElementById("lastInsp").value;
+      if (lastInspVal) {
+        const [y, m, d] = lastInspVal.split("-").map(Number);
+        list.push({
+          id: "dot-inspection",
+          title: "Annual DOT Periodic Inspection",
+          due: utcDate(y + 1, m, d),
+          summary: "Commercial motor vehicles must pass a periodic inspection at least once every 12 months (49 CFR 396.17).",
+          penalty: "Roadside out-of-service order and CSA Vehicle Maintenance points.",
+          label: "49 CFR 396.17 (eCFR)",
+          url: "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-396/section-396.17"
+        });
+      }
+
+      const medVal = document.getElementById("medExp").value;
+      if (medVal) {
+        const [y, m, d] = medVal.split("-").map(Number);
+        list.push({
+          id: "dot-medical",
+          title: "DOT Medical Examiner's Certificate",
+          due: utcDate(y, m, d),
+          summary: "Valid up to 24 months unless examiner specifies a shorter period (49 CFR 391.45).",
+          penalty: "Automatic CDL downgrade by state DMV and driver out-of-service violation.",
+          label: "49 CFR 391.45 (eCFR)",
+          url: "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-391/section-391.45"
+        });
+      }
+
+      list.sort((a, b) => a.due - b.due);
+      return list.map(item => ({ ...item, days: daysBetween(today, item.due) }));
+    }
+
+    function render() {
+      currentDeadlines = computeDeadlines();
+      const el = document.getElementById("results");
+      el.innerHTML = currentDeadlines.map(item => `
+        <div class="deadline-item">
+          <div class="deadline-top">
+            <div class="deadline-title">${item.title}</div>
+            <span class="badge ${badgeClass(item.days)}">${item.days >= 0 ? `${item.days} days left` : "Past Due"}</span>
+          </div>
+          <div class="due-date">Due: ${fmtDate(item.due)}</div>
+          <div class="meta">${item.summary}</div>
+          <div class="penalty"><strong>Penalty Risk:</strong> ${item.penalty}</div>
+          <a class="citation" href="${item.url}" target="_blank" rel="noopener noreferrer">Official Source: ${item.label} &rarr;</a>
+        </div>
+      `).join("");
+    }
+
+    function downloadICS() {
+      if (!currentDeadlines.length) return;
+      const lines = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//CarrierDue//FMCSA Compliance Calendar//EN", "CALSCALE:GREGORIAN", "X-WR-CALNAME:CarrierDue Compliance Deadlines"];
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      for (const ev of currentDeadlines) {
+        const next = new Date(ev.due.getTime() + 86400000);
+        lines.push(
+          "BEGIN:VEVENT",
+          `UID:${ev.id}@dotdue.app`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${yyyymmdd(ev.due)}`,
+          `DTEND;VALUE=DATE:${yyyymmdd(next)}`,
+          `SUMMARY:${ev.title}`,
+          `DESCRIPTION:${ev.summary} Penalty: ${ev.penalty} Source: ${ev.url}`,
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:30-day reminder: ${ev.title}`, "TRIGGER:-P30D", "END:VALARM",
+          "BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:7-day reminder: ${ev.title}`, "TRIGGER:-P7D", "END:VALARM",
+          "END:VEVENT"
+        );
+      }
+      lines.push("END:VCALENDAR");
+      const blob = new Blob([lines.join("\r\n") + "\r\n"], { type: "text/calendar;charset=utf-8" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "carrierdue-compliance-deadlines.ics";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    }
+
+    (function init() {
+      const sel = document.getElementById("firstUseMonth");
+      sel.innerHTML = MONTHS.map((m, i) => `<option value="${i + 1}" ${i === 6 ? "selected" : ""}>${m}${i === 6 ? " (Standard Ongoing Truck)" : ""}</option>`).join("");
+      render();
+    })();
+  </script>
+</body>
+</html>
