@@ -834,9 +834,10 @@
             merged.push(copy);
           } else {
             const existing = seen.get(sku);
+            r.forEach((v, i) => { if (!String(existing[i] || "").trim() && i !== mapping.onHand) existing[i] = v; });
             if (mapping.onHand >= 0) {
-              const a = parseFloat(existing[mapping.onHand]) || 0;
-              const b = parseFloat(r[mapping.onHand]) || 0;
+              const a = parseFloat(String(existing[mapping.onHand]).replace(/[^0-9.-]/g, "")) || 0;
+              const b = parseFloat(String(r[mapping.onHand]).replace(/[^0-9.-]/g, "")) || 0;
               existing[mapping.onHand] = String(Math.max(0, a) + Math.max(0, b));
             }
             merges++;
