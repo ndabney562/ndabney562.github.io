@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator (Free)</title>
+  <meta name="description" content="Free 2027 CFA Level I study hours, 102 Learning Modules pacing, and Practical Skills Module (PSM) deadline calculator. Updated for 2027 official topic weights (Quant 11–14%, Ethics 10–15%)." />
+  <link rel="canonical" href="https://ndabney562.github.io/cfa-2027-study-calculator/">
+  <meta property="og:title" content="CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator (Free)" />
+  <meta property="og:description" content="Calculate your weekly hours, 102-module pace, 2026-to-2027 weight shifts, and mandatory PSM deadline for the Feb, May, Aug, and Nov 2027 CFA Level I exam windows." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0b1220;
+      --card: #121b2e;
+      --card-2: #18243d;
+      --border: #253554;
+      --text: #eef2ff;
+      --muted: #9fb0d0;
+      --gold: #f5b942;
+      --blue: #4f8cff;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #152442 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 20px; font-size: 13px; color: var(--muted);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(245,185,66,0.14); color: var(--gold);
+      border: 1px solid rgba(245,185,66,0.35);
+      padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .nav-link { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border); }
+    .nav-link:hover { color: var(--text); }
+    h1 { font-size: clamp(1.7rem, 3.3vw, 2.45rem); line-height: 1.18; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 1.02rem; max-width: 780px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 350px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .card h2 { font-size: 1.08rem; margin: 0 0 14px; color: var(--text); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    select, input[type="date"], input[type="number"] {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--gold); }
+    input[type="range"] { width: 100%; accent-color: var(--gold); }
+    .range-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--gold); font-weight: 700; }
+    .toggle-row {
+      display: flex; align-items: center; gap: 10px; margin-top: 14px;
+      background: var(--card-2); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+      cursor: pointer; font-size: 13.5px;
+    }
+    .toggle-row input { width: 17px; height: 17px; accent-color: var(--gold); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .k-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi .k-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      display: inline-block; padding: 5px 11px; border-radius: 999px; font-weight: 700; font-size: 12.5px; margin-bottom: 14px;
+    }
+    .ok { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .warn { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .bad { background: rgba(239,68,68,0.16); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    td { padding: 9px 6px; border-bottom: 1px solid rgba(37,53,84,0.55); vertical-align: middle; }
+    .bar-bg { background: #0e1627; height: 8px; border-radius: 999px; overflow: hidden; min-width: 70px; }
+    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--blue), var(--gold)); border-radius: 999px; }
+    .shift-tag {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 6px; border-radius: 6px;
+      background: rgba(245,185,66,0.16); color: var(--gold); margin-left: 4px;
+    }
+    .cta-box {
+      margin-top: 22px; background: linear-gradient(135deg, #172542 0%, #10192d 100%);
+      border: 1px solid rgba(245,185,66,0.45); border-radius: 16px; padding: 22px;
+      display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+    }
+    @media (max-width: 720px) { .cta-box { grid-template-columns: 1fr; } }
+    .cta-box h3 { margin: 0 0 6px; font-size: 1.2rem; color: var(--gold); }
+    .cta-box p { margin: 0; color: var(--muted); font-size: 14px; }
+    .btn-col { display: flex; flex-direction: column; gap: 10px; min-width: 240px; }
+    .btn {
+      display: inline-block; text-align: center; text-decoration: none; font-weight: 700;
+      padding: 12px 18px; border-radius: 10px; font-size: 14.5px; transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--gold); color: #0b1220; }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--gold); }
+    .deadlines {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 18px;
+      background: rgba(79,140,255,0.08); border: 1px solid rgba(79,140,255,0.25);
+      border-radius: 12px; padding: 12px; font-size: 13px;
+    }
+    @media (max-width: 640px) { .deadlines { grid-template-columns: 1fr; } }
+    .faq { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .faq { grid-template-columns: 1fr; } }
+    .faq .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+    .faq .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "CFA Level I 2027 Study Hours & 102-LM Pacing Calculator",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Why 2026 Trackers Break in 2027",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Starting February 2027, CFA Level I expands from 93 to 102 Learning Modules. Quantitative Methods jumps to the top 11\u201314% tier (adding Financial Data Science/AI/LLMs), Ethics drops to 10\u201315% across 10 modules (GIPS retired), and Equities grows to 12 modules (Market Efficiency retired)."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "Don't Miss the Mandatory PSM Gate",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "CFA Institute requires completing one 10\u201320 hour Practical Skills Module (such as Financial Modeling or Python Programming Fundamentals) before results release\u2014otherwise your exam result is withheld or voided. Finish it 6 weeks early so your final month stays 100% focused on 180-MCQ mocks."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator (Free)">
+<meta name="twitter:description" content="Free 2027 CFA Level I study hours, 102 Learning Modules pacing, and Practical Skills Module (PSM) deadline calculator. Updated for 2027 official topic weights (Quant 11–14%, Ethics 10–15%).">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#111827">
+  <meta property="og:image" content="https://ndabney562.github.io/cfa-2027-study-calculator/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator (Free)">
+  <meta name="twitter:image" content="https://ndabney562.github.io/cfa-2027-study-calculator/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:url" content="https://ndabney562.github.io/cfa-2027-study-calculator/">
+  <meta property="og:site_name" content="2027 Exam Prep">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "CFA Level I 2027 Study Hours & 102-LM Pacing Calculator (Free)",
+  "description": "Calculate your weekly hours, 102-module pace, 2026-to-2027 weight shifts, and mandatory PSM deadline for the Feb, May, Aug, and Nov 2027 CFA Level I exam windows.",
+  "url": "https://ndabney562.github.io/cfa-2027-study-calculator/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="badge">2027 CFA Level I Syllabus • 102 Learning Modules</span>
+      <div class="nav-links"><a class="nav-link" href="../pmp-2027-study-calculator/">PMP 2027 →</a><a class="nav-link" href="../nextgen-ube-2027-study-calculator/">NextGen UBE →</a><a class="nav-link" href="../lsat-2027-study-calculator/">LSAT 2027 →</a><a class="nav-link" href="../usmle-step1-2027-study-calculator/">USMLE Step 1 →</a></div>
+    </div>
+
+    <h1>CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator</h1>
+    <p class="sub">Map your exact weekly hours, 10-topic 2027 weight allocation (including the Quantitative Methods jump to 11–14% and Ethics shift to 10–15%), and mandatory Practical Skills Module (PSM) deadline in 30 seconds.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Your 2027 Exam Window</h2>
+        <label for="windowSelect">Official 2027 Exam Sitting</label>
+        <select id="windowSelect">
+          <option value="2027-02-22" data-reg="Closed" data-sched="Closed" data-resched="Feb 11, 2027">Feb 22–28, 2027 Window</option>
+          <option value="2027-05-11" data-reg="Feb 10, 2027" data-sched="Feb 16, 2027" data-resched="Apr 30, 2027" selected>May 11–17, 2027 Window</option>
+          <option value="2027-08-15" data-reg="Apr 29, 2027 (Early: Jan 20)" data-sched="May 6, 2027" data-resched="Aug 4, 2027">Aug 15–22, 2027 Window</option>
+          <option value="2027-11-13" data-reg="Aug 3, 2027" data-sched="Aug 10, 2027" data-resched="Oct 30, 2027">Nov 13–19, 2027 Window</option>
+          <option value="custom">Custom Exam Date</option>
+        </select>
+
+        <div id="customDateWrap" style="display:none;">
+          <label for="customDate">Custom Exam Date</label>
+          <input type="date" id="customDate" value="2027-05-14" />
+        </div>
+
+        <label for="targetHours">Target Curriculum Study Hours (excl. PSM)</label>
+        <div class="range-row"><span>200 hrs</span><span id="targetHoursVal">300 hrs</span><span>450 hrs</span></div>
+        <input type="range" id="targetHours" min="200" max="450" step="10" value="300" />
+
+        <label for="weeklyHours">Realistic Weekly Study Hours</label>
+        <div class="range-row"><span>8 hrs/wk</span><span id="weeklyHoursVal">18 hrs/wk</span><span>35 hrs/wk</span></div>
+        <input type="range" id="weeklyHours" min="8" max="35" step="1" value="18" />
+
+        <label for="psmHours">Mandatory Practical Skills Module (PSM)</label>
+        <div class="range-row"><span>10 hrs</span><span id="psmHoursVal">15 hrs</span><span>20 hrs</span></div>
+        <input type="range" id="psmHours" min="10" max="20" step="1" value="15" />
+
+        <label class="toggle-row">
+          <input type="checkbox" id="retakerToggle" />
+          <span><strong>2026 Retaker Mode:</strong> Highlight 2026 → 2027 weight shifts &amp; 9 net new Learning Modules</span>
+        </label>
+      </div>
+
+      <div class="card">
+        <div id="paceStatus" class="status-pill ok">On Track</div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-label">Weeks Left</div>
+            <div class="k-val" id="weeksLeft">--</div>
+            <div class="k-sub" id="daysLeft">-- days</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Required Pace</div>
+            <div class="k-val" id="reqPace">--</div>
+            <div class="k-sub">hrs/wk (incl. PSM)</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Module Pace</div>
+            <div class="k-val" id="lmPace">--</div>
+            <div class="k-sub">of 102 LMs / week</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">PSM Target</div>
+            <div class="k-val" id="psmDate" style="font-size:1.1rem;padding-top:4px;">--</div>
+            <div class="k-sub">6 wks pre-exam gate</div>
+          </div>
+        </div>
+
+        <div class="deadlines" id="deadlineBar">
+          <div><strong>Registration Closes:</strong><br><span id="dReg">Feb 10, 2027</span></div>
+          <div><strong>Scheduling Deadline:</strong><br><span id="dSched">Feb 16, 2027</span></div>
+          <div><strong>Rescheduling Deadline:</strong><br><span id="dResched">Apr 30, 2027</span></div>
+        </div>
+
+        <h2>2. 2027 Topic Hour Allocation (All 102 Learning Modules)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>2027 Official Topic</th>
+              <th>Weight</th>
+              <th>LMs</th>
+              <th>Target Hrs</th>
+              <th>Share</th>
+            </tr>
+          </thead>
+          <tbody id="topicTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Want All 102 Learning Modules, 300-Hour Pace Math &amp; Mock Tracking Pre-Built?</h3>
+        <p>Stop wrestling with outdated 2026 93-module spreadsheets. Get the <strong>CFA Level I 2027 Command Center (Notion Free + Excel)</strong> with 5 CSV-ready databases, BA II Plus Formula Bank, 180-MCQ Mock Calibrator, and 16-Week Study Guide — or grab the free 2-page 2026→2027 Shift Checklist first.</p>
+      </div>
+      <div class="btn-col">
+        <a class="btn btn-primary" href="https://grumpster21.gumroad.com/l/cfa-l1-2027-command-center" target="_blank" rel="noopener">Get Full 2027 Command Center ($44)</a>
+        <a class="btn btn-secondary" href="https://grumpster21.gumroad.com/l/cfa-l1-2027-shift-checklist" target="_blank" rel="noopener">Download Free Shift Checklist ($0+)</a>
+      </div>
+    </div>
+
+    <div class="faq">
+      <div class="card">
+        <h3>Why 2026 Trackers Break in 2027</h3>
+        <p>Starting February 2027, CFA Level I expands from 93 to 102 Learning Modules. Quantitative Methods jumps to the top 11–14% tier (adding Financial Data Science/AI/LLMs), Ethics drops to 10–15% across 10 modules (GIPS retired), and Equities grows to 12 modules (Market Efficiency retired).</p>
+      </div>
+      <div class="card">
+        <h3>Don't Miss the Mandatory PSM Gate</h3>
+        <p>CFA Institute requires completing one 10–20 hour Practical Skills Module (such as Financial Modeling or Python Programming Fundamentals) before results release—otherwise your exam result is withheld or voided. Finish it 6 weeks early so your final month stays 100% focused on 180-MCQ mocks.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Independent study calculator by grumpster21. Not affiliated with or endorsed by CFA Institute.</span>
+      <span>100% client-side • No account or personal email required</span>
+    </footer>
+  </div>
+
+  <script>
+    const TOPICS = [
+      { name: "Quantitative Methods", band: "11–14%", mid: 12.5, lms: 11, shift: "↑ from 6–9% (+AI/LLMs)" },
+      { name: "Financial Statement Analysis", band: "11–14%", mid: 12.5, lms: 12, shift: "" },
+      { name: "Fixed Income", band: "11–14%", mid: 12.5, lms: 19, shift: "19 LMs — start early" },
+      { name: "Equities", band: "11–14%", mid: 12.5, lms: 12, shift: "Renamed • 8→12 LMs" },
+      { name: "Ethical & Prof. Standards", band: "10–15%", mid: 12.5, lms: 10, shift: "↓ from 15–20% (5→10 LMs)" },
+      { name: "Portfolio Construction", band: "8–12%", mid: 10.0, lms: 6, shift: "Renamed" },
+      { name: "Derivatives & Risk Mgmt.", band: "6–9%", mid: 7.5, lms: 10, shift: "↑ from 5–8%" },
+      { name: "Economics", band: "6–9%", mid: 7.5, lms: 8, shift: "" },
+      { name: "Corporate Finance", band: "6–9%", mid: 7.5, lms: 7, shift: "Renamed" },
+      { name: "Alternative Investments", band: "6–9%", mid: 7.5, lms: 7, shift: "↓ from 7–10%" }
+    ];
+    const midTotal = TOPICS.reduce((sum, t) => sum + t.mid, 0);
+
+    const windowSelect = document.getElementById("windowSelect");
+    const customDateWrap = document.getElementById("customDateWrap");
+    const customDate = document.getElementById("customDate");
+    const targetHours = document.getElementById("targetHours");
+    const weeklyHours = document.getElementById("weeklyHours");
+    const psmHours = document.getElementById("psmHours");
+    const retakerToggle = document.getElementById("retakerToggle");
+
+    function update() {
+      const isCustom = windowSelect.value === "custom";
+      customDateWrap.style.display = isCustom ? "block" : "none";
+      const opt = windowSelect.options[windowSelect.selectedIndex];
+      document.getElementById("dReg").textContent = isCustom ? "Check CFA Institute" : opt.dataset.reg;
+      document.getElementById("dSched").textContent = isCustom ? "Check Prometric" : opt.dataset.sched;
+      document.getElementById("dResched").textContent = isCustom ? "Check Prometric" : opt.dataset.resched;
+
+      const examDateStr = isCustom ? customDate.value : windowSelect.value;
+      const examDate = new Date(examDateStr + "T09:00:00");
+      if (isNaN(examDate)) return; // date field cleared: keep the last result
+      const now = new Date();
+      const msPerDay = 86400000;
+      const days = Math.max(1, Math.ceil((examDate - now) / msPerDay));
+      const weeks = Math.max(1, +(days / 7).toFixed(1));
+
+      const tHrs = +targetHours.value;
+      const wHrs = +weeklyHours.value;
+      const pHrs = +psmHours.value;
+      document.getElementById("targetHoursVal").textContent = tHrs + " hrs";
+      document.getElementById("weeklyHoursVal").textContent = wHrs + " hrs/wk";
+      document.getElementById("psmHoursVal").textContent = pHrs + " hrs";
+
+      const totalHrs = tHrs + pHrs;
+      const reqWeekly = +(totalHrs / weeks).toFixed(1);
+      const studyWeeksForLMs = Math.max(1, weeks - 3);
+      const lmsPerWeek = +(102 / studyWeeksForLMs).toFixed(1);
+
+      const psmTarget = new Date(examDate.getTime() - 42 * msPerDay);
+      const psmFmt = psmTarget.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+
+      document.getElementById("weeksLeft").textContent = weeks;
+      document.getElementById("daysLeft").textContent = days + " days remaining";
+      document.getElementById("reqPace").textContent = reqWeekly;
+      document.getElementById("lmPace").textContent = lmsPerWeek;
+      document.getElementById("psmDate").textContent = psmFmt;
+
+      const pill = document.getElementById("paceStatus");
+      if (wHrs >= reqWeekly) {
+        pill.className = "status-pill ok";
+        pill.textContent = `On Track — ${wHrs} hrs/wk covers ${totalHrs} total hrs with ${(wHrs - reqWeekly).toFixed(1)} hrs/wk buffer`;
+      } else if (wHrs >= reqWeekly * 0.85) {
+        pill.className = "status-pill warn";
+        pill.textContent = `Tight Pace — Add +${(reqWeekly - wHrs).toFixed(1)} hrs/wk or target the next 2027 window`;
+      } else {
+        pill.className = "status-pill bad";
+        pill.textContent = `High Risk — Needs ${reqWeekly} hrs/wk (${(reqWeekly - wHrs).toFixed(1)} hrs/wk shortfall)`;
+      }
+
+      const showShifts = retakerToggle.checked;
+      const tbody = document.getElementById("topicTable");
+      tbody.innerHTML = TOPICS.map(t => {
+        const hrs = Math.round(tHrs * (t.mid / midTotal));
+        const shiftBadge = (showShifts && t.shift) ? `<span class="shift-tag">${t.shift}</span>` : "";
+        return `<tr>
+          <td><strong>${t.name}</strong>${shiftBadge}</td>
+          <td>${t.band}</td>
+          <td>${t.lms}</td>
+          <td><strong>${hrs}h</strong></td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:${(t.mid / 14 * 100).toFixed(0)}%"></div></div></td>
+        </tr>`;
+      }).join("") + `<tr>
+        <td><strong>Mock Exams + Final Review + PSM Gate</strong></td>
+        <td>Mandatory</td>
+        <td>102 total</td>
+        <td><strong>+${pHrs}h PSM</strong></td>
+        <td><span style="color:#4ade80;font-size:12px;font-weight:700;">Total ${totalHrs}h</span></td>
+      </tr>`;
+    }
+
+    [windowSelect, customDate, targetHours, weeklyHours, psmHours, retakerToggle].forEach(el => {
+      el.addEventListener("input", update);
+      el.addEventListener("change", update);
+    });
+    update();
+  </script>
+</body>
+</html>

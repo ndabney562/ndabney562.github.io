@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator (Free)</title>
+  <meta name="description" content="Free 2027 LSAT pacing and Blind Review gap calculator. Supports both Jan–Jun 2027 (4-section) and August 2027+ (3-section embedded pretesting) formats, official 2027 LSAC dates, and 78s RC / 84s LR checkpoints." />
+  <link rel="canonical" href="https://ndabney562.github.io/lsat-2027-study-calculator/">
+  <meta property="og:title" content="LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator (Free)" />
+  <meta property="og:description" content="Diagnose your Timed vs. Blind Review score gap, compare Jan–Jun 2027 vs. Aug 2027+ section timing (52m RC / 45m LR), and track official 2027 LSAC deadlines." />
+  <meta property="og:type" content="website" />
+  <style>
+    :root {
+      --bg: #0c111e;
+      --card: #141c2f;
+      --card-2: #1b2640;
+      --border: #28385a;
+      --text: #eef2ff;
+      --muted: #9fb0d0;
+      --accent: #a78bfa;
+      --gold: #f5b942;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: radial-gradient(circle at top right, #231942 0%, var(--bg) 55%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 18px 64px; }
+    .topbar {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px;
+      margin-bottom: 20px; font-size: 13px; color: var(--muted);
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(167,139,250,0.14); color: var(--accent);
+      border: 1px solid rgba(167,139,250,0.35);
+      padding: 4px 10px; border-radius: 999px; font-weight: 600; font-size: 12px;
+    }
+    .nav-links { display: flex; flex-wrap: wrap; gap: 12px; }
+    .nav-link { color: var(--muted); text-decoration: none; border-bottom: 1px dotted var(--border); }
+    .nav-link:hover { color: var(--text); }
+    h1 { font-size: clamp(1.7rem, 3.3vw, 2.45rem); line-height: 1.18; margin: 0 0 10px; letter-spacing: -0.02em; }
+    .sub { color: var(--muted); font-size: 1.02rem; max-width: 800px; margin: 0 0 24px; }
+    .grid { display: grid; grid-template-columns: 360px 1fr; gap: 20px; align-items: start; }
+    @media (max-width: 860px) { .grid { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 20px; box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+    }
+    .card h2 { font-size: 1.08rem; margin: 0 0 14px; color: var(--text); }
+    label { display: block; font-size: 13px; color: var(--muted); margin: 12px 0 6px; font-weight: 600; }
+    select, input[type="date"] {
+      width: 100%; background: var(--card-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; font-size: 15px; outline: none;
+    }
+    select:focus, input:focus { border-color: var(--accent); }
+    input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .range-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--accent); font-weight: 700; }
+    .seg-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+    .seg-btn {
+      background: var(--card-2); color: var(--muted); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 8px; font-size: 13px; font-weight: 700; cursor: pointer;
+    }
+    .seg-btn.active { background: rgba(167,139,250,0.2); color: var(--text); border-color: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 18px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { background: var(--card-2); border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
+    .kpi .k-label { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+    .kpi .k-val { font-size: 1.4rem; font-weight: 800; margin-top: 4px; }
+    .kpi .k-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .status-pill {
+      display: inline-block; padding: 5px 11px; border-radius: 999px; font-weight: 700; font-size: 12.5px; margin-bottom: 14px;
+    }
+    .ok { background: rgba(34,197,94,0.16); color: #4ade80; border: 1px solid rgba(34,197,94,0.4); }
+    .warn { background: rgba(245,158,11,0.16); color: #fbbf24; border: 1px solid rgba(245,158,11,0.4); }
+    .info { background: rgba(167,139,250,0.18); color: #c4b5fd; border: 1px solid rgba(167,139,250,0.45); }
+    .deadlines {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 12px 0 18px;
+      background: rgba(167,139,250,0.08); border: 1px solid rgba(167,139,250,0.25);
+      border-radius: 12px; padding: 12px; font-size: 13px;
+    }
+    @media (max-width: 640px) { .deadlines { grid-template-columns: 1fr; } }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; margin-top: 8px; margin-bottom: 18px; }
+    th { text-align: left; color: var(--muted); font-weight: 600; padding: 8px 6px; border-bottom: 1px solid var(--border); font-size: 12px; }
+    td { padding: 9px 6px; border-bottom: 1px solid rgba(40,56,90,0.55); vertical-align: middle; }
+    .diag-box {
+      background: var(--card-2); border-left: 4px solid var(--accent);
+      border-radius: 10px; padding: 14px 16px; font-size: 13.5px; color: var(--text); margin-bottom: 18px;
+    }
+    .cta-box {
+      margin-top: 22px; background: linear-gradient(135deg, #1f1b3a 0%, #11182c 100%);
+      border: 1px solid rgba(167,139,250,0.45); border-radius: 16px; padding: 22px;
+      display: grid; grid-template-columns: 1fr auto; gap: 18px; align-items: center;
+    }
+    @media (max-width: 720px) { .cta-box { grid-template-columns: 1fr; } }
+    .cta-box h3 { margin: 0 0 6px; font-size: 1.2rem; color: var(--accent); }
+    .cta-box p { margin: 0; color: var(--muted); font-size: 14px; }
+    .btn-col { display: flex; flex-direction: column; gap: 10px; min-width: 245px; }
+    .btn {
+      display: inline-block; text-align: center; text-decoration: none; font-weight: 700;
+      padding: 12px 18px; border-radius: 10px; font-size: 14.5px; transition: transform 0.12s ease;
+    }
+    .btn:hover { transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: #0c111e; }
+    .btn-secondary { background: transparent; color: var(--text); border: 1px solid var(--border); }
+    .btn-secondary:hover { border-color: var(--accent); }
+    .faq { margin-top: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    @media (max-width: 720px) { .faq { grid-template-columns: 1fr; } }
+    .faq .card h3 { margin: 0 0 6px; font-size: 1rem; color: var(--text); }
+    .faq .card p { margin: 0; font-size: 13.5px; color: var(--muted); }
+    footer { margin-top: 32px; padding-top: 18px; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+  </style>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "LSAT 2027 Dual-Format Pacing & Blind Review Gap Calculator",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Web",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "What Changes in August 2027?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Starting August 2027, LSAC retires the standalone unscored 4th section and embeds pretest questions directly inside three longer sections in fixed order: Reading Comprehension (52 min, 6 passages, 40Q), then LR 1 (45 min, 32Q), then LR 2 (45 min, 32Q) with two 10-minute breaks. Per-question pace stays identical (78s RC / 84s LR) and scored questions remain 77."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How to Act on Your Blind Review Gap",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "If your Blind Review score beats your Timed score by 5+ points, you already understand the logic\u2014your bottleneck is speed and stamina under 78s/84s pacing. If the gap is under 5 points, stop taking full timed PTs and re-drill your top 3 missed question types (such as Flaw, Necessary Assumption, or Inference) in a Wrong-Answer Journal."
+      }
+    }
+  ]
+}
+  </script>
+
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator (Free)">
+<meta name="twitter:description" content="Free 2027 LSAT pacing and Blind Review gap calculator. Supports both Jan–Jun 2027 (4-section) and August 2027+ (3-section embedded pretesting) formats, official 2027 LSAC dates, and 78s RC / 84s LR checkpoints.">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <meta name="theme-color" content="#111827">
+  <meta property="og:image" content="https://ndabney562.github.io/lsat-2027-study-calculator/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator (Free)">
+  <meta name="twitter:image" content="https://ndabney562.github.io/lsat-2027-study-calculator/og.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <meta property="og:url" content="https://ndabney562.github.io/lsat-2027-study-calculator/">
+  <meta property="og:site_name" content="2027 Exam Prep">
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "LSAT 2027 Dual-Format Pacing & Blind Review Gap Calculator (Free)",
+  "description": "Diagnose your Timed vs. Blind Review score gap, compare Jan\u2013Jun 2027 vs. Aug 2027+ section timing (52m RC / 45m LR), and track official 2027 LSAC deadlines.",
+  "url": "https://ndabney562.github.io/lsat-2027-study-calculator/",
+  "applicationCategory": "EducationalApplication",
+  "operatingSystem": "Any",
+  "browserRequirements": "Requires JavaScript. Works offline once loaded.",
+  "offers": {
+    "@type": "Offer",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+  </script>
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1">
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <span class="badge">LSAT 2027 • Zero Logic Games • Dual-Format Ready</span>
+      <div class="nav-links">
+        <a class="nav-link" href="../nextgen-ube-2027-study-calculator/">NextGen UBE 2027 →</a>
+        <a class="nav-link" href="../cfa-2027-study-calculator/">CFA 2027 →</a>
+        <a class="nav-link" href="../pmp-2027-study-calculator/">PMP 2027 →</a>
+        <a class="nav-link" href="../usmle-step1-2027-study-calculator/">USMLE Step 1 →</a>
+      </div>
+    </div>
+
+    <h1>LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator</h1>
+    <p class="sub">Diagnose whether you have a Timing Bottleneck or a Concept Gap from your Timed vs. Blind Review scores, and generate exact 78s RC / 84s LR checkpoints for both Jan–Jun 2027 (4-section) and August 2027+ (3-section embedded pretesting).</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. 2027 Format &amp; Test Date</h2>
+        <label>Select LSAT Format</label>
+        <div class="seg-btns">
+          <button type="button" class="seg-btn active" id="btn4Sec">Jan–Jun 2027<br><small>4 Sections (35m)</small></button>
+          <button type="button" class="seg-btn" id="btn3Sec">Aug 2027+<br><small>3 Sections (52m/45m)</small></button>
+        </div>
+
+        <label for="testDate">Official 2027 LSAC Administration</label>
+        <select id="testDate">
+          <option value="2027-02-12" data-fmt="4sec" data-reg="Dec 29, 2026" data-writing="Feb 4, 2027" data-score="Mar 3, 2027">Feb 12–13, 2027 (4-Sec)</option>
+          <option value="2027-04-08" data-fmt="4sec" data-reg="Feb 25, 2027" data-writing="Mar 31, 2027" data-score="Apr 28, 2027" selected>Apr 8–10, 2027 (4-Sec)</option>
+          <option value="2027-06-09" data-fmt="4sec" data-reg="Apr 29, 2027" data-writing="Jun 1, 2027" data-score="Jun 30, 2027">Jun 9–12, 2027 (Last 4-Sec)</option>
+          <option value="2027-08-07" data-fmt="3sec" data-reg="Check LSAC (Summer 2027)" data-writing="8 days pre-test" data-score="~3 wks post-test">Aug 2027+ (New 3-Section Format)</option>
+          <option value="custom" data-fmt="3sec">Custom Test Date</option>
+        </select>
+
+        <div id="customDateWrap" style="display:none;">
+          <label for="customDate">Custom Test Date</label>
+          <input type="date" id="customDate" value="2027-08-07" />
+        </div>
+
+        <h2 style="margin-top:20px;">2. Blind Review Diagnostic</h2>
+        <label for="timedScore">Recent Timed Practice Test Score</label>
+        <div class="range-row"><span>120</span><span id="timedScoreVal">158</span><span>180</span></div>
+        <input type="range" id="timedScore" min="120" max="180" step="1" value="158" />
+
+        <label for="brScore">Blind Review (Untimed) Score</label>
+        <div class="range-row"><span>120</span><span id="brScoreVal">165</span><span>180</span></div>
+        <input type="range" id="brScore" min="120" max="180" step="1" value="165" />
+
+        <label for="targetScore">Goal Official LSAT Score</label>
+        <div class="range-row"><span>140</span><span id="targetScoreVal">170</span><span>180</span></div>
+        <input type="range" id="targetScore" min="140" max="180" step="1" value="170" />
+
+        <label for="weeklyHrs">Weekly Study Hours</label>
+        <div class="range-row"><span>5 hrs/wk</span><span id="weeklyHrsVal">15 hrs/wk</span><span>35 hrs/wk</span></div>
+        <input type="range" id="weeklyHrs" min="5" max="35" step="1" value="15" />
+      </div>
+
+      <div class="card">
+        <div id="diagPill" class="status-pill warn">Timing Bottleneck</div>
+
+        <div class="kpis">
+          <div class="kpi">
+            <div class="k-label">Blind Review Gap</div>
+            <div class="k-val" id="brGap">+7 pts</div>
+            <div class="k-sub" id="brGapSub">BR minus Timed</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Points to Goal</div>
+            <div class="k-val" id="ptsToGoal">+12 pts</div>
+            <div class="k-sub" id="ptBudget">From Timed score</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Weeks Left</div>
+            <div class="k-val" id="weeksLeft">--</div>
+            <div class="k-sub" id="daysLeft">-- days</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Total Study Hrs</div>
+            <div class="k-val" id="totalHrs">--</div>
+            <div class="k-sub">Before test day</div>
+          </div>
+        </div>
+
+        <div class="diag-box" id="diagBox"></div>
+
+        <div class="deadlines">
+          <div><strong>Reg. Deadline:</strong><br><span id="dReg">Feb 25, 2027</span></div>
+          <div><strong>LSAT Writing Opens:</strong><br><span id="dWriting">Mar 31, 2027</span></div>
+          <div><strong>Score Release:</strong><br><span id="dScore">Apr 28, 2027</span></div>
+        </div>
+
+        <h2 id="paceHeading">3. Active Format Section Pacing Checkpoints (78s RC / 84s LR)</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Section</th>
+              <th>Duration &amp; Volume</th>
+              <th>Target Pace</th>
+              <th>Midpoint Check</th>
+              <th>Break</th>
+            </tr>
+          </thead>
+          <tbody id="paceTable"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="cta-box">
+      <div>
+        <h3>Want All 21 LR/RC Question Types, Automatic Blind Review Diagnostics &amp; WAJ Pre-Built?</h3>
+        <p>Get the <strong>LSAT 2027 Dual-Format Blind Review Command Center (Notion Free + Excel)</strong> with spaced-repetition Wrong-Answer Journal, automatic Timed vs. BR gap charts, both 4-section and Aug 2027+ 3-section trackers, and the 10-Week Study Guide — or download the free Starter Kit PDF first.</p>
+      </div>
+      <div class="btn-col">
+        <a class="btn btn-primary" href="https://grumpster21.gumroad.com/l/lsat-2027-blind-review" target="_blank" rel="noopener">Get Full LSAT Blind Review OS ($29)</a>
+        <a class="btn btn-secondary" href="https://grumpster21.gumroad.com/l/lsat-2027-starter-kit" target="_blank" rel="noopener">Download Free WAJ Starter Kit ($0+)</a>
+      </div>
+    </div>
+
+    <div class="faq">
+      <div class="card">
+        <h3>What Changes in August 2027?</h3>
+        <p>Starting August 2027, LSAC retires the standalone unscored 4th section and embeds pretest questions directly inside three longer sections in fixed order: Reading Comprehension (52 min, 6 passages, 40Q), then LR 1 (45 min, 32Q), then LR 2 (45 min, 32Q) with two 10-minute breaks. Per-question pace stays identical (78s RC / 84s LR) and scored questions remain 77.</p>
+      </div>
+      <div class="card">
+        <h3>How to Act on Your Blind Review Gap</h3>
+        <p>If your Blind Review score beats your Timed score by 5+ points, you already understand the logic—your bottleneck is speed and stamina under 78s/84s pacing. If the gap is under 5 points, stop taking full timed PTs and re-drill your top 3 missed question types (such as Flaw, Necessary Assumption, or Inference) in a Wrong-Answer Journal.</p>
+      </div>
+    </div>
+
+    <footer>
+      <span>Independent study calculator by grumpster21. Not affiliated with, endorsed by, or sponsored by the Law School Admission Council (LSAC).</span>
+      <span>100% client-side • No account or personal email required</span>
+    </footer>
+  </div>
+
+  <script>
+    let activeFormat = "4sec";
+    const btn4Sec = document.getElementById("btn4Sec");
+    const btn3Sec = document.getElementById("btn3Sec");
+    const testDate = document.getElementById("testDate");
+    const customDateWrap = document.getElementById("customDateWrap");
+    const customDate = document.getElementById("customDate");
+    const timedScore = document.getElementById("timedScore");
+    const brScore = document.getElementById("brScore");
+    const targetScore = document.getElementById("targetScore");
+    const weeklyHrs = document.getElementById("weeklyHrs");
+
+    function setFormat(fmt) {
+      activeFormat = fmt;
+      btn4Sec.classList.toggle("active", fmt === "4sec");
+      btn3Sec.classList.toggle("active", fmt === "3sec");
+      update();
+    }
+
+    btn4Sec.addEventListener("click", () => setFormat("4sec"));
+    btn3Sec.addEventListener("click", () => setFormat("3sec"));
+    testDate.addEventListener("change", () => {
+      const opt = testDate.options[testDate.selectedIndex];
+      if (opt.dataset.fmt) setFormat(opt.dataset.fmt);
+      else update();
+    });
+
+    function update() {
+      const isCustom = testDate.value === "custom";
+      customDateWrap.style.display = isCustom ? "block" : "none";
+      const opt = testDate.options[testDate.selectedIndex];
+      document.getElementById("dReg").textContent = isCustom ? "Check LSAC.org" : opt.dataset.reg;
+      document.getElementById("dWriting").textContent = isCustom ? "8 days before test" : opt.dataset.writing;
+      document.getElementById("dScore").textContent = isCustom ? "~3 weeks after test" : opt.dataset.score;
+
+      const dateStr = isCustom ? customDate.value : testDate.value;
+      const dt = new Date(dateStr + "T09:00:00");
+      if (isNaN(dt)) return; // date field cleared: keep the last result
+      const now = new Date();
+      const days = Math.max(1, Math.ceil((dt - now) / 86400000));
+      const weeks = Math.max(1, +(days / 7).toFixed(1));
+
+      const t = +timedScore.value;
+      let b = +brScore.value;
+      if (b < t) { b = t; brScore.value = t; }
+      const g = +targetScore.value;
+      const w = +weeklyHrs.value;
+
+      document.getElementById("timedScoreVal").textContent = t;
+      document.getElementById("brScoreVal").textContent = b;
+      document.getElementById("targetScoreVal").textContent = g;
+      document.getElementById("weeklyHrsVal").textContent = w + " hrs/wk";
+
+      const gap = b - t;
+      const toGoal = Math.max(0, g - t);
+      const totalStudy = Math.round(weeks * w);
+
+      document.getElementById("brGap").textContent = (gap >= 0 ? "+" : "") + gap + " pts";
+      document.getElementById("ptsToGoal").textContent = toGoal === 0 ? "Hit!" : "+" + toGoal + " pts";
+      document.getElementById("weeksLeft").textContent = weeks;
+      document.getElementById("daysLeft").textContent = days + " days remaining";
+      document.getElementById("totalHrs").textContent = totalStudy + "h";
+
+      const pill = document.getElementById("diagPill");
+      const diagBox = document.getElementById("diagBox");
+      if (toGoal === 0) {
+        pill.className = "status-pill ok";
+        pill.textContent = `At Goal (${t} vs. ${g}) — Maintain Stamina & Lock In Consistency`;
+        diagBox.innerHTML = `<strong>Recommendation:</strong> Your timed score (${t}) already meets your ${g} target. Run 1–2 full-length ${activeFormat === "3sec" ? "3-section (52m/45m/45m)" : "4-section (35m×4)"} simulations per week and keep logging edge-case traps in your Wrong-Answer Journal.`;
+      } else if (gap >= 5) {
+        pill.className = "status-pill warn";
+        pill.textContent = `Timing Bottleneck (+${gap} pt Blind Review Gap)`;
+        diagBox.innerHTML = `<strong>Diagnosis:</strong> Your untimed ceiling (${b}) is ${gap} points above your timed score (${t}). You already grasp most core LR/RC concepts—shift 60% of your ${w} hrs/wk into timed section drills (${activeFormat === "3sec" ? "52-min RC & 45-min LR endurance" : "35-min section pacing"}) and fast skip-and-flag discipline.`;
+      } else {
+        pill.className = "status-pill info";
+        pill.textContent = `Concept Gap (+${gap} pt Blind Review Gap)`;
+        diagBox.innerHTML = `<strong>Diagnosis:</strong> Your untimed score (${b}) is close to your timed score (${t}), meaning accuracy—not clock speed—is holding back your ${g} goal. Cut back on full timed PTs and focus 70% of your ${w} hrs/wk on untimed mastery of Tier 1 LR types (Flaw, Necessary Assumption, Strengthen/Weaken, MBT) and a strict Wrong-Answer Journal.`;
+      }
+
+      const tbody = document.getElementById("paceTable");
+      if (activeFormat === "4sec") {
+        document.getElementById("paceHeading").textContent = "3. Jan–Jun 2027 (4-Section Format) Pacing Checkpoints";
+        tbody.innerHTML = `
+          <tr><td><strong>2 Scored LR Sections</strong></td><td>35 min each (~25 Qs)</td><td>84 sec/Q</td><td>Q12 at 16:45 • Q20 at 28:00</td><td>10m after Sec 2</td></tr>
+          <tr><td><strong>1 Scored RC Section</strong></td><td>35 min (4 passages, ~27 Qs)</td><td>78 sec/Q (8:45/pass.)</td><td>2 passages at 17:30</td><td>10m after Sec 2</td></tr>
+          <tr><td><strong>1 Unscored Experimental</strong></td><td>35 min (LR or RC, randomized)</td><td>Treat as scored</td><td>Same 78s / 84s pace</td><td>—</td></tr>
+          <tr><td><strong>Total Test Time</strong></td><td>140 min testing + 10m break</td><td>77 scored Qs (120–180)</td><td>Randomized section order</td><td>1 break total</td></tr>
+        `;
+      } else {
+        document.getElementById("paceHeading").textContent = "3. August 2027+ (3-Section Embedded Pretesting) Pacing Checkpoints";
+        tbody.innerHTML = `
+          <tr><td><strong>Section 1: Reading Comp (Fixed)</strong></td><td>52 min (6 passages, 40 Qs)</td><td>78 sec/Q (8:40/pass.)</td><td>3 passages (Q20) at 26:00</td><td>10m after Sec 1</td></tr>
+          <tr><td><strong>Section 2: Logical Reasoning 1</strong></td><td>45 min (32 Qs)</td><td>84 sec/Q</td><td>Q16 at 22:30 • Q25 at 35:00</td><td>10m after Sec 2</td></tr>
+          <tr><td><strong>Section 3: Logical Reasoning 2</strong></td><td>45 min (32 Qs)</td><td>84 sec/Q</td><td>Q16 at 22:30 • Q25 at 35:00</td><td>Done</td></tr>
+          <tr><td><strong>Total Test Time</strong></td><td>142 min testing + 20m breaks</td><td>77 scored Qs (120–180)</td><td>Fixed order (LawHub PTs Feb 2027)</td><td>2 breaks total</td></tr>
+        `;
+      }
+    }
+
+    [customDate, timedScore, brScore, targetScore, weeklyHrs].forEach(el => {
+      el.addEventListener("input", update);
+      el.addEventListener("change", update);
+    });
+    update();
+  </script>
+</body>
+</html>

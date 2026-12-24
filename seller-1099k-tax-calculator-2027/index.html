@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>2027 Online Seller 1099-K Tax Reconciliation &amp; Split Mileage Calculator (Free)</title>
+  <meta name="description" content="Free offline-capable 2027 Form 1099-K gross-to-net reconciliation calculator, 2026 split IRS business mileage calculator (72.5¢ / 76.0¢), and 2027 Form 1040-ES quarterly tax countdown for Etsy, Shopify, eBay, and Amazon sellers.">
+  <style>
+    :root {
+      --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
+      --accent: #0f766e; --accent-dark: #115e59; --border: #e2e8f0;
+      --warn-bg: #fffbeb; --warn-border: #fde68a; --warn-ink: #92400e;
+      --ok-bg: #f0fdfa; --ok-border: #99f6e4;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--ink); line-height: 1.5; }
+    .wrap { max-width: 920px; margin: 0 auto; padding: 24px 16px 64px; }
+    header { margin-bottom: 24px; }
+    .badge { display: inline-block; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--ok-bg); border: 1px solid var(--ok-border); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+    h1 { margin: 0 0 8px; font-size: clamp(1.6rem, 3vw, 2.15rem); line-height: 1.2; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.98rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+    .card h2 { margin: 0 0 12px; font-size: 1.08rem; }
+    label { display: block; font-size: 0.86rem; font-weight: 600; color: var(--muted); margin: 10px 0 4px; }
+    input, select { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.98rem; color: var(--ink); background: #fff; }
+    input:focus, select:focus { outline: 2px solid var(--accent); border-color: var(--accent); }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin: 16px 0 20px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .kpi.highlight { background: var(--ok-bg); border-color: var(--ok-border); }
+    .kpi-label { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+    .kpi-val { font-size: 1.45rem; font-weight: 800; margin-top: 4px; color: var(--ink); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 2px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.92rem; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); }
+    th { font-size: 0.78rem; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .pill { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: #e2e8f0; color: #334155; }
+    .pill.next { background: var(--accent); color: #fff; }
+    .cta-box { background: #0f172a; color: #f8fafc; border-radius: 14px; padding: 22px; margin-top: 22px; display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
+    @media (max-width: 640px) { .cta-box { grid-template-columns: 1fr; } }
+    .cta-box h3 { margin: 0 0 6px; font-size: 1.15rem; color: #fff; }
+    .cta-box p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
+    .btns { display: flex; flex-wrap: wrap; gap: 10px; }
+    .btn { display: inline-block; text-decoration: none; font-weight: 700; font-size: 0.92rem; padding: 11px 16px; border-radius: 10px; text-align: center; }
+    .btn-primary { background: #14b8a6; color: #042f2e; }
+    .btn-primary:hover { background: #2dd4bf; }
+    .btn-sec { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
+    .btn-sec:hover { background: #334155; }
+    .note { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; margin-top: 20px; }
+    footer { margin-top: 28px; font-size: 0.82rem; color: var(--muted); text-align: center; }
+    footer a { color: var(--accent-dark); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Free &bull; 100% Client-Side &bull; No Signup</span>
+    <h1>2027 Online Seller 1099-K Tax &amp; Split Mileage Calculator</h1>
+    <p class="sub">Bridge gross Form 1099-K Box 1a totals down to net Schedule C profit, compute 2026 mid-year split IRS business mileage (72.5&cent; / 76.0&cent;), and track every 2027 Form 1040-ES quarterly deadline.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Form 1099-K Gross-to-Net Bridge</h2>
+      <label for="gross">Gross 1099-K Box 1a Total ($)</label>
+      <input id="gross" type="number" min="0" step="100" value="48000">
+      <label for="fees">Marketplace &amp; Payment Fees ($)</label>
+      <input id="fees" type="number" min="0" step="50" value="5800">
+      <label for="refunds">Refunds, Returns &amp; Chargebacks ($)</label>
+      <input id="refunds" type="number" min="0" step="50" value="1900">
+      <label for="salestax">Marketplace-Remitted Sales Tax Included ($)</label>
+      <input id="salestax" type="number" min="0" step="50" value="2600">
+      <label for="cogs">COGS, Shipping Labels &amp; Schedule C Expenses ($)</label>
+      <input id="cogs" type="number" min="0" step="100" value="16500">
+    </div>
+
+    <div class="card">
+      <h2>2. Business Mileage &amp; Tax Rate Inputs</h2>
+      <label for="milesH1">Business Miles (Jan 1 &ndash; Jun 30, 2026 @ 72.5&cent;/mi)</label>
+      <input id="milesH1" type="number" min="0" step="10" value="650">
+      <label for="milesH2">Business Miles (Jul 1 &ndash; Dec 31, 2026 @ 76.0&cent;/mi)</label>
+      <input id="milesH2" type="number" min="0" step="10" value="850">
+      <label for="miles2027">2027 Estimated Business Miles</label>
+      <input id="miles2027" type="number" min="0" step="10" value="0">
+      <label for="rate2027">2027 IRS Mileage Rate (cents/mi, editable)</label>
+      <input id="rate2027" type="number" min="0" step="0.5" value="76.0">
+      <label for="bracket">Estimated Federal Income Tax Bracket (%)</label>
+      <select id="bracket">
+        <option value="10">10% Marginal Bracket</option>
+        <option value="12">12% Marginal Bracket</option>
+        <option value="22" selected>22% Marginal Bracket</option>
+        <option value="24">24% Marginal Bracket</option>
+        <option value="32">32% Marginal Bracket</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="kpis">
+    <div class="kpi highlight">
+      <div class="kpi-label">Net Schedule C Profit</div>
+      <div class="kpi-val" id="outNet">$0</div>
+      <div class="kpi-sub" id="outMargin">0% of Gross 1099-K</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Total Mileage Deduction</div>
+      <div class="kpi-val" id="outMileage">$0</div>
+      <div class="kpi-sub" id="outMilesSub">0 total business miles</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Est. Annual SE + Fed Tax</div>
+      <div class="kpi-val" id="outTax">$0</div>
+      <div class="kpi-sub" id="outSafeHarbor">1040-ES Required (&ge; $1,000)</div>
+    </div>
+    <div class="kpi">
+      <div class="kpi-label">Est. Quarterly 1040-ES</div>
+      <div class="kpi-val" id="outQuarterly">$0</div>
+      <div class="kpi-sub">Per installment (4 quarters)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>2027 IRS Form 1040-ES Quarterly Estimated Tax Deadlines (IRS Pub 509)</h2>
+    <table>
+      <thead>
+        <tr><th>Installment</th><th>Income Period</th><th>Official Due Date</th><th>Status</th></tr>
+      </thead>
+      <tbody id="deadlineBody"></tbody>
+    </table>
+  </div>
+
+  <div class="cta-box">
+    <div>
+      <h3>Want the Full 4-Tab Excel Workbook + 2027 Tax Prep Guide?</h3>
+      <p>Download the zero-macro <strong>2027 Online Seller &amp; 1099-K Tax Reconciliation Workbook</strong> (Dashboard, 1099-K Bridge, Schedule C Expense Ledger, Quarterly Tax &amp; Split Mileage Log) or grab the free 1-page printable checklist.</p>
+    </div>
+    <div class="btns">
+      <a class="btn btn-primary" href="https://grumpster21.gumroad.com" target="_blank" rel="noopener">Get 2027 Workbook &amp; Free Checklist &rarr;</a>
+    </div>
+  </div>
+
+  <div class="note">
+    <strong>Informational Estimate Only:</strong> This calculator provides bookkeeping and estimated tax math for planning purposes only and does not constitute tax, legal, or accounting advice. Self-employment tax is modeled using 92.35% net earnings &times; 15.3% (half deductible for income tax). Verify exact filing obligations with IRS Publication 509 or a qualified CPA/EA.
+  </div>
+
+  <footer>
+    Built as a free offline-capable utility &bull; Related tools:
+    <a href="https://ndabney562.github.io/quarterdue-tax-calculator/">QuarterDue Tax &amp; LLC Calculator</a> &bull;
+    <a href="https://ndabney562.github.io/kitledger-margin-calculator/">KitLedger Margin Calculator</a>
+  </footer>
+</div>
+
+<script>
+const DEADLINES = [
+  { name: "2026 Q4 Final", period: "Sep 1 – Dec 31, 2026", date: "2027-01-15", label: "January 15, 2027" },
+  { name: "2027 Q1", period: "Jan 1 – Mar 31, 2027", date: "2027-04-15", label: "April 15, 2027" },
+  { name: "2027 Q2", period: "Apr 1 – May 31, 2027", date: "2027-06-15", label: "June 15, 2027" },
+  { name: "2027 Q3", period: "Jun 1 – Aug 31, 2027", date: "2027-09-15", label: "September 15, 2027" },
+  { name: "2027 Q4 Final", period: "Sep 1 – Dec 31, 2027", date: "2028-01-18", label: "January 18, 2028 (MLK Day adj.)" }
+];
+
+const fmt = n => "$" + Math.round(n).toLocaleString("en-US");
+const val = id => Math.max(0, parseFloat(document.getElementById(id).value) || 0);
+
+function calc() {
+  const gross = val("gross");
+  const fees = val("fees");
+  const refunds = val("refunds");
+  const salestax = val("salestax");
+  const cogs = val("cogs");
+
+  const m1 = val("milesH1"), m2 = val("milesH2"), m27 = val("miles2027"), r27 = val("rate2027") / 100;
+  const mileageDed = m1 * 0.725 + m2 * 0.76 + m27 * r27;
+  const totalMiles = m1 + m2 + m27;
+
+  const net = Math.max(0, gross - fees - refunds - salestax - cogs - mileageDed);
+  const seBase = net * 0.9235;
+  const seTax = seBase * 0.153;
+  const halfSe = seTax * 0.5;
+  const bracket = val("bracket") / 100;
+  const fedIncomeTax = Math.max(0, net - halfSe) * bracket;
+  const totalTax = seTax + fedIncomeTax;
+  const quarterly = totalTax / 4;
+
+  document.getElementById("outNet").textContent = fmt(net);
+  document.getElementById("outMargin").textContent = gross > 0 ? `${((net / gross) * 100).toFixed(1)}% of Gross 1099-K` : "Enter gross 1099-K";
+  document.getElementById("outMileage").textContent = fmt(mileageDed);
+  document.getElementById("outMilesSub").textContent = `${totalMiles.toLocaleString("en-US")} total business miles`;
+  document.getElementById("outTax").textContent = fmt(totalTax);
+  document.getElementById("outSafeHarbor").textContent = totalTax >= 1000 ? "1040-ES Required (>= $1,000 owed)" : "Below $1,000 federal threshold";
+  document.getElementById("outQuarterly").textContent = fmt(quarterly);
+}
+
+function renderDeadlines() {
+  const now = new Date();
+  const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let foundNext = false;
+  const tbody = document.getElementById("deadlineBody");
+  tbody.innerHTML = DEADLINES.map(d => {
+    const dt = new Date(d.date + "T00:00:00");
+    const diff = Math.round((dt - today) / 86400000);
+    let badge = "";
+    if (diff < 0) {
+      badge = `<span class="pill">Passed</span>`;
+    } else if (!foundNext) {
+      foundNext = true;
+      badge = `<span class="pill next">Next &bull; ${diff}d left</span>`;
+    } else {
+      badge = `<span class="pill">In ${diff}d</span>`;
+    }
+    return `<tr><td><strong>${d.name}</strong></td><td>${d.period}</td><td>${d.label}</td><td>${badge}</td></tr>`;
+  }).join("");
+}
+
+document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
+renderDeadlines();
+calc();
+</script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+{
+  "name": "CarrierDue — Free USDOT MCS-150, IFTA, UCR & Form 2290 Deadline Calculator (2026–2027)",
+  "short_name": "CarrierDue",
+  "description": "Free instant USDOT number decoder and federal trucking compliance deadline calculator for FMCSA MCS-150 biennial updates, UCR, IRS Form 2290 HVUT, IFTA quarterly fuel tax, Annual DOT Inspection, and Medical Card with .ics export.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#1C1917",
+  "theme_color": "#1C1917",
+  "icons": [
+    {
+      "src": "./favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "./apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
