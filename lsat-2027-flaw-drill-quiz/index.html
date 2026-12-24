@@ -1,0 +1,2874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LSAT 2027 Interactive Blind Review &amp; Logical Flaw Drill</title>
+  <meta name="description" content="Master LSAT 2027 Logical Reasoning flaws with a realistic two-pass Blind Review drill. Measure your Timed vs. Blind Review gap, pinpoint your #1 recurring flaw blind spot, and export your breakdown for r/LSAT." />
+  <meta name="keywords" content="LSAT 2027, LSAT Blind Review, LSAT Logical Reasoning Flaws, LSAT Flaw Drill, Sufficient vs Necessary, Correlation vs Causation, r/LSAT Blind Review" />
+  <meta name="robots" content="index, follow" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="LSAT 2027 Interactive Blind Review &amp; Logical Flaw Drill" />
+  <meta property="og:description" content="10 realistic LSAT Logical Reasoning flaw questions with two-pass Timed + Blind Review UX, BR gap diagnostics, and flaw-category blind spot mapping." />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="LSAT 2027 Interactive Blind Review &amp; Logical Flaw Drill" />
+  <meta name="twitter:description" content="Diagnose whether your LSAT score ceiling is a Timing Execution Problem or a Conceptual Accuracy Gap with this free two-pass Blind Review drill." />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "LSAT 2027 Interactive Blind Review & Logical Flaw Drill",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Any",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        },
+        "description": "Offline-capable interactive two-pass LSAT Logical Reasoning Blind Review and Logical Flaw diagnostic drill measuring Timed Score vs. Blind Review Score and pinpointing recurring flaw blind spots."
+      },
+      {
+        "@type": "Quiz",
+        "name": "LSAT 2027 Logical Flaw Blind Review Diagnostic",
+        "educationalLevel": "Law School Admission",
+        "about": [
+          "Sufficient vs. Necessary Confusion",
+          "Correlation vs. Causation",
+          "Unrepresentative Sample and Part-to-Whole Fallacies",
+          "Equivocation and Scope Shift",
+          "False Dilemma and Circular Reasoning"
+        ],
+        "numberOfQuestions": 10,
+        "typicalAgeRange": "18-45",
+        "learningResourceType": "Practice Quiz"
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg-base: #080a0f;
+      --bg-surface: #0f131d;
+      --bg-elevated: #151b29;
+      --bg-hover: #1c2436;
+      --border-subtle: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text-primary: #f1f5f9;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+      --indigo-400: #818cf8;
+      --indigo-500: #6366f1;
+      --indigo-600: #4f46e5;
+      --indigo-soft: rgba(99, 102, 241, 0.14);
+      --emerald-400: #34d399;
+      --emerald-500: #10b981;
+      --emerald-600: #059669;
+      --emerald-soft: rgba(16, 185, 129, 0.14);
+      --amber-400: #fbbf24;
+      --amber-500: #f59e0b;
+      --amber-soft: rgba(245, 158, 11, 0.14);
+      --rose-400: #fb7185;
+      --rose-500: #f43f5e;
+      --rose-soft: rgba(244, 63, 94, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 20px;
+      --shadow-card: 0 12px 32px rgba(0, 0, 0, 0.42);
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(ellipse 80% 50% at 50% -15%, rgba(99, 102, 241, 0.18), transparent 60%),
+        radial-gradient(ellipse 60% 40% at 95% 10%, rgba(16, 185, 129, 0.09), transparent 55%);
+      color: var(--text-primary);
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px 56px;
+    }
+
+    @media (min-width: 640px) {
+      .app-shell {
+        padding: 28px 24px 72px;
+      }
+    }
+
+    /* Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 18px;
+      margin-bottom: 20px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--indigo-500), var(--emerald-500));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: #fff;
+      letter-spacing: -0.02em;
+      flex-shrink: 0;
+      box-shadow: 0 4px 14px rgba(99, 102, 241, 0.35);
+    }
+
+    .brand-text {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.2;
+    }
+
+    .brand-title {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .topbar-link {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--indigo-400);
+      text-decoration: none;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--indigo-soft);
+      border: 1px solid rgba(99, 102, 241, 0.25);
+      transition: background 0.18s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .topbar-link:hover {
+      background: rgba(99, 102, 241, 0.24);
+      transform: translateY(-1px);
+    }
+
+    /* Views */
+    .view {
+      display: none;
+      animation: fadeSlideIn 0.28s ease-out;
+    }
+
+    .view.active {
+      display: block;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-xl);
+      padding: 22px;
+      box-shadow: var(--shadow-card);
+    }
+
+    @media (min-width: 640px) {
+      .card {
+        padding: 30px;
+      }
+    }
+
+    .pill-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 5px 11px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .pill-indigo {
+      background: var(--indigo-soft);
+      color: var(--indigo-400);
+      border-color: rgba(99, 102, 241, 0.3);
+    }
+
+    .pill-emerald {
+      background: var(--emerald-soft);
+      color: var(--emerald-400);
+      border-color: rgba(16, 185, 129, 0.3);
+    }
+
+    .pill-amber {
+      background: var(--amber-soft);
+      color: var(--amber-400);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .pill-rose {
+      background: var(--rose-soft);
+      color: var(--rose-400);
+      border-color: rgba(244, 63, 94, 0.3);
+    }
+
+    .pill-neutral {
+      background: rgba(148, 163, 184, 0.1);
+      color: var(--text-secondary);
+      border-color: var(--border-subtle);
+    }
+
+    /* Hero / Start View */
+    .hero-title {
+      font-size: 1.65rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      line-height: 1.18;
+      margin: 14px 0 12px;
+      background: linear-gradient(135deg, #ffffff 30%, #a5b4fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @media (min-width: 640px) {
+      .hero-title {
+        font-size: 2.15rem;
+      }
+    }
+
+    .hero-lead {
+      color: var(--text-secondary);
+      font-size: 0.98rem;
+      margin-bottom: 24px;
+      max-width: 640px;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    @media (min-width: 640px) {
+      .steps-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .step-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 15px;
+    }
+
+    .step-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--indigo-400);
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .step-box.emerald .step-num { color: var(--emerald-400); }
+    .step-box.amber .step-num { color: var(--amber-400); }
+
+    .step-box h3 {
+      font-size: 0.92rem;
+      font-weight: 700;
+      margin-bottom: 4px;
+      color: var(--text-primary);
+    }
+
+    .step-box p {
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    .flaw-tags-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .mode-selector {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .mode-option {
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      transition: all 0.18s ease;
+    }
+
+    .mode-option:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-hover);
+    }
+
+    .mode-option.selected {
+      border-color: var(--indigo-500);
+      background: var(--indigo-soft);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+
+    .mode-option-title {
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    .mode-option-sub {
+      font-size: 0.77rem;
+      color: var(--text-secondary);
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 46px;
+      padding: 10px 20px;
+      border-radius: var(--radius-md);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1px solid transparent;
+      text-decoration: none;
+      transition: all 0.18s ease;
+      user-select: none;
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none !important;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--indigo-500), var(--indigo-600));
+      color: #fff;
+      box-shadow: 0 6px 20px rgba(79, 70, 229, 0.35);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      filter: brightness(1.09);
+      transform: translateY(-1px);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, var(--emerald-500), var(--emerald-600));
+      color: #032219;
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.3);
+    }
+
+    .btn-emerald:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background: var(--bg-elevated);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-hover);
+      border-color: rgba(148, 163, 184, 0.45);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-secondary);
+      border-color: transparent;
+    }
+
+    .btn-ghost:hover:not(:disabled) {
+      color: var(--text-primary);
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .btn-flag {
+      background: var(--bg-elevated);
+      color: var(--text-secondary);
+      border-color: var(--border-strong);
+      font-size: 0.85rem;
+      min-height: 42px;
+      padding: 8px 14px;
+    }
+
+    .btn-flag.flagged {
+      background: var(--amber-soft);
+      color: var(--amber-400);
+      border-color: rgba(245, 158, 11, 0.55);
+      box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.2);
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    .btn-sm {
+      min-height: 36px;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: var(--radius-sm);
+    }
+
+    /* Sticky Drill HUD */
+    .drill-hud {
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      background: rgba(15, 19, 29, 0.92);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+    }
+
+    .hud-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .hud-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .q-counter {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.88rem;
+      color: var(--text-primary);
+    }
+
+    .hud-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .timer-display {
+      font-family: var(--font-mono);
+      font-size: 0.96rem;
+      font-weight: 800;
+      padding: 5px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      min-width: 74px;
+      text-align: center;
+      transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .timer-display.warn {
+      color: var(--amber-400);
+      border-color: rgba(245, 158, 11, 0.5);
+      background: var(--amber-soft);
+    }
+
+    .timer-display.danger {
+      color: var(--rose-400);
+      border-color: rgba(244, 63, 94, 0.55);
+      background: var(--rose-soft);
+      animation: pulseTimer 1s infinite;
+    }
+
+    .timer-display.untimed {
+      color: var(--emerald-400);
+      border-color: rgba(16, 185, 129, 0.35);
+      background: var(--emerald-soft);
+      font-size: 0.78rem;
+    }
+
+    @keyframes pulseTimer {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.65; }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--indigo-500), var(--emerald-500));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+      width: 10%;
+    }
+
+    .q-dots {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .q-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: all 0.15s ease;
+    }
+
+    .q-dot:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .q-dot.answered {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: rgba(99, 102, 241, 0.45);
+      color: var(--text-primary);
+    }
+
+    .q-dot.br-answered {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: var(--emerald-400);
+    }
+
+    .q-dot.current {
+      border-color: #fff;
+      box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.45);
+      color: #fff;
+    }
+
+    .q-dot.flagged::after {
+      content: "";
+      position: absolute;
+      top: -3px;
+      right: -3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--amber-400);
+      border: 1.5px solid var(--bg-surface);
+    }
+
+    /* Stimulus & Question */
+    .stimulus-box {
+      background: var(--bg-elevated);
+      border-left: 3px solid var(--indigo-500);
+      border-radius: 0 var(--radius-md) var(--radius-md) 0;
+      padding: 18px 20px;
+      margin-bottom: 18px;
+      font-size: 1.02rem;
+      line-height: 1.68;
+      color: #e2e8f0;
+    }
+
+    .stimulus-box.br-mode {
+      border-left-color: var(--emerald-500);
+    }
+
+    .question-stem {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    .br-context-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: var(--radius-md);
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.24);
+      margin-bottom: 16px;
+      font-size: 0.84rem;
+    }
+
+    /* Choices */
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .choice-row {
+      display: flex;
+      align-items: stretch;
+      gap: 8px;
+    }
+
+    .choice-btn {
+      flex: 1;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      text-align: left;
+      padding: 13px 15px;
+      min-height: 52px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 0.93rem;
+      line-height: 1.48;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .choice-btn:hover {
+      background: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .choice-btn.selected {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-500);
+      box-shadow: 0 0 0 1px rgba(99, 102, 241, 0.35);
+    }
+
+    .choice-btn.selected-br {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-500);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.35);
+    }
+
+    .choice-btn.eliminated {
+      opacity: 0.38;
+      text-decoration: line-through;
+    }
+
+    .choice-letter {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: 0.82rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .choice-btn.selected .choice-letter {
+      background: var(--indigo-500);
+      color: #fff;
+    }
+
+    .choice-btn.selected-br .choice-letter {
+      background: var(--emerald-500);
+      color: #032219;
+    }
+
+    .elim-btn {
+      width: 38px;
+      border-radius: var(--radius-md);
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-muted);
+      cursor: pointer;
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .elim-btn:hover {
+      border-color: var(--rose-400);
+      color: var(--rose-400);
+      background: var(--rose-soft);
+    }
+
+    .elim-btn.active {
+      border-color: var(--rose-500);
+      color: var(--rose-400);
+      background: var(--rose-soft);
+    }
+
+    /* Confidence selector */
+    .confidence-box {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+    }
+
+    .confidence-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text-secondary);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-family: var(--font-mono);
+      margin-bottom: 10px;
+      display: block;
+    }
+
+    .confidence-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .conf-btn {
+      padding: 9px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      text-align: center;
+    }
+
+    .conf-btn:hover {
+      border-color: var(--border-strong);
+      color: var(--text-primary);
+    }
+
+    .conf-btn.active-low {
+      background: var(--rose-soft);
+      border-color: var(--rose-500);
+      color: var(--rose-400);
+    }
+
+    .conf-btn.active-med {
+      background: var(--amber-soft);
+      border-color: var(--amber-500);
+      color: var(--amber-400);
+    }
+
+    .conf-btn.active-high {
+      background: var(--emerald-soft);
+      border-color: var(--emerald-500);
+      color: var(--emerald-400);
+    }
+
+    .drill-footer {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Paused Overlay */
+    .paused-banner {
+      display: none;
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.45);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .paused-banner.show {
+      display: block;
+    }
+
+    .blurred-content {
+      filter: blur(8px);
+      pointer-events: none;
+      user-select: none;
+      opacity: 0.35;
+      transition: filter 0.2s ease;
+    }
+
+    /* Intermission Gate */
+    .gate-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 20px 0 24px;
+    }
+
+    .mini-stat {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 14px 12px;
+      text-align: center;
+    }
+
+    .mini-stat-val {
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: block;
+    }
+
+    .mini-stat-label {
+      font-size: 0.76rem;
+      color: var(--text-secondary);
+    }
+
+    .gate-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Scorecard */
+    .score-hero-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin: 18px 0 20px;
+    }
+
+    @media (min-width: 560px) {
+      .score-hero-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .score-tile {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .score-tile.highlight-emerald {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.12), var(--bg-elevated));
+    }
+
+    .score-tile.highlight-indigo {
+      border-color: rgba(99, 102, 241, 0.45);
+      background: linear-gradient(180deg, rgba(99, 102, 241, 0.12), var(--bg-elevated));
+    }
+
+    .score-tile-label {
+      font-family: var(--font-mono);
+      font-size: 0.73rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .score-tile-num {
+      font-family: var(--font-mono);
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .score-tile-sub {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      margin-top: 4px;
+      display: block;
+    }
+
+    .diagnosis-card {
+      border-radius: var(--radius-lg);
+      padding: 18px 20px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+    }
+
+    .diagnosis-card.timing {
+      border-color: rgba(245, 158, 11, 0.5);
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.12), var(--bg-elevated));
+    }
+
+    .diagnosis-card.conceptual {
+      border-color: rgba(244, 63, 94, 0.5);
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.12), var(--bg-elevated));
+    }
+
+    .diagnosis-card.elite {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.12), var(--bg-elevated));
+    }
+
+    .diagnosis-card.overthink {
+      border-color: rgba(99, 102, 241, 0.5);
+      background: linear-gradient(135deg, rgba(99, 102, 241, 0.14), var(--bg-elevated));
+    }
+
+    .diagnosis-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      margin: 6px 0 6px;
+    }
+
+    .diagnosis-body {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .delta-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    /* Category Bars */
+    .section-heading {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .blindspot-banner {
+      background: var(--rose-soft);
+      border: 1px solid rgba(244, 63, 94, 0.4);
+      border-radius: var(--radius-md);
+      padding: 13px 16px;
+      margin-bottom: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .blindspot-banner.clean {
+      background: var(--emerald-soft);
+      border-color: rgba(16, 185, 129, 0.4);
+    }
+
+    .cat-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .cat-row {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      padding: 13px 15px;
+    }
+
+    .cat-row.worst {
+      border-color: rgba(244, 63, 94, 0.5);
+    }
+
+    .cat-row-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+
+    .cat-name {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--text-primary);
+    }
+
+    .cat-scores {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+    }
+
+    .dual-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .bar-line {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .bar-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      width: 44px;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .bar-track {
+      flex: 1;
+      height: 8px;
+      background: rgba(148, 163, 184, 0.12);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill-timed {
+      height: 100%;
+      background: var(--indigo-500);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    .bar-fill-br {
+      height: 100%;
+      background: var(--emerald-500);
+      border-radius: 999px;
+      transition: width 0.5s ease;
+    }
+
+    /* Share Action Row */
+    .share-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 26px;
+    }
+
+    /* Funnel CTAs */
+    .cta-section {
+      margin: 26px 0;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .cta-section {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .cta-card {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .cta-card.featured {
+      border-color: rgba(16, 185, 129, 0.5);
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.13), var(--bg-elevated) 60%);
+    }
+
+    .cta-card h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      line-height: 1.3;
+      margin: 8px 0 6px;
+    }
+
+    .cta-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .cross-link-bar {
+      background: var(--bg-elevated);
+      border: 1px dashed rgba(99, 102, 241, 0.4);
+      border-radius: var(--radius-md);
+      padding: 14px 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 28px;
+    }
+
+    .cross-link-bar p {
+      font-size: 0.86rem;
+      color: var(--text-secondary);
+    }
+
+    .cross-link-bar strong {
+      color: var(--text-primary);
+    }
+
+    /* Review List */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill.active {
+      background: var(--indigo-soft);
+      border-color: var(--indigo-500);
+      color: var(--indigo-400);
+    }
+
+    .review-list {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .review-item {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+    }
+
+    .review-item-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .review-stimulus {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      background: rgba(8, 10, 15, 0.55);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      line-height: 1.58;
+    }
+
+    .review-picks {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .pick-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-sm);
+      padding: 8px 11px;
+      font-size: 0.8rem;
+    }
+
+    .pick-box span {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    .pick-box strong.ok { color: var(--emerald-400); }
+    .pick-box strong.bad { color: var(--rose-400); }
+
+    .review-explanation {
+      font-size: 0.88rem;
+      color: var(--text-primary);
+      background: rgba(99, 102, 241, 0.08);
+      border-left: 3px solid var(--indigo-400);
+      padding: 11px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      line-height: 1.55;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(90px);
+      background: #10b981;
+      color: #032219;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 11px 20px;
+      border-radius: 999px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 100;
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+      opacity: 1;
+    }
+
+    .site-footer {
+      margin-top: 36px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-subtle);
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .site-footer a {
+      color: var(--indigo-400);
+      text-decoration: none;
+    }
+
+    .site-footer a:hover {
+      text-decoration: underline;
+    }
+
+    /* Embed Widget */
+    .embed-widget {
+      margin: 0 auto 14px;
+      padding: 12px 14px;
+      background: var(--bg-surface, #0f131d);
+      border: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.14));
+      border-radius: 10px;
+      text-align: left;
+    }
+    .embed-widget-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .embed-widget-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--text-primary, #f1f5f9);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .embed-widget-actions {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .embed-btn {
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      border: 1px solid var(--indigo-600, #4f46e5);
+      background: var(--indigo-600, #4f46e5);
+      color: #ffffff;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+    .embed-btn:hover {
+      background: var(--indigo-500, #6366f1);
+    }
+    .embed-btn.is-copied {
+      background: var(--emerald-600, #059669);
+      border-color: var(--emerald-600, #059669);
+      color: #ffffff;
+    }
+    .embed-btn-ghost {
+      background: var(--bg-elevated, #151b29);
+      color: var(--text-secondary, #94a3b8);
+      border-color: var(--border-strong, rgba(148, 163, 184, 0.28));
+    }
+    .embed-btn-ghost:hover {
+      background: var(--bg-hover, #1c2436);
+      color: var(--text-primary, #f1f5f9);
+    }
+    .embed-snippet-wrap {
+      margin-top: 10px;
+    }
+    .embed-snippet-wrap[hidden] {
+      display: none;
+    }
+    .embed-code-box {
+      width: 100%;
+      min-height: 76px;
+      padding: 9px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.75rem;
+      line-height: 1.45;
+      color: var(--text-primary, #f1f5f9);
+      background: var(--bg-base, #080a0f);
+      border: 1px solid var(--border-strong, rgba(148, 163, 184, 0.28));
+      border-radius: 8px;
+      resize: vertical;
+      box-sizing: border-box;
+    }
+    @media print {
+      .embed-widget { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">BR</div>
+        <div class="brand-text">
+          <span class="brand-title">LSAT 2027 Flaw Drill</span>
+          <span class="brand-sub">Two-Pass Blind Review</span>
+        </div>
+      </div>
+      <a class="topbar-link" href="https://ndabney562.github.io/lsat-2027-study-calculator/" target="_blank" rel="noopener noreferrer">Pacing Calculator &rarr;</a>
+    </header>
+
+    <!-- VIEW 1: START / INTRO -->
+    <section id="view-start" class="view active" aria-labelledby="hero-heading">
+      <div class="card">
+        <span class="pill-badge pill-indigo">LSAT 2027 &bull; Logical Reasoning Diagnostic</span>
+        <h1 id="hero-heading" class="hero-title">LSAT 2027 Interactive Blind Review &amp; Logical Flaw Drill</h1>
+        <p class="hero-lead">
+          Don't just check answers—separate <strong>time pressure</strong> from <strong>conceptual gaps</strong>. Complete 10 realistic LSAT Logical Reasoning flaw arguments in a true two-pass Blind Review workflow before the answer key unlocks.
+        </p>
+
+        <div class="steps-grid">
+          <div class="step-box">
+            <span class="step-num">PASS 01 &bull; TIMED</span>
+            <h3>90s Countdown + Flag</h3>
+            <p>Answer each argument under realistic 90-second pacing. Flag any question you aren't 100% certain about.</p>
+          </div>
+          <div class="step-box emerald">
+            <span class="step-num">PASS 02 &bull; BLIND REVIEW</span>
+            <h3>Untimed Lock-In</h3>
+            <p>Before seeing the key, revisit flagged (or all) items untimed, lock in your final answer, and rate confidence.</p>
+          </div>
+          <div class="step-box amber">
+            <span class="step-num">DIAGNOSTIC</span>
+            <h3>BR Gap &amp; Flaw Map</h3>
+            <p>See your exact Timed vs. BR gap, pinpoint your #1 flaw blind spot, and copy your breakdown for r/LSAT.</p>
+          </div>
+        </div>
+
+        <div class="flaw-tags-row" aria-label="Covered logical flaw categories">
+          <span class="pill-badge pill-neutral">Sufficient vs. Necessary (2)</span>
+          <span class="pill-badge pill-neutral">Correlation vs. Causation (2)</span>
+          <span class="pill-badge pill-neutral">Sample / Part-to-Whole (2)</span>
+          <span class="pill-badge pill-neutral">Equivocation / Scope Shift (2)</span>
+          <span class="pill-badge pill-neutral">False Dilemma / Circular (2)</span>
+        </div>
+
+        <div class="mode-selector" role="radiogroup" aria-label="Select Pass 1 pacing mode">
+          <button type="button" id="mode-timed-btn" class="mode-option selected" aria-pressed="true">
+            <span class="mode-option-title">Timed Mode (Recommended)</span>
+            <span class="mode-option-sub">90s countdown per question &bull; Pause anytime</span>
+          </button>
+          <button type="button" id="mode-untimed-btn" class="mode-option" aria-pressed="false">
+            <span class="mode-option-title">Untimed Practice</span>
+            <span class="mode-option-sub">No countdown &bull; Still uses 2-Pass Blind Review</span>
+          </button>
+        </div>
+
+        <button type="button" id="start-drill-btn" class="btn btn-primary btn-full">
+          Start 10-Question Blind Review Drill &rarr;
+        </button>
+      </div>
+    </section>
+
+    <!-- VIEW 2: PASS 1 (TIMED MODE) -->
+    <section id="view-pass1" class="view" aria-label="Pass 1 Timed Mode">
+      <div class="drill-hud">
+        <div class="hud-top">
+          <div class="hud-left">
+            <span id="p1-phase-badge" class="pill-badge pill-indigo">Pass 1 &bull; Timed</span>
+            <span id="p1-counter" class="q-counter">Q 1 / 10</span>
+          </div>
+          <div class="hud-right">
+            <div id="p1-timer" class="timer-display" aria-live="polite">01:30</div>
+            <button type="button" id="p1-pause-btn" class="btn btn-secondary btn-sm">Pause</button>
+            <button type="button" id="p1-untimed-toggle" class="btn btn-secondary btn-sm">Go Untimed</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="p1-progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="p1-dots" class="q-dots" aria-label="Question navigation"></div>
+      </div>
+
+      <div id="p1-paused-banner" class="paused-banner">
+        <strong>Timer Paused</strong> — Argument hidden to keep your pacing honest.
+        <div style="margin-top: 10px;">
+          <button type="button" id="p1-resume-inline" class="btn btn-primary btn-sm">Resume Drill</button>
+        </div>
+      </div>
+
+      <div id="p1-card" class="card">
+        <div id="p1-timeup-note" style="display:none; margin-bottom:12px;">
+          <span class="pill-badge pill-rose">90s Target Reached — Select an answer &amp; flag for Blind Review</span>
+        </div>
+        <div id="p1-stimulus" class="stimulus-box"></div>
+        <p id="p1-stem" class="question-stem"></p>
+        <div id="p1-choices" class="choices-list"></div>
+
+        <div class="drill-footer">
+          <button type="button" id="p1-flag-btn" class="btn btn-flag" aria-pressed="false">
+            &#9873; Flag for Blind Review?
+          </button>
+          <div class="nav-group">
+            <button type="button" id="p1-prev-btn" class="btn btn-secondary">Prev</button>
+            <button type="button" id="p1-next-btn" class="btn btn-primary">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: INTERMISSION GATE -->
+    <section id="view-gate" class="view" aria-labelledby="gate-heading">
+      <div class="card">
+        <span class="pill-badge pill-emerald">Pass 1 Complete &bull; Answer Key Locked</span>
+        <h2 id="gate-heading" class="hero-title" style="font-size:1.6rem;">Ready for Pass 2: Blind Review</h2>
+        <p class="hero-lead" style="margin-bottom:0;">
+          Your timed answers are locked in. Before revealing the answer key, review your uncertain questions <strong>untimed</strong> to prove the right answer and measure your true Blind Review score.
+        </p>
+
+        <div class="gate-stats">
+          <div class="mini-stat">
+            <span id="gate-answered" class="mini-stat-val">10/10</span>
+            <span class="mini-stat-label">Timed Answered</span>
+          </div>
+          <div class="mini-stat">
+            <span id="gate-flagged" class="mini-stat-val" style="color:var(--amber-400);">0</span>
+            <span class="mini-stat-label">Flagged for BR</span>
+          </div>
+          <div class="mini-stat">
+            <span id="gate-time-used" class="mini-stat-val">0:00</span>
+            <span class="mini-stat-label">Total Pass 1 Time</span>
+          </div>
+        </div>
+
+        <div class="gate-actions">
+          <button type="button" id="start-br-flagged-btn" class="btn btn-emerald btn-full">
+            Start Blind Review — Flagged Questions Only
+          </button>
+          <button type="button" id="start-br-all-btn" class="btn btn-primary btn-full">
+            Blind Review All 10 Questions (Full Pass)
+          </button>
+          <button type="button" id="skip-br-btn" class="btn btn-ghost btn-full">
+            Skip Blind Review &amp; Grade Timed Answers Now
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: PASS 2 (BLIND REVIEW) -->
+    <section id="view-pass2" class="view" aria-label="Pass 2 Blind Review">
+      <div class="drill-hud">
+        <div class="hud-top">
+          <div class="hud-left">
+            <span class="pill-badge pill-emerald">Pass 2 &bull; Blind Review (Untimed)</span>
+            <span id="p2-counter" class="q-counter">BR 1 / 1</span>
+          </div>
+          <div class="hud-right">
+            <button type="button" id="p2-hide-timed-btn" class="btn btn-secondary btn-sm">Hide Timed Pick</button>
+          </div>
+        </div>
+        <div class="progress-track">
+          <div id="p2-progress-fill" class="progress-fill"></div>
+        </div>
+        <div id="p2-dots" class="q-dots" aria-label="Blind Review question navigation"></div>
+      </div>
+
+      <div class="card">
+        <div class="br-context-bar">
+          <div>
+            <strong id="p2-q-label">Question 1</strong>
+            <span id="p2-flag-indicator" style="margin-left:8px;"></span>
+          </div>
+          <div id="p2-timed-pick-badge"></div>
+        </div>
+
+        <div id="p2-stimulus" class="stimulus-box br-mode"></div>
+        <p id="p2-stem" class="question-stem"></p>
+        <div id="p2-choices" class="choices-list"></div>
+
+        <div class="confidence-box">
+          <span class="confidence-label">Blind Review Confidence Level</span>
+          <div class="confidence-grid">
+            <button type="button" class="conf-btn" data-conf="Low">Low (Guess)</button>
+            <button type="button" class="conf-btn" data-conf="Medium">Medium (50/50)</button>
+            <button type="button" class="conf-btn" data-conf="High">High (Proven)</button>
+          </div>
+        </div>
+
+        <div class="drill-footer">
+          <span style="font-size:0.8rem; color:var(--text-muted);">Take your time &mdash; prove why the other 4 fail.</span>
+          <div class="nav-group">
+            <button type="button" id="p2-prev-btn" class="btn btn-secondary">Prev</button>
+            <button type="button" id="p2-next-btn" class="btn btn-emerald">Next &rarr;</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 5: FINAL DIAGNOSTIC SCORECARD -->
+    <section id="view-results" class="view" aria-labelledby="results-heading">
+      <div class="card">
+        <span class="pill-badge pill-emerald">Diagnostic Complete &bull; Answer Key Unlocked</span>
+        <h2 id="results-heading" class="hero-title" style="font-size:1.65rem; margin-bottom:4px;">Your Timed vs. Blind Review Scorecard</h2>
+        <p style="font-size:0.88rem; color:var(--text-secondary);">Compare your timed execution against your untimed conceptual ceiling across all 5 LSAT logical flaw categories.</p>
+
+        <div class="score-hero-grid">
+          <div class="score-tile highlight-indigo">
+            <span class="score-tile-label">Timed Score</span>
+            <div id="res-timed-score" class="score-tile-num">0/10</div>
+            <span id="res-timed-pct" class="score-tile-sub">0% Accuracy</span>
+          </div>
+          <div class="score-tile highlight-emerald">
+            <span class="score-tile-label">Blind Review Score</span>
+            <div id="res-br-score" class="score-tile-num">0/10</div>
+            <span id="res-br-pct" class="score-tile-sub">0% Ceiling</span>
+          </div>
+          <div class="score-tile">
+            <span class="score-tile-label">Exact BR Gap</span>
+            <div id="res-br-gap" class="score-tile-num">+0</div>
+            <span id="res-br-gap-sub" class="score-tile-sub">Points Unlocked</span>
+          </div>
+        </div>
+
+        <div id="res-diagnosis-card" class="diagnosis-card">
+          <span id="res-diagnosis-pill" class="pill-badge pill-amber">Diagnosis</span>
+          <h3 id="res-diagnosis-title" class="diagnosis-title"></h3>
+          <p id="res-diagnosis-body" class="diagnosis-body"></p>
+          <div id="res-delta-metrics" class="delta-metrics"></div>
+        </div>
+
+        <div class="share-row">
+          <button type="button" id="copy-reddit-btn" class="btn btn-emerald" style="flex:1;">
+            &#128203; Copy My Timed vs. BR Breakdown (r/LSAT)
+          </button>
+          <button type="button" id="retake-btn" class="btn btn-secondary">
+            Retake Drill
+          </button>
+        </div>
+
+        <div class="section-heading">
+          <span>Logical Flaw Category Breakdown</span>
+          <span style="font-family:var(--font-mono); font-size:0.74rem; color:var(--text-muted);">Indigo = Timed &bull; Emerald = BR</span>
+        </div>
+
+        <div id="res-blindspot-banner" class="blindspot-banner"></div>
+        <div id="res-category-bars" class="cat-list"></div>
+
+        <!-- Conversion Funnel CTAs -->
+        <div class="cta-section" aria-label="LSAT 2027 study resources">
+          <div class="cta-card">
+            <div>
+              <span class="pill-badge pill-indigo">Free Lead Magnet &bull; PDF</span>
+              <h3>Download the Free LSAT 2027 Wrong-Answer Journal Starter Kit (PDF)</h3>
+              <p>Log every missed flaw question, pre-phrase pattern, and trap answer in a structured printable &amp; digital PDF template.</p>
+            </div>
+            <a class="btn btn-secondary btn-full" href="https://grumpster21.gumroad.com/l/lsat-2027-starter-kit" target="_blank" rel="noopener noreferrer">
+              Download Free Starter Kit &rarr;
+            </a>
+          </div>
+
+          <div class="cta-card featured">
+            <div>
+              <span class="pill-badge pill-emerald">Flagship System &bull; Notion + Excel</span>
+              <h3>Get the Full LSAT 2027 Dual-Format Blind Review Command Center (Notion Free + Excel)</h3>
+              <p>Track Timed vs. BR scores across full PrepTests, auto-surface recurring LR flaw blind spots, and build a 170+ review loop.</p>
+            </div>
+            <a class="btn btn-emerald btn-full" href="https://grumpster21.gumroad.com/l/lsat-2027-blind-review" target="_blank" rel="noopener noreferrer">
+              Get the Command Center &rarr;
+            </a>
+          </div>
+        </div>
+
+        <div class="cross-link-bar">
+          <p><strong>Need to fix section pacing?</strong> Map your target LSAT 2027 score, weekly study hours, and per-question LR pacing budget.</p>
+          <a class="btn btn-secondary btn-sm" href="https://ndabney562.github.io/lsat-2027-study-calculator/" target="_blank" rel="noopener noreferrer">
+            Open Free LSAT Pacing Calculator &rarr;
+          </a>
+        </div>
+
+        <!-- Question-by-Question Review -->
+        <div class="section-heading">
+          <span>Question-by-Question Flaw Explanations</span>
+        </div>
+        <div id="review-filters" class="filter-row" role="tablist" aria-label="Filter question review">
+          <button type="button" class="filter-pill active" data-filter="all">All (10)</button>
+          <button type="button" class="filter-pill" data-filter="missed-timed">Missed Timed</button>
+          <button type="button" class="filter-pill" data-filter="missed-br">Missed BR</button>
+          <button type="button" class="filter-pill" data-filter="br-saves">BR Saves (+1)</button>
+          <button type="button" class="filter-pill" data-filter="flagged">Flagged</button>
+        </div>
+        <div id="res-review-list" class="review-list"></div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+
+      <div class="embed-widget" id="embed-widget">
+        <div class="embed-widget-bar">
+          <span class="embed-widget-title">&lt;/&gt; Embed This Free Quiz on Your Site</span>
+          <div class="embed-widget-actions">
+            <button type="button" class="embed-btn embed-btn-ghost" id="btn-toggle-embed" aria-expanded="false" aria-controls="embed-snippet-wrap">Show Embed Code</button>
+            <button type="button" class="embed-btn" id="btn-copy-embed">Copy Embed Code</button>
+          </div>
+        </div>
+        <div class="embed-snippet-wrap" id="embed-snippet-wrap" hidden>
+          <textarea class="embed-code-box" id="embed-code-box" readonly aria-label="Embed HTML code">&lt;iframe src=&quot;https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/&quot; width=&quot;100%&quot; height=&quot;760&quot; style=&quot;border:1px solid #e2e8f0;border-radius:12px;&quot; loading=&quot;lazy&quot;&gt;&lt;/iframe&gt;
+&lt;p style=&quot;font-size:12px;text-align:center;&quot;&gt;Free 2027 LSAT Blind Review Flaw Drill by &lt;a href=&quot;https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/&quot; target=&quot;_blank&quot; rel=&quot;noopener&quot;&gt;LSAT 2027 Prep Tools&lt;/a&gt;&lt;/p&gt;</textarea>
+        </div>
+      </div>
+
+      <p>LSAT 2027 Interactive Blind Review &amp; Logical Flaw Drill &bull; 100% Offline-Capable &bull; <a href="https://ndabney562.github.io/lsat-2027-study-calculator/" target="_blank" rel="noopener noreferrer">LSAT Pacing Calculator</a></p>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LETTERS = ['A', 'B', 'C', 'D', 'E'];
+      var CATEGORIES = [
+        'Sufficient vs. Necessary Confusion',
+        'Correlation vs. Causation',
+        'Unrepresentative Sample / Part-to-Whole',
+        'Equivocation / Scope Shift',
+        'False Dilemma / Circular Reasoning'
+      ];
+
+      var QUESTIONS = [
+        {
+          id: 1,
+          category: 'Sufficient vs. Necessary Confusion',
+          flawTag: 'Mistaken Reversal',
+          stimulus: 'Every municipality that adopts congestion pricing sees a measurable drop in downtown particulate pollution within two years. Because Riverton’s downtown particulate pollution fell by 18 percent over the past two years, Riverton must have adopted congestion pricing.',
+          stem: 'The reasoning in the argument is most vulnerable to criticism on the grounds that the argument',
+          choices: [
+            'relies on an unrepresentative sample of municipalities to draw a general conclusion about urban air quality',
+            'treats a condition that is sufficient to produce an outcome as though it were necessary for that outcome to occur',
+            'presumes without justification that a drop in particulate pollution is the primary goal of congestion pricing',
+            'fails to specify whether Riverton’s 18 percent drop in pollution was statistically significant',
+            'confuses a correlation between two urban policies with a direct causal link between them'
+          ],
+          correctIndex: 1,
+          explanation: 'The stimulus establishes that adopting congestion pricing is sufficient to reduce particulate pollution, not that it is the only way to achieve that drop. Concluding that Riverton must have adopted congestion pricing commits a classic Mistaken Reversal by treating a sufficient condition as necessary.'
+        },
+        {
+          id: 2,
+          category: 'Correlation vs. Causation',
+          flawTag: 'Confounding / Reverse Causality',
+          stimulus: 'A five-year longitudinal study of urban commuters found that people who listen to classical music during their morning commute report 30 percent lower workplace stress than those who listen to talk radio. Clearly, listening to classical music in the morning directly lowers stress hormones throughout the workday.',
+          stem: 'Which one of the following most accurately describes a flaw in the argument’s reasoning?',
+          choices: [
+            'It generalizes about all workers from a study that examined only urban commuters.',
+            'It takes for granted that self-reported stress levels are easier to measure than hormone levels.',
+            'It overlooks the possibility that talk radio provides useful news updates that offset commuter stress.',
+            'It infers a direct causal relationship from a correlation without ruling out an underlying factor or reverse causation.',
+            'It relies on an ambiguous definition of the term "stress" across different workplaces.'
+          ],
+          correctIndex: 3,
+          explanation: 'The argument leaps from a correlation between classical music listening and lower reported stress to a direct physiological causal claim. It ignores alternative explanations, such as calmer individuals naturally preferring classical music or a third variable like shorter commutes driving both.'
+        },
+        {
+          id: 3,
+          category: 'Unrepresentative Sample / Part-to-Whole',
+          flawTag: 'Self-Selected Sample',
+          stimulus: 'In a voluntary online poll hosted by a national cycling advocacy magazine, 84 percent of the 4,200 respondents stated that city governments should convert at least one downtown car lane on every major avenue into a protected bike lane. This demonstrates that an overwhelming majority of city residents favor reallocating downtown car lanes to cyclists.',
+          stem: 'The argument’s reasoning is flawed primarily because it',
+          choices: [
+            'draws a general conclusion about a broad population on the basis of a sample likely to be biased toward that conclusion',
+            'assumes that converting car lanes into bike lanes will not increase downtown traffic congestion',
+            'fails to establish whether 4,200 respondents constitute a majority of the magazine’s readership',
+            'treats a policy preference expressed in a poll as equivalent to a legally binding municipal mandate',
+            'infers that what is true of a single major avenue must be true of every street in the city'
+          ],
+          correctIndex: 0,
+          explanation: 'A voluntary online poll hosted by a cycling advocacy magazine attracts readers who are disproportionately pro-cycling. Generalizing from this self-selected, biased sample to all city residents commits a textbook Unrepresentative Sample flaw.'
+        },
+        {
+          id: 4,
+          category: 'Equivocation / Scope Shift',
+          flawTag: 'Term Ambiguity ("Free")',
+          stimulus: 'Public libraries exist to guarantee citizens free access to information. Because the municipal library’s new digital archive charges an annual licensing fee to commercial data brokers, the library has abandoned its core mission of providing information without censorship.',
+          stem: 'The reasoning in the argument is most vulnerable to criticism on the grounds that it',
+          choices: [
+            'appeals to the traditional mission of public libraries rather than evaluating modern operational costs',
+            'ignores the possibility that commercial data brokers can easily afford an annual licensing fee',
+            'relies on an equivocation on a key term, shifting from its meaning of without financial cost to its meaning of uncensored',
+            'assumes that digital archives require less maintenance funding than physical book collections',
+            'presents only two extreme options for funding municipal libraries while ignoring intermediate models'
+          ],
+          correctIndex: 2,
+          explanation: 'The argument exploits an ambiguity in the word "free," moving from charging a financial fee (not free of charge) to alleging censorship (not free of restriction). Because charging commercial brokers a fee does not imply censoring information, the conclusion collapses on an equivocation.'
+        },
+        {
+          id: 5,
+          category: 'False Dilemma / Circular Reasoning',
+          flawTag: 'False Dichotomy',
+          stimulus: 'Either the university eliminates its humanities departments to fund new artificial intelligence labs, or it will fall permanently behind peer institutions in graduate employability. Since falling behind in employability is unacceptable, the university has no choice but to dismantle its humanities departments.',
+          stem: 'Which one of the following most accurately describes a flaw in the argument’s reasoning?',
+          choices: [
+            'It presupposes that graduate employability is the only valid measure of a university’s academic prestige.',
+            'It bases a prediction about permanent future outcomes solely on current hiring trends in technology.',
+            'It attacks the value of humanities departments without citing employment data for humanities graduates.',
+            'It confuses a necessary condition for maintaining employability with a sufficient condition.',
+            'It presumes without justification that only two mutually exclusive options exist when viable alternatives have not been ruled out.'
+          ],
+          correctIndex: 4,
+          explanation: 'The stimulus forces an artificial either/or choice between eliminating the humanities and falling permanently behind in employability. By ignoring realistic third paths—such as fundraising, grants, or reallocating administrative budgets—it commits a False Dilemma flaw.'
+        },
+        {
+          id: 6,
+          category: 'Sufficient vs. Necessary Confusion',
+          flawTag: 'Necessary for Sufficient',
+          stimulus: 'No candidate can be certified as a forensic accountant without passing the national ethics examination. Marcus passed the national ethics examination last spring with a score in the top decile, so he is guaranteed to receive certification as a forensic accountant.',
+          stem: 'The argument is most vulnerable to criticism because it',
+          choices: [
+            'assumes that scoring in the top decile on an exam predicts strong on-the-job performance',
+            'fails to consider whether the national ethics examination has become harder since last spring',
+            'treats a condition that is required for achieving a status as though it were sufficient to guarantee that status',
+            'generalizes about all forensic accounting candidates from the exam performance of a single individual',
+            'presupposes the very conclusion it seeks to establish regarding Marcus’s professional qualifications'
+          ],
+          correctIndex: 2,
+          explanation: 'Passing the national ethics exam is stated as a necessary condition ("no candidate can be certified without passing"), meaning other requirements like experience or coursework may still apply. Treating that required hurdle as enough to guarantee certification confuses a necessary condition with a sufficient one.'
+        },
+        {
+          id: 7,
+          category: 'Correlation vs. Causation',
+          flawTag: 'Reverse Causation',
+          stimulus: 'Hospitals that employ the highest number of palliative care specialists per hundred beds consistently record higher annual patient mortality rates than hospitals with fewer such specialists. Therefore, expanding a hospital’s palliative care staff increases the likelihood that its patients will die.',
+          stem: 'Which one of the following most accurately describes the flaw in the argument?',
+          choices: [
+            'It mistakes an effect for a cause by overlooking that higher patient mortality risk may prompt hospitals to hire more palliative care specialists.',
+            'It relies on annual mortality rates rather than tracking individual patient outcomes over multiple decades.',
+            'It assumes that every hospital has the same budget for recruiting medical specialists.',
+            'It shifts the scope of the argument from specialized care units to general outpatient clinics.',
+            'It treats the absence of evidence that palliative care lowers mortality as proof that it increases mortality.'
+          ],
+          correctIndex: 0,
+          explanation: 'Palliative care specialists treat severely ill patients who already face high mortality risk, so hospitals with sicker patient populations naturally hire more of them. The argument commits Reverse Causation by claiming the staffing increase causes the higher mortality rather than vice versa.'
+        },
+        {
+          id: 8,
+          category: 'Unrepresentative Sample / Part-to-Whole',
+          flawTag: 'Fallacy of Composition',
+          stimulus: 'Every individual component in the prototype satellite is the lightest model currently available on the aerospace market. Consequently, the assembled prototype satellite must be lighter than any competing satellite currently in orbit.',
+          stem: 'The reasoning in the argument is flawed because it',
+          choices: [
+            'ignores the possibility that lighter aerospace components are significantly more expensive than heavier ones',
+            'fails to distinguish between satellites currently in orbit and satellites still in the prototype phase',
+            'treats a property of aerospace components on the market as a necessary condition for orbital stability',
+            'relies on an unverified assumption that competing satellites use outdated hardware',
+            'assumes that because each individual part has a comparative property, the assembled whole must possess that same property'
+          ],
+          correctIndex: 4,
+          explanation: 'Even if each individual part is the lightest of its kind, the prototype could contain far more total components or require heavier structural integration than competing satellites. Inferring a property of the whole directly from a property of each part commits the Part-to-Whole (Composition) fallacy.'
+        },
+        {
+          id: 9,
+          category: 'Equivocation / Scope Shift',
+          flawTag: 'Speed-to-Quality Scope Shift',
+          stimulus: 'Over the past decade, the average time required to resolve civil contract disputes in the state court system has decreased by 22 percent. Thus, litigants in the state’s civil courts are now receiving fairer and more legally sound judgments than they did ten years ago.',
+          stem: 'The argument’s reasoning is most vulnerable to criticism on the grounds that it',
+          choices: [
+            'fails to account for changes in the total number of criminal cases filed in state courts over the past decade',
+            'shifts without justification from evidence about the speed of dispute resolution to a conclusion about the substantive fairness of outcomes',
+            'confuses an average decrease in resolution time with a guarantee that every single contract dispute is resolved faster',
+            'presumes that civil contract disputes are representative of all legal matters heard by state judges',
+            'presents a false choice between resolving cases quickly and reaching legally sound judgments'
+          ],
+          correctIndex: 1,
+          explanation: 'The premise only measures procedural speed (a 22 percent reduction in average resolution time), which says nothing about whether rulings are more accurate or equitable. Concluding that judgments are now fairer and more legally sound introduces an unsupported Scope Shift from speed to substantive quality.'
+        },
+        {
+          id: 10,
+          category: 'False Dilemma / Circular Reasoning',
+          flawTag: 'Circular Reasoning',
+          stimulus: 'The city council’s new zoning ordinance is clearly constitutional because it fully complies with every legal limitation placed on municipal land-use authority. Any measure that conforms to all constitutional restrictions on local zoning power is, by definition, a constitutional exercise of authority.',
+          stem: 'Which one of the following most accurately describes a flaw in the argument’s reasoning?',
+          choices: [
+            'It fails to address whether the zoning ordinance is popular among local homeowners.',
+            'It relies on an equivocation between municipal authority and state legislative authority.',
+            'It generalizes about all zoning ordinances from a single recent council measure.',
+            'It presupposes the very conclusion it sets out to establish by restating the claim as its own premise.',
+            'It confuses a sufficient condition for legal compliance with a necessary condition for political legitimacy.'
+          ],
+          correctIndex: 3,
+          explanation: 'Claiming the ordinance is constitutional because it complies with all constitutional limits simply assumes the exact point in dispute without offering independent evidence. Restating the conclusion in slightly different phrasing as its own support is textbook Circular Reasoning (begging the question).'
+        }
+      ];
+
+      var state = {
+        view: 'start',
+        timedMode: true,
+        paused: false,
+        p1Index: 0,
+        p1Answers: new Array(QUESTIONS.length).fill(null),
+        p1Flags: new Array(QUESTIONS.length).fill(false),
+        p1Eliminated: QUESTIONS.map(function () { return []; }),
+        p1TimeLeft: QUESTIONS.map(function () { return 90; }),
+        p1TimeSpent: new Array(QUESTIONS.length).fill(0),
+        timerId: null,
+
+        brQueue: [],
+        p2Pos: 0,
+        brAnswers: new Array(QUESTIONS.length).fill(null),
+        brConfidence: new Array(QUESTIONS.length).fill(null),
+        brEliminated: QUESTIONS.map(function () { return []; }),
+        hideTimedInBR: false,
+        didBR: false,
+
+        reviewFilter: 'all'
+      };
+
+      // DOM refs
+      var views = {
+        start: document.getElementById('view-start'),
+        pass1: document.getElementById('view-pass1'),
+        gate: document.getElementById('view-gate'),
+        pass2: document.getElementById('view-pass2'),
+        results: document.getElementById('view-results')
+      };
+
+      var els = {
+        modeTimedBtn: document.getElementById('mode-timed-btn'),
+        modeUntimedBtn: document.getElementById('mode-untimed-btn'),
+        startDrillBtn: document.getElementById('start-drill-btn'),
+
+        p1PhaseBadge: document.getElementById('p1-phase-badge'),
+        p1Counter: document.getElementById('p1-counter'),
+        p1Timer: document.getElementById('p1-timer'),
+        p1PauseBtn: document.getElementById('p1-pause-btn'),
+        p1UntimedToggle: document.getElementById('p1-untimed-toggle'),
+        p1ProgressFill: document.getElementById('p1-progress-fill'),
+        p1Dots: document.getElementById('p1-dots'),
+        p1PausedBanner: document.getElementById('p1-paused-banner'),
+        p1ResumeInline: document.getElementById('p1-resume-inline'),
+        p1Card: document.getElementById('p1-card'),
+        p1TimeupNote: document.getElementById('p1-timeup-note'),
+        p1Stimulus: document.getElementById('p1-stimulus'),
+        p1Stem: document.getElementById('p1-stem'),
+        p1Choices: document.getElementById('p1-choices'),
+        p1FlagBtn: document.getElementById('p1-flag-btn'),
+        p1PrevBtn: document.getElementById('p1-prev-btn'),
+        p1NextBtn: document.getElementById('p1-next-btn'),
+
+        gateAnswered: document.getElementById('gate-answered'),
+        gateFlagged: document.getElementById('gate-flagged'),
+        gateTimeUsed: document.getElementById('gate-time-used'),
+        startBrFlaggedBtn: document.getElementById('start-br-flagged-btn'),
+        startBrAllBtn: document.getElementById('start-br-all-btn'),
+        skipBrBtn: document.getElementById('skip-br-btn'),
+
+        p2Counter: document.getElementById('p2-counter'),
+        p2HideTimedBtn: document.getElementById('p2-hide-timed-btn'),
+        p2ProgressFill: document.getElementById('p2-progress-fill'),
+        p2Dots: document.getElementById('p2-dots'),
+        p2QLabel: document.getElementById('p2-q-label'),
+        p2FlagIndicator: document.getElementById('p2-flag-indicator'),
+        p2TimedPickBadge: document.getElementById('p2-timed-pick-badge'),
+        p2Stimulus: document.getElementById('p2-stimulus'),
+        p2Stem: document.getElementById('p2-stem'),
+        p2Choices: document.getElementById('p2-choices'),
+        p2PrevBtn: document.getElementById('p2-prev-btn'),
+        p2NextBtn: document.getElementById('p2-next-btn'),
+
+        resTimedScore: document.getElementById('res-timed-score'),
+        resTimedPct: document.getElementById('res-timed-pct'),
+        resBrScore: document.getElementById('res-br-score'),
+        resBrPct: document.getElementById('res-br-pct'),
+        resBrGap: document.getElementById('res-br-gap'),
+        resBrGapSub: document.getElementById('res-br-gap-sub'),
+        resDiagnosisCard: document.getElementById('res-diagnosis-card'),
+        resDiagnosisPill: document.getElementById('res-diagnosis-pill'),
+        resDiagnosisTitle: document.getElementById('res-diagnosis-title'),
+        resDiagnosisBody: document.getElementById('res-diagnosis-body'),
+        resDeltaMetrics: document.getElementById('res-delta-metrics'),
+        resBlindspotBanner: document.getElementById('res-blindspot-banner'),
+        resCategoryBars: document.getElementById('res-category-bars'),
+        copyRedditBtn: document.getElementById('copy-reddit-btn'),
+        retakeBtn: document.getElementById('retake-btn'),
+        reviewFilters: document.getElementById('review-filters'),
+        resReviewList: document.getElementById('res-review-list'),
+        toast: document.getElementById('toast')
+      };
+
+      var toastTimer = null;
+      function showToast(msg) {
+        els.toast.textContent = msg;
+        els.toast.classList.add('show');
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          els.toast.classList.remove('show');
+        }, 2600);
+      }
+
+      function switchView(name) {
+        state.view = name;
+        Object.keys(views).forEach(function (k) {
+          views[k].classList.toggle('active', k === name);
+        });
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+
+      function formatTime(sec) {
+        var s = Math.max(0, Math.floor(sec));
+        var m = Math.floor(s / 60);
+        var r = s % 60;
+        return (m < 10 ? '0' : '') + m + ':' + (r < 10 ? '0' : '') + r;
+      }
+
+      function stopTimer() {
+        if (state.timerId !== null) {
+          clearInterval(state.timerId);
+          state.timerId = null;
+        }
+      }
+
+      function startTimer() {
+        stopTimer();
+        if (!state.timedMode || state.paused || state.view !== 'pass1') return;
+        state.timerId = setInterval(function () {
+          if (state.paused || !state.timedMode || state.view !== 'pass1') return;
+          var idx = state.p1Index;
+          state.p1TimeSpent[idx] += 1;
+          if (state.p1TimeLeft[idx] > 0) {
+            state.p1TimeLeft[idx] -= 1;
+          }
+          renderTimerOnly();
+        }, 1000);
+      }
+
+      function renderTimerOnly() {
+        var idx = state.p1Index;
+        var left = state.p1TimeLeft[idx];
+        els.p1Timer.className = 'timer-display';
+        if (!state.timedMode) {
+          els.p1Timer.textContent = 'UNTIMED';
+          els.p1Timer.classList.add('untimed');
+          els.p1TimeupNote.style.display = 'none';
+          return;
+        }
+        els.p1Timer.textContent = formatTime(left);
+        if (left <= 10) {
+          els.p1Timer.classList.add('danger');
+        } else if (left <= 20) {
+          els.p1Timer.classList.add('warn');
+        }
+        els.p1TimeupNote.style.display = left === 0 ? 'block' : 'none';
+      }
+
+      function renderPass1() {
+        var idx = state.p1Index;
+        var q = QUESTIONS[idx];
+
+        els.p1PhaseBadge.textContent = state.timedMode ? 'Pass 1 • Timed' : 'Pass 1 • Untimed';
+        els.p1Counter.textContent = 'Q ' + (idx + 1) + ' / ' + QUESTIONS.length;
+        els.p1ProgressFill.style.width = (((idx + 1) / QUESTIONS.length) * 100) + '%';
+        els.p1PauseBtn.style.display = state.timedMode ? 'inline-flex' : 'none';
+        els.p1PauseBtn.textContent = state.paused ? 'Resume' : 'Pause';
+        els.p1UntimedToggle.textContent = state.timedMode ? 'Go Untimed' : 'Enable 90s Timer';
+
+        els.p1PausedBanner.classList.toggle('show', state.paused && state.timedMode);
+        els.p1Card.classList.toggle('blurred-content', state.paused && state.timedMode);
+
+        renderTimerOnly();
+
+        // Dots
+        els.p1Dots.innerHTML = '';
+        QUESTIONS.forEach(function (item, i) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'q-dot';
+          if (i === idx) b.classList.add('current');
+          if (state.p1Answers[i] !== null) b.classList.add('answered');
+          if (state.p1Flags[i]) b.classList.add('flagged');
+          b.textContent = String(i + 1);
+          b.setAttribute('aria-label', 'Go to question ' + (i + 1));
+          b.addEventListener('click', function () {
+            state.p1Index = i;
+            renderPass1();
+          });
+          els.p1Dots.appendChild(b);
+        });
+
+        // Content
+        els.p1Stimulus.textContent = q.stimulus;
+        els.p1Stem.textContent = q.stem;
+
+        // Choices
+        els.p1Choices.innerHTML = '';
+        q.choices.forEach(function (text, cIdx) {
+          var row = document.createElement('div');
+          row.className = 'choice-row';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          if (state.p1Answers[idx] === cIdx) btn.classList.add('selected');
+          if (state.p1Eliminated[idx].indexOf(cIdx) !== -1) btn.classList.add('eliminated');
+
+          var badge = document.createElement('span');
+          badge.className = 'choice-letter';
+          badge.textContent = LETTERS[cIdx];
+
+          var label = document.createElement('span');
+          label.textContent = text;
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+          btn.addEventListener('click', function () {
+            state.p1Answers[idx] = cIdx;
+            // Remove elimination if selected
+            var pos = state.p1Eliminated[idx].indexOf(cIdx);
+            if (pos !== -1) state.p1Eliminated[idx].splice(pos, 1);
+            renderPass1();
+          });
+
+          var elim = document.createElement('button');
+          elim.type = 'button';
+          elim.className = 'elim-btn';
+          if (state.p1Eliminated[idx].indexOf(cIdx) !== -1) elim.classList.add('active');
+          elim.title = 'Strike out choice ' + LETTERS[cIdx];
+          elim.setAttribute('aria-label', 'Strike out choice ' + LETTERS[cIdx]);
+          elim.textContent = '✕';
+          elim.addEventListener('click', function () {
+            var arr = state.p1Eliminated[idx];
+            var p = arr.indexOf(cIdx);
+            if (p === -1) {
+              arr.push(cIdx);
+              if (state.p1Answers[idx] === cIdx) state.p1Answers[idx] = null;
+            } else {
+              arr.splice(p, 1);
+            }
+            renderPass1();
+          });
+
+          row.appendChild(btn);
+          row.appendChild(elim);
+          els.p1Choices.appendChild(row);
+        });
+
+        // Flag button
+        var isFlagged = state.p1Flags[idx];
+        els.p1FlagBtn.classList.toggle('flagged', isFlagged);
+        els.p1FlagBtn.setAttribute('aria-pressed', String(isFlagged));
+        els.p1FlagBtn.textContent = isFlagged ? '⚑ Flagged for Blind Review' : '⚐ Flag for Blind Review?';
+
+        els.p1PrevBtn.disabled = idx === 0;
+        els.p1NextBtn.textContent = idx === QUESTIONS.length - 1 ? 'Finish Timed Pass →' : 'Next →';
+      }
+
+      function openGate() {
+        stopTimer();
+        var answeredCount = state.p1Answers.filter(function (a) { return a !== null; }).length;
+        var flaggedIndices = [];
+        state.p1Flags.forEach(function (f, i) { if (f) flaggedIndices.push(i); });
+        var totalSec = state.p1TimeSpent.reduce(function (a, b) { return a + b; }, 0);
+
+        els.gateAnswered.textContent = answeredCount + '/' + QUESTIONS.length;
+        els.gateFlagged.textContent = String(flaggedIndices.length);
+        els.gateTimeUsed.textContent = state.timedMode ? formatTime(totalSec) : 'Untimed';
+
+        if (flaggedIndices.length > 0) {
+          els.startBrFlaggedBtn.style.display = 'inline-flex';
+          els.startBrFlaggedBtn.textContent = 'Start Blind Review — Flagged Only (' + flaggedIndices.length + ' ' + (flaggedIndices.length === 1 ? 'Question' : 'Questions') + ') →';
+        } else {
+          els.startBrFlaggedBtn.style.display = 'none';
+        }
+
+        switchView('gate');
+      }
+
+      function startBlindReview(mode) {
+        // Initialize BR answers with Timed answers as baseline
+        state.brAnswers = state.p1Answers.slice();
+        state.brEliminated = state.p1Eliminated.map(function (arr) { return arr.slice(); });
+        state.didBR = true;
+
+        if (mode === 'flagged') {
+          state.brQueue = [];
+          state.p1Flags.forEach(function (f, i) { if (f) state.brQueue.push(i); });
+          if (state.brQueue.length === 0) {
+            state.brQueue = QUESTIONS.map(function (_, i) { return i; });
+          }
+        } else {
+          state.brQueue = QUESTIONS.map(function (_, i) { return i; });
+        }
+
+        state.p2Pos = 0;
+        switchView('pass2');
+        renderPass2();
+      }
+
+      function renderPass2() {
+        var qIdx = state.brQueue[state.p2Pos];
+        var q = QUESTIONS[qIdx];
+
+        els.p2Counter.textContent = 'BR ' + (state.p2Pos + 1) + ' / ' + state.brQueue.length;
+        els.p2ProgressFill.style.width = (((state.p2Pos + 1) / state.brQueue.length) * 100) + '%';
+        els.p2HideTimedBtn.textContent = state.hideTimedInBR ? 'Show Timed Pick' : 'Hide Timed Pick';
+
+        els.p2Dots.innerHTML = '';
+        state.brQueue.forEach(function (realIdx, pos) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'q-dot';
+          if (pos === state.p2Pos) b.classList.add('current');
+          if (state.brAnswers[realIdx] !== null) b.classList.add('br-answered');
+          if (state.p1Flags[realIdx]) b.classList.add('flagged');
+          b.textContent = String(realIdx + 1);
+          b.addEventListener('click', function () {
+            state.p2Pos = pos;
+            renderPass2();
+          });
+          els.p2Dots.appendChild(b);
+        });
+
+        els.p2QLabel.textContent = 'Question ' + (qIdx + 1) + ' of ' + QUESTIONS.length;
+        els.p2FlagIndicator.innerHTML = state.p1Flags[qIdx]
+          ? '<span class="pill-badge pill-amber" style="padding:2px 8px; font-size:0.68rem;">Flagged in Pass 1</span>'
+          : '';
+
+        var tPick = state.p1Answers[qIdx];
+        if (state.hideTimedInBR) {
+          els.p2TimedPickBadge.innerHTML = '<span class="pill-badge pill-neutral" style="padding:3px 9px; font-size:0.72rem;">Timed Pick Hidden</span>';
+        } else {
+          var tText = tPick !== null ? LETTERS[tPick] : 'Unanswered';
+          els.p2TimedPickBadge.innerHTML = '<span class="pill-badge pill-indigo" style="padding:3px 9px; font-size:0.72rem;">Timed Pick: ' + tText + '</span>';
+        }
+
+        els.p2Stimulus.textContent = q.stimulus;
+        els.p2Stem.textContent = q.stem;
+
+        els.p2Choices.innerHTML = '';
+        q.choices.forEach(function (text, cIdx) {
+          var row = document.createElement('div');
+          row.className = 'choice-row';
+
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'choice-btn';
+          if (state.brAnswers[qIdx] === cIdx) btn.classList.add('selected-br');
+          if (state.brEliminated[qIdx].indexOf(cIdx) !== -1) btn.classList.add('eliminated');
+
+          var badge = document.createElement('span');
+          badge.className = 'choice-letter';
+          badge.textContent = LETTERS[cIdx];
+
+          var label = document.createElement('span');
+          label.textContent = text;
+
+          btn.appendChild(badge);
+          btn.appendChild(label);
+          btn.addEventListener('click', function () {
+            state.brAnswers[qIdx] = cIdx;
+            var pos = state.brEliminated[qIdx].indexOf(cIdx);
+            if (pos !== -1) state.brEliminated[qIdx].splice(pos, 1);
+            renderPass2();
+          });
+
+          var elim = document.createElement('button');
+          elim.type = 'button';
+          elim.className = 'elim-btn';
+          if (state.brEliminated[qIdx].indexOf(cIdx) !== -1) elim.classList.add('active');
+          elim.title = 'Strike out choice ' + LETTERS[cIdx];
+          elim.textContent = '✕';
+          elim.addEventListener('click', function () {
+            var arr = state.brEliminated[qIdx];
+            var p = arr.indexOf(cIdx);
+            if (p === -1) {
+              arr.push(cIdx);
+              if (state.brAnswers[qIdx] === cIdx) state.brAnswers[qIdx] = null;
+            } else {
+              arr.splice(p, 1);
+            }
+            renderPass2();
+          });
+
+          row.appendChild(btn);
+          row.appendChild(elim);
+          els.p2Choices.appendChild(row);
+        });
+
+        // Confidence buttons
+        var curConf = state.brConfidence[qIdx];
+        var confBtns = document.querySelectorAll('.conf-btn');
+        confBtns.forEach(function (cb) {
+          var val = cb.getAttribute('data-conf');
+          cb.className = 'conf-btn';
+          if (val === curConf) {
+            if (val === 'Low') cb.classList.add('active-low');
+            if (val === 'Medium') cb.classList.add('active-med');
+            if (val === 'High') cb.classList.add('active-high');
+          }
+        });
+
+        els.p2PrevBtn.disabled = state.p2Pos === 0;
+        els.p2NextBtn.textContent = state.p2Pos === state.brQueue.length - 1 ? 'Lock In & Reveal Scorecard →' : 'Next BR →';
+      }
+
+      function computeAnalytics() {
+        var timedCorrect = 0;
+        var brCorrect = 0;
+        var brSaves = 0;
+        var brOverthinks = 0;
+        var flaggedCount = 0;
+        var flaggedMissedTimed = 0;
+
+        var catStats = {};
+        CATEGORIES.forEach(function (c) {
+          catStats[c] = { timed: 0, br: 0, total: 0 };
+        });
+
+        QUESTIONS.forEach(function (q, i) {
+          var tAns = state.p1Answers[i];
+          var bAns = state.didBR ? state.brAnswers[i] : tAns;
+          var tRight = tAns === q.correctIndex;
+          var bRight = bAns === q.correctIndex;
+
+          if (tRight) timedCorrect += 1;
+          if (bRight) brCorrect += 1;
+          if (!tRight && bRight) brSaves += 1;
+          if (tRight && !bRight) brOverthinks += 1;
+          if (state.p1Flags[i]) {
+            flaggedCount += 1;
+            if (!tRight) flaggedMissedTimed += 1;
+          }
+
+          catStats[q.category].total += 1;
+          if (tRight) catStats[q.category].timed += 1;
+          if (bRight) catStats[q.category].br += 1;
+        });
+
+        var gap = brCorrect - timedCorrect;
+
+        // Determine diagnosis
+        var diagType = 'conceptual';
+        var diagTitle = 'Conceptual Accuracy Gap';
+        var diagPill = 'Accuracy Priority';
+        var diagBody = 'Extra untimed review did not unlock a large score jump. Focus on mastering flaw-recognition pre-phrasing and logging missed arguments in a Wrong-Answer Journal before pushing speed.';
+
+        if (timedCorrect >= 9 && brCorrect >= 9) {
+          diagType = 'elite';
+          diagTitle = 'Elite 170+ Execution';
+          diagPill = 'Top Percentile Signal';
+          diagBody = 'Both your timed accuracy and untimed Blind Review ceiling are locked in. Maintain sharpness with full timed Logical Reasoning sections and audit any subtle trap choices you hesitated on.';
+        } else if (gap >= 2 || (brCorrect >= 8 && gap >= 1)) {
+          diagType = 'timing';
+          diagTitle = 'Timing Execution Problem';
+          diagPill = 'Pacing Priority';
+          diagBody = 'You clearly have the conceptual mastery to solve these flaws—your Blind Review score jumped by +' + gap + ' ' + (gap === 1 ? 'point' : 'points') + '. The 90-second clock is forcing rushed reads; drill faster flaw pre-phrasing and pacing checkpoints.';
+        } else if (gap < 0) {
+          diagType = 'overthink';
+          diagTitle = 'Overthinking / Second-Guessing Trap';
+          diagPill = 'Calibration Alert';
+          diagBody = 'Your timed instincts outperformed your untimed second-guesses (' + brOverthinks + ' right-to-wrong flips). In Blind Review, never abandon your timed pick unless you can explicitly prove why it fails.';
+        }
+
+        // Find #1 Recurring Flaw Blind Spot (lowest BR score, tie-break by lowest Timed score)
+        var sortedCats = CATEGORIES.slice().sort(function (a, b) {
+          var sa = catStats[a];
+          var sb = catStats[b];
+          if (sa.br !== sb.br) return sa.br - sb.br;
+          return sa.timed - sb.timed;
+        });
+
+        var worstCat = sortedCats[0];
+        var worstStat = catStats[worstCat];
+        var perfectBR = brCorrect === QUESTIONS.length && timedCorrect === QUESTIONS.length;
+
+        return {
+          timedCorrect: timedCorrect,
+          brCorrect: brCorrect,
+          gap: gap,
+          brSaves: brSaves,
+          brOverthinks: brOverthinks,
+          flaggedCount: flaggedCount,
+          flaggedMissedTimed: flaggedMissedTimed,
+          catStats: catStats,
+          diagType: diagType,
+          diagTitle: diagTitle,
+          diagPill: diagPill,
+          diagBody: diagBody,
+          worstCat: worstCat,
+          worstStat: worstStat,
+          perfectBR: perfectBR
+        };
+      }
+
+      var latestAnalytics = null;
+
+      function renderResults() {
+        var a = computeAnalytics();
+        latestAnalytics = a;
+
+        els.resTimedScore.textContent = a.timedCorrect + '/10';
+        els.resTimedPct.textContent = (a.timedCorrect * 10) + '% Accuracy';
+        els.resBrScore.textContent = a.brCorrect + '/10';
+        els.resBrPct.textContent = (a.brCorrect * 10) + '% Untimed Ceiling';
+
+        var gapPrefix = a.gap > 0 ? '+' : '';
+        els.resBrGap.textContent = gapPrefix + a.gap;
+        els.resBrGap.style.color = a.gap > 0 ? 'var(--emerald-400)' : (a.gap < 0 ? 'var(--rose-400)' : 'var(--text-primary)');
+        els.resBrGapSub.textContent = a.gap > 0
+          ? 'Points Unlocked in BR'
+          : (a.gap < 0 ? 'Lost to Second-Guessing' : 'Zero Timed-to-BR Gap');
+
+        // Diagnosis card
+        els.resDiagnosisCard.className = 'diagnosis-card ' + a.diagType;
+        els.resDiagnosisPill.textContent = a.diagPill;
+        els.resDiagnosisPill.className = 'pill-badge ' + (
+          a.diagType === 'timing' ? 'pill-amber' :
+          a.diagType === 'conceptual' ? 'pill-rose' :
+          a.diagType === 'elite' ? 'pill-emerald' : 'pill-indigo'
+        );
+        els.resDiagnosisTitle.textContent = a.diagTitle;
+        els.resDiagnosisBody.textContent = a.diagBody;
+
+        els.resDeltaMetrics.innerHTML =
+          '<span class="pill-badge pill-emerald">BR Saves (Wrong→Right): ' + a.brSaves + '</span>' +
+          '<span class="pill-badge pill-rose">Overthinks (Right→Wrong): ' + a.brOverthinks + '</span>' +
+          '<span class="pill-badge pill-amber">Flagged in Pass 1: ' + a.flaggedCount + '</span>';
+
+        // Blind spot banner
+        if (a.perfectBR) {
+          els.resBlindspotBanner.className = 'blindspot-banner clean';
+          els.resBlindspotBanner.innerHTML =
+            '<div><strong>Zero Blind Spots Detected!</strong> You went 10/10 on both Timed and Blind Review across all 5 flaw families.</div>' +
+            '<span class="pill-badge pill-emerald">100% Clean Sweep</span>';
+        } else {
+          els.resBlindspotBanner.className = 'blindspot-banner';
+          els.resBlindspotBanner.innerHTML =
+            '<div><span style="font-family:var(--font-mono); font-size:0.72rem; text-transform:uppercase; color:var(--rose-400); display:block;">#1 Recurring Flaw Blind Spot</span><strong>' + a.worstCat + '</strong></div>' +
+            '<span class="pill-badge pill-rose">Timed ' + a.worstStat.timed + '/2 &rarr; BR ' + a.worstStat.br + '/2</span>';
+        }
+
+        // Category bars
+        els.resCategoryBars.innerHTML = '';
+        CATEGORIES.forEach(function (cat) {
+          var st = a.catStats[cat];
+          var tPct = Math.round((st.timed / st.total) * 100);
+          var bPct = Math.round((st.br / st.total) * 100);
+
+          var row = document.createElement('div');
+          row.className = 'cat-row' + (!a.perfectBR && cat === a.worstCat ? ' worst' : '');
+
+          row.innerHTML =
+            '<div class="cat-row-top">' +
+              '<span class="cat-name">' + cat + '</span>' +
+              '<span class="cat-scores">Timed ' + st.timed + '/' + st.total + ' &bull; BR ' + st.br + '/' + st.total + '</span>' +
+            '</div>' +
+            '<div class="dual-bar-wrap">' +
+              '<div class="bar-line">' +
+                '<span class="bar-tag">Timed</span>' +
+                '<div class="bar-track"><div class="bar-fill-timed" style="width:' + tPct + '%"></div></div>' +
+              '</div>' +
+              '<div class="bar-line">' +
+                '<span class="bar-tag">BR</span>' +
+                '<div class="bar-track"><div class="bar-fill-br" style="width:' + bPct + '%"></div></div>' +
+              '</div>' +
+            '</div>';
+          els.resCategoryBars.appendChild(row);
+        });
+
+        renderReviewList();
+      }
+
+      function renderReviewList() {
+        els.resReviewList.innerHTML = '';
+        var filter = state.reviewFilter;
+        var shown = 0;
+
+        QUESTIONS.forEach(function (q, i) {
+          var tAns = state.p1Answers[i];
+          var bAns = state.didBR ? state.brAnswers[i] : tAns;
+          var tRight = tAns === q.correctIndex;
+          var bRight = bAns === q.correctIndex;
+          var isSave = !tRight && bRight;
+          var isOverthink = tRight && !bRight;
+          var isFlagged = state.p1Flags[i];
+
+          if (filter === 'missed-timed' && tRight) return;
+          if (filter === 'missed-br' && bRight) return;
+          if (filter === 'br-saves' && !isSave) return;
+          if (filter === 'flagged' && !isFlagged) return;
+
+          shown += 1;
+
+          var statusPill = '';
+          if (isSave) statusPill = '<span class="pill-badge pill-emerald">BR Save (+1)</span>';
+          else if (isOverthink) statusPill = '<span class="pill-badge pill-amber">Overthought (-1)</span>';
+          else if (bRight) statusPill = '<span class="pill-badge pill-emerald">Correct</span>';
+          else statusPill = '<span class="pill-badge pill-rose">Missed</span>';
+
+          var tLabel = tAns !== null ? LETTERS[tAns] : 'None';
+          var bLabel = bAns !== null ? LETTERS[bAns] : 'None';
+          var cLabel = LETTERS[q.correctIndex];
+
+          var item = document.createElement('div');
+          item.className = 'review-item';
+          item.innerHTML =
+            '<div class="review-item-head">' +
+              '<div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">' +
+                '<strong style="font-family:var(--font-mono);">Q' + q.id + '</strong>' +
+                '<span class="pill-badge pill-neutral" style="padding:3px 8px; font-size:0.68rem;">' + q.category + '</span>' +
+                '<span class="pill-badge pill-indigo" style="padding:3px 8px; font-size:0.68rem;">' + q.flawTag + '</span>' +
+              '</div>' +
+              '<div style="display:flex; align-items:center; gap:6px;">' +
+                (isFlagged ? '<span class="pill-badge pill-amber" style="padding:3px 8px; font-size:0.68rem;">Flagged</span>' : '') +
+                statusPill +
+              '</div>' +
+            '</div>' +
+            '<div class="review-stimulus">' + q.stimulus + '</div>' +
+            '<div class="review-picks">' +
+              '<div class="pick-box"><span>Timed Pick</span><strong class="' + (tRight ? 'ok' : 'bad') + '">' + tLabel + '</strong></div>' +
+              '<div class="pick-box"><span>Blind Review Pick</span><strong class="' + (bRight ? 'ok' : 'bad') + '">' + bLabel + (state.didBR && state.brConfidence[i] ? ' (' + state.brConfidence[i] + ')' : '') + '</strong></div>' +
+              '<div class="pick-box"><span>Correct Answer</span><strong class="ok">' + cLabel + '</strong></div>' +
+            '</div>' +
+            '<div class="review-explanation"><strong>' + cLabel + ':</strong> ' + q.choices[q.correctIndex] + '<br><br>' + q.explanation + '</div>';
+
+          els.resReviewList.appendChild(item);
+        });
+
+        if (shown === 0) {
+          var empty = document.createElement('div');
+          empty.className = 'review-item';
+          empty.style.textAlign = 'center';
+          empty.style.color = 'var(--text-secondary)';
+          empty.textContent = 'No questions match this filter.';
+          els.resReviewList.appendChild(empty);
+        }
+      }
+
+      function buildRedditBreakdown() {
+        var a = latestAnalytics || computeAnalytics();
+        var gapStr = (a.gap > 0 ? '+' : '') + a.gap + ' pts';
+        var lines = [
+          '**LSAT 2027 Logical Flaw Drill — Timed vs. Blind Review**',
+          '- **Timed Score:** ' + a.timedCorrect + '/10 (' + (a.timedCorrect * 10) + '%)',
+          '- **Blind Review Score:** ' + a.brCorrect + '/10 (' + (a.brCorrect * 10) + '%)',
+          '- **Exact BR Gap:** ' + gapStr + ' (BR Saves: ' + a.brSaves + ' | Overthinks: ' + a.brOverthinks + ')',
+          '- **Diagnosis:** ' + a.diagTitle,
+          '- **#1 Flaw Blind Spot:** ' + (a.perfectBR ? 'None (10/10 Clean Sweep)' : a.worstCat + ' (' + a.worstStat.timed + '/2 Timed → ' + a.worstStat.br + '/2 BR)'),
+          '- **Category Breakdown (Timed → BR):**'
+        ];
+        CATEGORIES.forEach(function (cat) {
+          var st = a.catStats[cat];
+          lines.push('  - ' + cat + ': ' + st.timed + '/2 → ' + st.br + '/2');
+        });
+        return lines.join('\n');
+      }
+
+      function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast('Copied Timed vs. BR breakdown for r/LSAT!');
+          }).catch(function () {
+            fallbackCopy(text);
+          });
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        var ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Copied Timed vs. BR breakdown for r/LSAT!');
+        } catch (e) {
+          showToast('Copy failed — please select and copy manually.');
+        }
+        document.body.removeChild(ta);
+      }
+
+      function resetDrill() {
+        stopTimer();
+        state.paused = false;
+        state.p1Index = 0;
+        state.p1Answers = new Array(QUESTIONS.length).fill(null);
+        state.p1Flags = new Array(QUESTIONS.length).fill(false);
+        state.p1Eliminated = QUESTIONS.map(function () { return []; });
+        state.p1TimeLeft = QUESTIONS.map(function () { return 90; });
+        state.p1TimeSpent = new Array(QUESTIONS.length).fill(0);
+        state.brQueue = [];
+        state.p2Pos = 0;
+        state.brAnswers = new Array(QUESTIONS.length).fill(null);
+        state.brConfidence = new Array(QUESTIONS.length).fill(null);
+        state.brEliminated = QUESTIONS.map(function () { return []; });
+        state.hideTimedInBR = false;
+        state.didBR = false;
+        state.reviewFilter = 'all';
+
+        document.querySelectorAll('#review-filters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p.getAttribute('data-filter') === 'all');
+        });
+
+        switchView('start');
+      }
+
+      // Event Listeners
+      els.modeTimedBtn.addEventListener('click', function () {
+        state.timedMode = true;
+        els.modeTimedBtn.classList.add('selected');
+        els.modeTimedBtn.setAttribute('aria-pressed', 'true');
+        els.modeUntimedBtn.classList.remove('selected');
+        els.modeUntimedBtn.setAttribute('aria-pressed', 'false');
+      });
+
+      els.modeUntimedBtn.addEventListener('click', function () {
+        state.timedMode = false;
+        els.modeUntimedBtn.classList.add('selected');
+        els.modeUntimedBtn.setAttribute('aria-pressed', 'true');
+        els.modeTimedBtn.classList.remove('selected');
+        els.modeTimedBtn.setAttribute('aria-pressed', 'false');
+      });
+
+      els.startDrillBtn.addEventListener('click', function () {
+        state.p1Index = 0;
+        state.paused = false;
+        switchView('pass1');
+        renderPass1();
+        startTimer();
+      });
+
+      els.p1PauseBtn.addEventListener('click', function () {
+        state.paused = !state.paused;
+        if (state.paused) stopTimer();
+        else startTimer();
+        renderPass1();
+      });
+
+      els.p1ResumeInline.addEventListener('click', function () {
+        state.paused = false;
+        startTimer();
+        renderPass1();
+      });
+
+      els.p1UntimedToggle.addEventListener('click', function () {
+        state.timedMode = !state.timedMode;
+        state.paused = false;
+        if (state.timedMode) startTimer();
+        else stopTimer();
+        renderPass1();
+      });
+
+      els.p1FlagBtn.addEventListener('click', function () {
+        state.p1Flags[state.p1Index] = !state.p1Flags[state.p1Index];
+        renderPass1();
+      });
+
+      els.p1PrevBtn.addEventListener('click', function () {
+        if (state.p1Index > 0) {
+          state.p1Index -= 1;
+          renderPass1();
+        }
+      });
+
+      els.p1NextBtn.addEventListener('click', function () {
+        if (state.p1Index < QUESTIONS.length - 1) {
+          state.p1Index += 1;
+          renderPass1();
+        } else {
+          openGate();
+        }
+      });
+
+      els.startBrFlaggedBtn.addEventListener('click', function () {
+        startBlindReview('flagged');
+      });
+
+      els.startBrAllBtn.addEventListener('click', function () {
+        startBlindReview('all');
+      });
+
+      els.skipBrBtn.addEventListener('click', function () {
+        state.didBR = false;
+        state.brAnswers = state.p1Answers.slice();
+        switchView('results');
+        renderResults();
+      });
+
+      els.p2HideTimedBtn.addEventListener('click', function () {
+        state.hideTimedInBR = !state.hideTimedInBR;
+        renderPass2();
+      });
+
+      document.querySelectorAll('.conf-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var qIdx = state.brQueue[state.p2Pos];
+          state.brConfidence[qIdx] = btn.getAttribute('data-conf');
+          renderPass2();
+        });
+      });
+
+      els.p2PrevBtn.addEventListener('click', function () {
+        if (state.p2Pos > 0) {
+          state.p2Pos -= 1;
+          renderPass2();
+        }
+      });
+
+      els.p2NextBtn.addEventListener('click', function () {
+        if (state.p2Pos < state.brQueue.length - 1) {
+          state.p2Pos += 1;
+          renderPass2();
+        } else {
+          switchView('results');
+          renderResults();
+        }
+      });
+
+      els.copyRedditBtn.addEventListener('click', function () {
+        copyToClipboard(buildRedditBreakdown());
+      });
+
+      els.retakeBtn.addEventListener('click', resetDrill);
+
+      els.reviewFilters.addEventListener('click', function (e) {
+        var target = e.target;
+        if (!target || !target.classList.contains('filter-pill')) return;
+        state.reviewFilter = target.getAttribute('data-filter');
+        document.querySelectorAll('#review-filters .filter-pill').forEach(function (p) {
+          p.classList.toggle('active', p === target);
+        });
+        renderReviewList();
+      });
+
+      // Keyboard shortcuts during Pass 1 & Pass 2
+      document.addEventListener('keydown', function (e) {
+        if (state.view !== 'pass1' && state.view !== 'pass2') return;
+        if (state.view === 'pass1' && state.paused) return;
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
+
+        var key = e.key.toLowerCase();
+        var map = { a: 0, b: 1, c: 2, d: 3, e: 4, '1': 0, '2': 1, '3': 2, '4': 3, '5': 4 };
+
+        if (map.hasOwnProperty(key)) {
+          var cIdx = map[key];
+          if (state.view === 'pass1') {
+            state.p1Answers[state.p1Index] = cIdx;
+            renderPass1();
+          } else {
+            var qIdx = state.brQueue[state.p2Pos];
+            state.brAnswers[qIdx] = cIdx;
+            renderPass2();
+          }
+        } else if (key === 'f' && state.view === 'pass1') {
+          state.p1Flags[state.p1Index] = !state.p1Flags[state.p1Index];
+          renderPass1();
+        }
+      });
+
+      // Embed This Free Quiz Widget
+      (function initEmbedWidget() {
+        var embedCode = "<iframe src=\"https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/\" width=\"100%\" height=\"760\" style=\"border:1px solid #e2e8f0;border-radius:12px;\" loading=\"lazy\"></iframe>\n<p style=\"font-size:12px;text-align:center;\">Free 2027 LSAT Blind Review Flaw Drill by <a href=\"https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/\" target=\"_blank\" rel=\"noopener\">LSAT 2027 Prep Tools</a></p>";
+        var toggleBtn = document.getElementById('btn-toggle-embed');
+        var copyBtn = document.getElementById('btn-copy-embed');
+        var wrap = document.getElementById('embed-snippet-wrap');
+        var box = document.getElementById('embed-code-box');
+        if (!copyBtn || !box) return;
+        box.value = embedCode;
+
+        if (toggleBtn && wrap) {
+          toggleBtn.addEventListener('click', function () {
+            var isHidden = wrap.hasAttribute('hidden');
+            if (isHidden) {
+              wrap.removeAttribute('hidden');
+              toggleBtn.setAttribute('aria-expanded', 'true');
+              toggleBtn.textContent = 'Hide Embed Code';
+              box.select();
+            } else {
+              wrap.setAttribute('hidden', '');
+              toggleBtn.setAttribute('aria-expanded', 'false');
+              toggleBtn.textContent = 'Show Embed Code';
+            }
+          });
+        }
+
+        var resetTimer = null;
+        function markCopied() {
+          copyBtn.textContent = 'Copied!';
+          copyBtn.classList.add('is-copied');
+          if (resetTimer) clearTimeout(resetTimer);
+          resetTimer = setTimeout(function () {
+            copyBtn.textContent = 'Copy Embed Code';
+            copyBtn.classList.remove('is-copied');
+          }, 2200);
+        }
+
+        function fallbackCopy(text) {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            markCopied();
+          } catch (e) {
+            if (wrap) wrap.removeAttribute('hidden');
+            box.select();
+          }
+          document.body.removeChild(ta);
+        }
+
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(embedCode).then(markCopied, function () {
+              fallbackCopy(embedCode);
+            });
+          } else {
+            fallbackCopy(embedCode);
+          }
+        });
+      })();
+
+    })();
+  </script>
+</body>
+</html>
