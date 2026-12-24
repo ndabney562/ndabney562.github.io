@@ -2558,7 +2558,7 @@
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toUpperCase() : "";
         if (tag === "INPUT" || tag === "TEXTAREA") return;
 
-        if (state.view === "start" && e.key === "Enter") {
+        if (state.view === "start" && e.key === "Enter" && !(e.target && e.target.closest && e.target.closest("a, button, input, select, textarea, summary"))) {
           e.preventDefault();
           startQuiz();
           return;

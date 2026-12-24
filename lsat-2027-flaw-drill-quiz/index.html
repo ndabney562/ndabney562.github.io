@@ -1948,7 +1948,7 @@
         brQueue: [],
         p2Pos: 0,
         brAnswers: new Array(QUESTIONS.length).fill(null),
-        brConfidence: new Array(QUESTIONS.length).fill('Medium'),
+        brConfidence: new Array(QUESTIONS.length).fill(null),
         brEliminated: QUESTIONS.map(function () { return []; }),
         hideTimedInBR: false,
         didBR: false,
@@ -2558,7 +2558,7 @@
             '<div class="review-stimulus">' + q.stimulus + '</div>' +
             '<div class="review-picks">' +
               '<div class="pick-box"><span>Timed Pick</span><strong class="' + (tRight ? 'ok' : 'bad') + '">' + tLabel + '</strong></div>' +
-              '<div class="pick-box"><span>Blind Review Pick</span><strong class="' + (bRight ? 'ok' : 'bad') + '">' + bLabel + (state.didBR ? ' (' + state.brConfidence[i] + ')' : '') + '</strong></div>' +
+              '<div class="pick-box"><span>Blind Review Pick</span><strong class="' + (bRight ? 'ok' : 'bad') + '">' + bLabel + (state.didBR && state.brConfidence[i] ? ' (' + state.brConfidence[i] + ')' : '') + '</strong></div>' +
               '<div class="pick-box"><span>Correct Answer</span><strong class="ok">' + cLabel + '</strong></div>' +
             '</div>' +
             '<div class="review-explanation"><strong>' + cLabel + ':</strong> ' + q.choices[q.correctIndex] + '<br><br>' + q.explanation + '</div>';
@@ -2636,7 +2636,7 @@
         state.brQueue = [];
         state.p2Pos = 0;
         state.brAnswers = new Array(QUESTIONS.length).fill(null);
-        state.brConfidence = new Array(QUESTIONS.length).fill('Medium');
+        state.brConfidence = new Array(QUESTIONS.length).fill(null);
         state.brEliminated = QUESTIONS.map(function () { return []; });
         state.hideTimedInBR = false;
         state.didBR = false;

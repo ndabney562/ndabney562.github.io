@@ -1992,6 +1992,7 @@
 
       // Keyboard navigation during quiz
       document.addEventListener("keydown", function (e) {
+        if (e.metaKey || e.ctrlKey || e.altKey) return;
         if (!screenQuiz.classList.contains("active")) return;
         const key = e.key.toUpperCase();
         if (!answeredCurrent) {
