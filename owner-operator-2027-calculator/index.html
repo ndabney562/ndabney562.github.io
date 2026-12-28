@@ -208,6 +208,7 @@
         <div class="kpi sky"><div class="lbl">MCS-150 Filing Month</div><div class="val" id="mcsMonth">February</div></div>
         <div class="kpi amber"><div class="lbl">Filing Year Schedule</div><div class="val" id="mcsYear">Odd Years (2027)</div></div>
       </div>
+      <p class="disc" style="margin-top:12px;color:#cbd5e1;"><strong>Motus Transition Notice (Sep 10, 2026):</strong> FMCSA temporarily suspended biennial update enforcement during the Motus registration system rollout. Verify current status on the <a href="https://www.fmcsa.dot.gov/registration/temporary-suspension-biennial-update-requirement" target="_blank" rel="noopener" style="color:var(--sky);">official FMCSA suspension notice</a>.</p>
       <table>
         <thead><tr><th>2027 Filing</th><th>Official Due Date</th><th>Rule Note</th></tr></thead>
         <tbody>
@@ -268,13 +269,13 @@
     function calcMcs() {
       const digits = (document.getElementById('usdot').value || '').replace(/\D/g, '');
       const months = ['October','January','February','March','April','May','June','July','August','September'];
-      if (!digits.length) {
-        document.getElementById('mcsMonth').textContent = 'Enter USDOT';
+      if (digits.length < 2) {
+        document.getElementById('mcsMonth').textContent = 'Enter 2+ digits';
         document.getElementById('mcsYear').textContent = '—';
         return;
       }
       const last = parseInt(digits[digits.length - 1], 10);
-      const secondLast = digits.length >= 2 ? parseInt(digits[digits.length - 2], 10) : 0;
+      const secondLast = parseInt(digits[digits.length - 2], 10);
       document.getElementById('mcsMonth').textContent = months[last];
       document.getElementById('mcsYear').textContent = (secondLast % 2 === 1) ? 'Odd Years (2027, 2029)' : 'Even Years (2028, 2030)';
     }

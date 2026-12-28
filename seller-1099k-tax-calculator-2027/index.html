@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>2027 Online Seller 1099-K Tax Reconciliation &amp; Split Mileage Calculator (Free)</title>
   <meta name="description" content="Free offline-capable 2027 Form 1099-K gross-to-net reconciliation calculator, 2026 split IRS business mileage calculator (72.5¢ / 76.0¢), and 2027 Form 1040-ES quarterly tax countdown for Etsy, Shopify, eBay, and Amazon sellers.">
+  <link rel="canonical" href="https://ndabney562.github.io/seller-1099k-tax-calculator-2027/">
   <style>
     :root {
       --bg: #f8fafc; --card: #ffffff; --ink: #0f172a; --muted: #475569;
@@ -82,7 +83,7 @@
       <input id="milesH2" type="number" min="0" step="10" value="850">
       <label for="miles2027">2027 Estimated Business Miles</label>
       <input id="miles2027" type="number" min="0" step="10" value="0">
-      <label for="rate2027">2027 IRS Mileage Rate (cents/mi, editable)</label>
+      <label for="rate2027">2027 IRS Mileage Rate (cents/mi &mdash; Placeholder: 2026 H2 rate; IRS 2027 rate not yet announced)</label>
       <input id="rate2027" type="number" min="0" step="0.5" value="76.0">
       <label for="bracket">Estimated Federal Income Tax Bracket (%)</label>
       <select id="bracket">
@@ -140,7 +141,7 @@
   </div>
 
   <div class="note">
-    <strong>Informational Estimate Only:</strong> This calculator provides bookkeeping and estimated tax math for planning purposes only and does not constitute tax, legal, or accounting advice. Self-employment tax is modeled using 92.35% net earnings &times; 15.3% (half deductible for income tax). Verify exact filing obligations with IRS Publication 509 or a qualified CPA/EA.
+    <strong>Informational Estimate Only:</strong> This calculator provides bookkeeping and estimated tax math for planning purposes only and does not constitute tax, legal, or accounting advice. Self-employment tax applies when net earnings from self-employment (92.35% of net profit, Schedule SE Line 4c) are &ge; $400 (IRC &sect; 1402(b)(2)), modeled at 12.4% OASDI up to the $192,300 2027 wage base + 2.9% Medicare + 0.9% Additional Medicare Tax above $200,000 Single (IRC &sect; 1401(b)(2)), with half of regular OASDI + Medicare deductible (IRC &sect; 164(f)). Verify exact filing obligations with IRS Publication 509 or a qualified CPA/EA.
   </div>
 
   <footer>
@@ -174,9 +175,13 @@ function calc() {
   const totalMiles = m1 + m2 + m27;
 
   const net = Math.max(0, gross - fees - refunds - salestax - cogs - mileageDed);
-  const seBase = net * 0.9235;
-  const seTax = seBase * 0.153;
-  const halfSe = seTax * 0.5;
+  const rawSeBase = net * 0.9235;
+  const seBase = rawSeBase < 400 ? 0 : rawSeBase;
+  const oasdi = Math.min(seBase, 192300) * 0.124;
+  const hi = seBase * 0.029;
+  const addlMed = Math.max(0, seBase - 200000) * 0.009;
+  const seTax = oasdi + hi + addlMed;
+  const halfSe = (oasdi + hi) * 0.5;
   const bracket = val("bracket") / 100;
   const fedIncomeTax = Math.max(0, net - halfSe) * bracket;
   const totalTax = seTax + fedIncomeTax;

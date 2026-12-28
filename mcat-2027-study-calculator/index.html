@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MCAT 2027 Study Hours & Full-Length Practice Calculator</title>
-<meta name="description" content="Plan your 2027 MCAT target hours, AAMC full-length buffer, and weekly section pacing across Chem/Phys, CARS, Bio/Biochem, and Psych/Soc.">
+<title>MCAT 2027 Study Hours &amp; Section Pacing Calculator</title>
+<meta name="description" content="Plan your 2027 MCAT target study hours and weekly section pacing across Chem/Phys, CARS, Bio/Biochem, and Psych/Soc.">
 <link rel="canonical" href="https://ndabney562.github.io/mcat-2027-study-calculator/">
 <style>
   :root { --accent: #2563eb; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
@@ -25,6 +25,7 @@
   .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
   .bar-track { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
   .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  .note { font-size: 0.84rem; color: var(--muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155; }
   .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin-top: 10px; }
   .cta:hover { opacity: 0.92; }
   .cta-sec { background: #0f172a; color: var(--text); border: 1px solid #475569; }
@@ -34,8 +35,8 @@
 <body>
 <div class="wrap">
   <div class="card">
-    <h1>MCAT 2027 Study Hours & Full-Length Practice Calculator</h1>
-    <p class="sub">Plan your 2027 MCAT target hours, AAMC full-length buffer, and weekly section pacing across Chem/Phys, CARS, Bio/Biochem, and Psych/Soc.</p>
+    <h1>MCAT 2027 Study Hours &amp; Section Pacing Calculator</h1>
+    <p class="sub">Plan your 2027 MCAT target study hours and weekly section pacing across Chem/Phys, CARS, Bio/Biochem, and Psych/Soc.</p>
     <div class="grid">
       <div><label for="hours">Total Target Study Hours</label><input id="hours" type="number" min="40" max="1200" value="350"></div>
       <div><label for="weeks">Weeks Until Exam</label><input id="weeks" type="number" min="2" max="52" value="16"></div>
@@ -48,8 +49,9 @@
     </div>
   </div>
   <div class="card">
-    <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Weekly Section Split</h2>
+    <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Weekly Study-Hour Split</h2>
     <div id="breakdown"></div>
+    <p class="note">Recommended study-hour heuristic across the 4 MCAT sections (2027 testing year, Jan–Sep 2027). On the actual AAMC MCAT exam, all four sections carry equal scoring weight (118–132 each; 472–528 total).</p>
   </div>
   <div class="card">
     <a class="cta" href="https://grumpster21.gumroad.com/l/pkisnyi" target="_blank" rel="noopener noreferrer">Get the ADHD-Friendly MCAT Planner (Notion Template, $29) &rarr;</a>
@@ -58,16 +60,23 @@
   </div>
 </div>
 <script>
-  const SECTIONS = [["Chem/Phys Foundations (C/P)", 0.25], ["CARS Daily Passages", 0.22], ["Bio/Biochem Systems (B/B)", 0.28], ["Psych/Soc & AAMC Full-Lengths", 0.25]];
+  const SECTIONS = [["Chem/Phys Foundations (C/P)", 0.25], ["CARS Daily Passages", 0.22], ["Bio/Biochem Systems (B/B)", 0.28], ["Psych/Soc & Practice Review (P/S)", 0.25]];
+  function parseNum(raw, fallback) {
+    if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+  }
   function update() {
-    const hours = Math.max(40, Number(document.getElementById('hours').value) || 350);
-    const weeks = Math.max(2, Number(document.getElementById('weeks').value) || 16);
-    const days = Math.min(7, Math.max(1, Number(document.getElementById('days').value) || 6));
+    const hours = Math.max(40, parseNum(document.getElementById('hours').value, 350));
+    const weeks = Math.max(2, parseNum(document.getElementById('weeks').value, 16));
+    const days = Math.min(7, Math.max(1, parseNum(document.getElementById('days').value, 6)));
     const perWeek = hours / weeks;
     const perDay = perWeek / days;
     document.getElementById('wkHrs').textContent = perWeek.toFixed(1) + 'h';
     document.getElementById('dayHrs').textContent = perDay.toFixed(1) + 'h';
-    document.getElementById('pace').textContent = perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk');
+    document.getElementById('pace').textContent = perDay > 24
+      ? 'Impossible (>24h/day)'
+      : (perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk'));
     const el = document.getElementById('breakdown');
     el.innerHTML = SECTIONS.map(([name, w]) => {
       const sHrs = (perWeek * w).toFixed(1);

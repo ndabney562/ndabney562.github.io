@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/>
 <title>2027 Freelancer 1099-NEC Self-Employment &amp; Quarterly Tax Calculator</title>
 <meta name="description" content="Free 2027 1099-NEC quarterly estimated tax calculator using the verified $192,300 Social Security wage base, 15.3% SE tax formula."/>
+<link rel="canonical" href="https://ndabney562.github.io/freelancer-1099nec-2027-calculator/">
 <style>
 :root{--bg:#0f172a;--card:#1e293b;--bdr:#334155;--txt:#f8fafc;--mut:#94a3b8;--ind:#818cf8;--em:#10b981;}
 *{box-sizing:border-box;margin:0;padding:0;}body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--txt);padding:20px 16px 48px;line-height:1.5;}
@@ -28,9 +29,9 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr)
 </div><div class="kpis">
 <div class="kpi"><div class="l">Net Schedule C Profit</div><div class="v" id="net">$70,000</div></div>
 <div class="kpi"><div class="l">2027 SE Tax (15.3%)</div><div class="v" id="se">$9,891</div></div>
-<div class="kpi"><div class="l">Est. Quarterly 1040-ES</div><div class="v" id="qtr">$6,024</div></div>
+<div class="kpi"><div class="l">Est. Quarterly 1040-ES</div><div class="v" id="qtr">$6,051</div></div>
 </div></div>
-<p class="disc">Informational estimator only; not affiliated with the IRS. Consult a CPA for individualized tax filing advice.</p>
+<p class="disc">Informational estimator only; not affiliated with the IRS. Applies the $400 net-earnings SE floor (92.35% of net profit, Schedule SE Line 4c / IRC &sect; 1402(b)(2)), $192,300 2027 OASDI cap, and 0.9% Additional Medicare Tax above $200,000 Single (IRC &sect; 1401(b)(2)). Consult a CPA for individualized tax filing advice.</p>
 </div><script>
 function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
 function calc(){
@@ -38,9 +39,13 @@ function calc(){
   const exp=Math.max(0,+document.getElementById('exp').value||0);
   const r=Math.max(0,+document.getElementById('rate').value||0)/100;
   const net=Math.max(0,inc-exp);
-  const seBase=net*0.9235;
-  const se=Math.min(seBase,192300)*0.124 + seBase*0.029;
-  const fed=Math.max(0,net-(se*0.5))*r;
+  const rawSeBase=net*0.9235;
+  const seBase=rawSeBase<400?0:rawSeBase;
+  const oasdi=Math.min(seBase,192300)*0.124;
+  const hi=seBase*0.029;
+  const addlMed=Math.max(0,seBase-200000)*0.009;
+  const se=oasdi+hi+addlMed;
+  const fed=Math.max(0,net-((oasdi+hi)*0.5))*r;
   document.getElementById('net').textContent=fmt(net);
   document.getElementById('se').textContent=fmt(se);
   document.getElementById('qtr').textContent=fmt((se+fed)/4);
