@@ -238,7 +238,8 @@
 
         <label for="courseFormat">35-Hour Training Course Format</label>
         <select id="courseFormat">
-          <option value="self">Self-Paced / On-Demand 35-Hour Course</option>
+          <option value="self_assess">Self-Paced / On-Demand 35-Hour Course (Includes End-of-Course Assessment)</option>
+          <option value="self_no_assess">Self-Paced / On-Demand 35-Hour Course (No End-of-Course Assessment)</option>
           <option value="live_atp">Live Instructor-Led (PMI ATP / China REP / Accredited University)</option>
           <option value="live_pre">Live Instructor-Led Completed BEFORE Dec 1, 2026</option>
           <option value="live_non">Live Instructor-Led (Non-ATP Provider) on/after Dec 1, 2026</option>
@@ -326,7 +327,7 @@
       const estWeeks = Math.ceil(140 / wHrs);
 
       const expOk = loggedMos >= reqMos;
-      const courseOk = fmt !== "live_non";
+      const courseOk = fmt !== "live_non" && fmt !== "self_no_assess";
 
       let html = "";
       if (expOk && courseOk) {
@@ -336,9 +337,11 @@
       }
       html += `<strong>Experience Check:</strong> ${expOk ? "✓ Meets" : "✗ Short by " + (reqMos - loggedMos) + " mos of"} ${reqMos}-month requirement within the 10-year window.<br>`;
       if (fmt === "live_non") {
-        html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✗ Live instructor-led courses on/after Dec 1, 2026 must be from a PMI ATP, China REP, or accredited academic program. Switch to a verified ATP or an eligible self-paced on-demand 35-hour course.<br>`;
-      } else if (fmt === "self") {
-        html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✓ Self-paced / on-demand 35-hour courses remain eligible under the safe harbor. Save your completion certificate (name, provider, date, 35+ contact hours).<br>`;
+        html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✗ Live instructor-led courses on/after Dec 1, 2026 must be from a PMI ATP, China REP, or accredited academic program. Switch to a verified ATP or a self-paced course that includes an end-of-course assessment.<br>`;
+      } else if (fmt === "self_no_assess") {
+        html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✗ Under PMI's Dec 1, 2026 rule, self-paced / on-demand 35-hour courses must include an end-of-course assessment to qualify. Verify your provider includes one or switch to a compliant course.<br>`;
+      } else if (fmt === "self_assess") {
+        html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✓ Self-paced / on-demand 35-hour courses qualify when they include an end-of-course assessment. Save your completion certificate (name, provider, date, 35+ contact hours) and confirm current rules on pmi.org.<br>`;
       } else {
         html += `<strong>35-Hour Rule (Dec 1, 2026):</strong> ✓ Compliant with PMI's Dec 1, 2026 training rule. Keep your certificate and provider ID ready in case of audit.<br>`;
       }
