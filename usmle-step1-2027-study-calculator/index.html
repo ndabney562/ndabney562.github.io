@@ -410,26 +410,39 @@
       return normalized.toFixed(decimals).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
     }
 
+    function contradictsCutoffs(value, text, cutoffs) {
+      const shown = Number(text);
+      return cutoffs.some(cutoff => value < cutoff && shown >= cutoff);
+    }
+
     function formatScoreForCutoffs(value, cutoffs = []) {
       for (let decimals = 1; decimals <= 10; decimals++) {
         const text = formatScore(value, decimals);
-        const shown = Number(text);
-        const contradicts = cutoffs.some(cutoff => value < cutoff && shown >= cutoff);
-        if (!contradicts) return text;
+        if (!contradictsCutoffs(value, text, cutoffs)) return text;
       }
       return String(value);
     }
 
-    function formatTrendEndpoints(first, latest, delta) {
-      let firstText = formatScore(first, 1);
-      let latestText = formatScore(latest, 1);
+    function formatTrendEndpoints(first, latest, delta, cutoffs = []) {
+      let firstText = formatScoreForCutoffs(first, cutoffs);
+      let latestText = formatScoreForCutoffs(latest, cutoffs);
       if (delta !== 0 && firstText === latestText) {
         for (let decimals = 2; decimals <= 10; decimals++) {
           firstText = formatScore(first, decimals);
           latestText = formatScore(latest, decimals);
-          if (firstText !== latestText) break;
+          if (
+            firstText !== latestText &&
+            !contradictsCutoffs(first, firstText, cutoffs) &&
+            !contradictsCutoffs(latest, latestText, cutoffs)
+          ) {
+            break;
+          }
         }
-        if (firstText === latestText) {
+        if (
+          firstText === latestText ||
+          contradictsCutoffs(first, firstText, cutoffs) ||
+          contradictsCutoffs(latest, latestText, cutoffs)
+        ) {
           firstText = String(first);
           latestText = String(latest);
         }
@@ -459,7 +472,8 @@
       const avgDisp = hasScores ? formatScoreForCutoffs(avg, [65, 68]) : null;
       const lowDisp = hasScores ? formatScoreForCutoffs(lowest, [60, 62]) : null;
       const f120Disp = hasFree120 ? formatScoreForCutoffs(f120, [70]) : null;
-      const [firstDisp, latestDisp] = scores.length >= 2 ? formatTrendEndpoints(first, latest, delta) : [null, null];
+      const f120Part = hasFree120 ? ` • ${f120Disp}% Free 120` : "";
+      const [firstDisp, latestDisp] = scores.length >= 2 ? formatTrendEndpoints(first, latest, delta, [60, 62]) : [null, null];
 
       document.getElementById("avgEpc").textContent = hasScores ? avgDisp + "%" : "--";
       document.getElementById("avgSub").textContent = hasInvalid
@@ -476,47 +490,48 @@
         pill.textContent = `${names}: enter a percentage from ${min} to ${max}`;
       } else if (scores.length === 0) {
         pill.className = "status-pill warn";
-        pill.textContent = "Enter NBME CBSSA EPC scores to summarize your practice trend — compare against your NBME report";
+        pill.textContent = hasFree120
+          ? `Free 120: ${f120Disp}% entered. Enter NBME CBSSA EPC scores to summarize your practice trend — compare against your NBME report`
+          : "Enter NBME CBSSA EPC scores to summarize your practice trend — compare against your NBME report";
       } else if (scores.length === 1) {
         pill.className = "status-pill warn";
-        pill.textContent = `Partial Practice Summary (1 of 3 NBMEs: ${avgDisp}% EPC) — Enter all 3 NBME forms to check trend direction; compare to your NBME report`;
+        pill.textContent = `Partial Practice Summary (1 of 3 NBMEs: ${avgDisp}% EPC${f120Part}) — Enter all 3 NBME forms to check trend direction; compare to your NBME report`;
       } else if (scores.length === 2) {
         const dirText = delta > 0 ? "Rising" : (delta < 0 ? "Declining" : "Steady");
         if (avg < 65 || lowest < 60) {
           pill.className = "status-pill bad";
-          pill.textContent = `Keep Building Foundation (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare against your NBME report's low-pass range first`;
+          pill.textContent = `Keep Building Foundation (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Compare against your NBME report's low-pass range first`;
         } else if (delta < 0) {
           pill.className = "status-pill warn";
-          pill.textContent = `Declining Partial Trend (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Enter a 3rd NBME & compare to your NBME report`;
+          pill.textContent = `Declining Partial Trend (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Enter a 3rd NBME & compare to your NBME report`;
         } else if (avg >= 68 && lowest >= 62 && hasFree120 && f120 >= 70) {
           pill.className = "status-pill warn";
-          pill.textContent = `Partial ${dirText} Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Enter a 3rd NBME for a full 3-form trend`;
+          pill.textContent = `Partial ${dirText} Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Enter a 3rd NBME for a full 3-form trend`;
         } else {
           pill.className = "status-pill warn";
-          pill.textContent = `Mixed Partial Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare to your NBME low-pass range`;
+          pill.textContent = `Mixed Partial Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Compare to your NBME low-pass range`;
         }
       } else if (avg >= 68 && lowest >= 62 && delta >= 0 && !anyDrop) {
         const dirText = delta > 0 ? "Rising" : "Steady";
         if (hasFree120 && f120 >= 70) {
           pill.className = "status-pill ok";
-          pill.textContent = `Strong ${dirText} Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}% • ${f120Disp}% Free 120) — Compare to your NBME report; no score guarantees a pass`;
+          pill.textContent = `Strong ${dirText} Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Compare to your NBME report; no score guarantees a pass`;
         } else if (!hasFree120) {
           pill.className = "status-pill warn";
           pill.textContent = `NBME-Only ${dirText} Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Add a timed official Free 120 & compare to your NBME report; no score guarantees a pass`;
         } else {
           pill.className = "status-pill warn";
-          pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}% • ${f120Disp}% Free 120) — Compare to your NBME low-pass range & confirm with timed Free 120`;
+          pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Compare to your NBME low-pass range; no score guarantees a pass`;
         }
       } else if (delta < 0 && avg >= 65 && lowest >= 60) {
-        const f120Part = hasFree120 ? ` • ${f120Disp}% Free 120` : "";
         pill.className = "status-pill warn";
         pill.textContent = `Declining Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Latest score is below your first; review weak systems & compare to your NBME report`;
       } else if (avg >= 65 && lowest >= 60) {
         pill.className = "status-pill warn";
-        pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare to your NBME low-pass range & confirm with timed Free 120`;
+        pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — ${hasFree120 ? "Compare to your NBME low-pass range; no score guarantees a pass" : "Compare to your NBME low-pass range & confirm with timed Free 120"}`;
       } else {
         pill.className = "status-pill bad";
-        pill.textContent = `Keep Building Foundation (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare against your NBME report's low-pass range first`;
+        pill.textContent = `Keep Building Foundation (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Compare against your NBME report's low-pass range first`;
       }
     }
 
