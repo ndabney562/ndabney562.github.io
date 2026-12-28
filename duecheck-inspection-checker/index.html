@@ -467,7 +467,7 @@ function fmtDate(dt) {
 
 function evaluateInspection(params) {
   const { region, vehicle, reg, ownerReg, isNewOwnerInitial, last, rec, regExpiry, today, odometer, confirmRequired } = params;
-  let kind = "", due = null, windowOpen = null, windowText = null, basis = "", cycle = "", note = "", citeLabel = "", citeUrl = "", state = "ok";
+  let kind = "", due = null, maxDue = null, windowOpen = null, windowText = null, basis = "", cycle = "", note = "", citeLabel = "", citeUrl = "", state = "ok";
 
   if (region === "GB" || region === "NI") {
     const isGB = region === "GB";
@@ -489,10 +489,11 @@ function evaluateInspection(params) {
       due = addDays(addYears(last, 1), -1);
       if (isGB) {
         state = "provisional";
+        maxDue = addMonths(due, 1);
         basis = "Provisional earliest expiry (12 months from last pass — unverified keep-date)";
         windowOpen = null;
         windowText = "Enter Printed Certificate Expiry for exact keep-date window";
-        note += " Provisional only: if your last MOT was passed inside the early keep-date window, your real expiry may be later—enter Printed Certificate Expiry above for an exact countdown and early window.";
+        note += " Provisional only: if your last MOT was passed inside the early keep-date window, your real expiry may be up to 1 month later—enter Printed Certificate Expiry above for an exact countdown and early window.";
       } else {
         basis = "12 months from last pass";
       }
@@ -603,10 +604,11 @@ function evaluateInspection(params) {
         const yearly = isCar && tenth && last >= addDays(tenth, -30);
         due = addYears(last, yearly ? 1 : 2);
         state = "provisional";
+        maxDue = addDays(due, 30);
         basis = yearly ? "Provisional earliest expiry: 1 year from last test (age 10+ rule)" : "Provisional earliest expiry: 2 years from last test";
         windowOpen = null;
         windowText = "Enter Printed ITV Expiry for exact 30-day keep-date window";
-        note += " Provisional only: if your last ITV was passed within the 30-day keep-date window, your real expiry may be later—enter Printed ITV Expiry above for an exact countdown and early window.";
+        note += " Provisional only: if your last ITV was passed within the 30-day keep-date window, your real expiry may be up to 30 days later—enter Printed ITV Expiry above for an exact countdown and early window.";
       }
     } else if (!reg) {
       state = "input";
@@ -631,10 +633,11 @@ function evaluateInspection(params) {
     } else if (last) {
       due = addDays(addYears(last, 2), -1);
       state = "provisional";
+      maxDue = addMonths(due, 2);
       basis = "Provisional earliest expiry (2 years from last shaken — unverified keep-date)";
       windowOpen = null;
       windowText = "Enter Printed Shaken Expiry for exact 2-month keep-date window";
-      note += " Provisional only: if your last shaken was done inside the 2-month early window, your real expiry may be later—enter Printed Shaken Expiry above for an exact countdown and early window.";
+      note += " Provisional only: if your last shaken was done inside the 2-month early window, your real expiry may be up to 2 months later—enter Printed Shaken Expiry above for an exact countdown and early window.";
     } else if (!reg) {
       state = "input";
       basis = "Enter First Registration Date or Printed Shaken Expiry";
@@ -714,11 +717,13 @@ function evaluateInspection(params) {
       }
     } else {
       state = "input";
-      basis = "Enter current Sticker Expiry or Last Passed Test Date (no statewide new-car exemption)";
+      basis = st.needsConfirm
+        ? "Enter current Sticker Expiry or Last Passed Test Date"
+        : "Enter current Sticker Expiry or Last Passed Test Date (no statewide new-car exemption)";
     }
   }
 
-  return { kind, due, windowOpen, windowText, basis, cycle, note, citeLabel, citeUrl, state };
+  return { kind, due, maxDue, windowOpen, windowText, basis, cycle, note, citeLabel, citeUrl, state };
 }
 
 let lastSelectedRegion = null;
@@ -793,9 +798,21 @@ function compute() {
     document.getElementById("resDue").textContent = "Exemption Check Needed";
     document.getElementById("resCountdown").textContent = "Verify exemption";
   } else if (res.state === "provisional" && res.due) {
-    card.classList.add("neutral");
-    document.getElementById("resDue").textContent = `${fmtDate(res.due)} (provisional)`;
-    document.getElementById("resCountdown").textContent = "Enter printed expiry to verify";
+    const latest = res.maxDue || res.due;
+    const minOverdueDays = Math.round((today.getTime() - latest.getTime()) / 86400000);
+    if (latest < today) {
+      card.classList.add("overdue");
+      document.getElementById("resDue").textContent = `${fmtDate(res.due)} – ${fmtDate(latest)}`;
+      document.getElementById("resCountdown").textContent = `Overdue (at least ${minOverdueDays} day${minOverdueDays === 1 ? "" : "s"})`;
+    } else if (res.due <= today) {
+      card.classList.add("neutral");
+      document.getElementById("resDue").textContent = `${fmtDate(res.due)} (provisional)`;
+      document.getElementById("resCountdown").textContent = "May be overdue — enter printed expiry";
+    } else {
+      card.classList.add("neutral");
+      document.getElementById("resDue").textContent = `${fmtDate(res.due)} (provisional)`;
+      document.getElementById("resCountdown").textContent = "Enter printed expiry to verify";
+    }
   } else if (!res.due) {
     card.classList.add("neutral");
     document.getElementById("resDue").textContent = "More Info Needed";
