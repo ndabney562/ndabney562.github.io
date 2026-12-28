@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Car Inspection Due Date &amp; Late Rules Checker (UK MOT, German HU, French CT, Japan Shaken &amp; US States)</title>
+  <meta name="description" content="Free offline-capable vehicle inspection deadline checker with official government sources: Great Britain &amp; Northern Ireland MOT, German HU/TÜV, French Contrôle Technique, Italian Revisione, Spanish ITV, Japanese Shaken, and 13 US states.">
+  <meta name="apple-itunes-app" content="app-id=6841108187">
+  <link rel="canonical" href="https://ndabney562.github.io/duecheck-inspection-checker/">
+  <meta property="og:title" content="Free Legal Car Inspection Due Date &amp; Late Rules Checker | DueCheck">
+  <meta property="og:description" content="Calculate your exact MOT, HU/TÜV, Contrôle Technique, Revisione, ITV, Shaken, or US state inspection deadline, early keep-date window, and official late rules.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://ndabney562.github.io/duecheck-inspection-checker/">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Car Inspection Due Date Checker — UK MOT, HU, CT, Shaken &amp; US States">
+  <meta name="twitter:description" content="Free vehicle inspection deadline &amp; early-test window calculator backed by official government citations. No login required.">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "DueCheck Legal Car Inspection Deadline Checker",
+    "applicationCategory": "UtilitiesApplication",
+    "operatingSystem": "Web, iOS",
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "url": "https://ndabney562.github.io/duecheck-inspection-checker/"
+  }
+  </script>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "How early can I get an MOT in Great Britain vs Northern Ireland without losing my renewal date?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "In Great Britain (England, Scotland, Wales), you can test up to 1 month minus 1 day before your MOT runs out and keep the same renewal date. In Northern Ireland, nidirect publishes no keep-date window: a new 12-month MOT certificate runs from the test date."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "What happens if my German HU (TÜV) is more than 2 months late?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Under StVZO Anlage VIIIa Nr. 2.2 and GebOSt Anlage Gebührennummer 413 Fn. 8, an inspection performed more than 2 months past the due month requires an extended check (Ergänzungsuntersuchung) and costs 20% more than the standard HU fee."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Did Japan expand the early shaken (車検) testing window?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Yes. Effective April 1, 2025, MLIT expanded the early shaken renewal window from 1 month to 2 months before expiry without losing your existing expiration date. Motorcycles 250cc and under do not require shaken."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Which US states still require statewide periodic safety or emissions inspections?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Statewide private-passenger rules included here cover NY, PA, MA, VT, ME, NC, HI, WV, MO (exempt first 10 model years or 150,000 miles), RI, NJ, CA (Smog Check), and DE (emissions). Texas ended statewide safety inspections on Jan 1, 2025; Washington ended emissions in 2020; MD, UT, WI, and IN run county-limited emissions programs."
+        }
+      }
+    ]
+  }
+  </script>
+  <style>
+    :root {
+      --bg: #f6f8f7;
+      --surface: #ffffff;
+      --surface-alt: #eef4f1;
+      --brand: #0f6b4f;
+      --brand-dark: #0a4d38;
+      --brand-soft: #e6f4ee;
+      --ink: #10201a;
+      --muted: #4b5f56;
+      --border: #d6e2dc;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-ink: #854d0e;
+      --danger-bg: #fef2f2;
+      --danger-border: #fecaca;
+      --danger-ink: #991b1b;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 64px; }
+    header { margin-bottom: 22px; }
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .04em;
+      text-transform: uppercase;
+      color: var(--brand);
+      background: var(--brand-soft);
+      border: 1px solid #b8decb;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+    h1 { margin: 0 0 8px; font-size: clamp(1.55rem, 3vw, 2.1rem); line-height: 1.2; letter-spacing: -0.02em; }
+    .sub { margin: 0; color: var(--muted); font-size: 0.96rem; max-width: 720px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 18px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: 0 1px 3px rgba(16, 32, 26, 0.05);
+    }
+    .card h2 { margin: 0 0 12px; font-size: 1.06rem; color: var(--brand-dark); }
+    label { display: block; font-size: 0.84rem; font-weight: 700; color: var(--muted); margin: 11px 0 4px; }
+    select, input[type="date"] {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid #c3d3cb;
+      border-radius: 9px;
+      font-size: 0.96rem;
+      color: var(--ink);
+      background: #fff;
+      font-family: inherit;
+    }
+    select:focus, input:focus { outline: 2px solid var(--brand); border-color: var(--brand); }
+    .hint { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+    .result-card {
+      background: var(--brand-soft);
+      border: 1px solid #a9d8c2;
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 18px;
+    }
+    .result-card.overdue { background: var(--danger-bg); border-color: var(--danger-border); }
+    .result-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 10px; }
+    .due-label { font-size: 0.78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--brand-dark); }
+    .overdue .due-label { color: var(--danger-ink); }
+    .due-date { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 800; margin: 4px 0; color: var(--ink); }
+    .countdown-pill {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.84rem;
+      font-weight: 800;
+      background: var(--brand);
+      color: #fff;
+    }
+    .overdue .countdown-pill { background: var(--danger-ink); }
+    .meta-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; margin-top: 14px; }
+    .meta-box {
+      background: rgba(255, 255, 255, 0.88);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .meta-k { font-size: 0.74rem; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+    .meta-v { font-size: 0.94rem; font-weight: 700; margin-top: 4px; color: var(--ink); }
+    .rule-note {
+      margin-top: 14px;
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-ink);
+      border-radius: 10px;
+      padding: 11px 14px;
+      font-size: 0.86rem;
+    }
+    .source-row { margin-top: 12px; font-size: 0.84rem; color: var(--muted); }
+    .source-row a { color: var(--brand-dark); font-weight: 700; }
+    .cta-box {
+      background: #0d211a;
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 22px;
+      margin: 22px 0;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 16px;
+      align-items: center;
+    }
+    @media (max-width: 660px) { .cta-box { grid-template-columns: 1fr; } }
+    .cta-box h3 { margin: 0 0 6px; font-size: 1.15rem; color: #fff; }
+    .cta-box p { margin: 0; color: #cbd5e1; font-size: 0.92rem; }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.94rem;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #052e16;
+      text-align: center;
+      white-space: nowrap;
+    }
+    .btn:hover { background: #4ade80; }
+    .faq-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; margin-top: 10px; }
+    .faq-item h3 { margin: 0 0 4px; font-size: 0.92rem; color: var(--ink); }
+    .faq-item p { margin: 0; font-size: 0.84rem; color: var(--muted); }
+    .states-note { font-size: 0.85rem; color: var(--muted); margin-top: 12px; }
+    footer { margin-top: 28px; font-size: 0.82rem; color: var(--muted); text-align: center; }
+    footer a { color: var(--brand-dark); }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <span class="badge">Free &bull; Official Government Citations &bull; No Login</span>
+    <h1>Car Inspection Due Date &amp; Late Rules Checker</h1>
+    <p class="sub">Check your legal inspection deadline, early keep-date testing window, and official late-penalty notes for Great Britain &amp; Northern Ireland MOT, German HU/TÜV, French Contrôle Technique, Italian Revisione, Spanish ITV, Japanese Shaken, and 13 US states.</p>
+  </header>
+
+  <div class="grid">
+    <div class="card">
+      <h2>1. Region &amp; Vehicle</h2>
+      <label for="region">Country or US State</label>
+      <select id="region">
+        <optgroup label="Europe &amp; Japan">
+          <option value="GB" selected>Great Britain — MOT (England, Scotland, Wales)</option>
+          <option value="NI">Northern Ireland — MOT (DVA)</option>
+          <option value="DE">Germany — HU / TÜV (Hauptuntersuchung)</option>
+          <option value="FR">France — Contrôle Technique (CT)</option>
+          <option value="IT">Italy — Revisione periodica</option>
+          <option value="ES">Spain — ITV (Inspección Técnica)</option>
+          <option value="JP">Japan — Shaken (車検)</option>
+        </optgroup>
+        <optgroup label="United States (Statewide Programs)">
+          <option value="US-NY">New York — Annual Safety Inspection</option>
+          <option value="US-PA">Pennsylvania — Annual Safety Inspection</option>
+          <option value="US-MA">Massachusetts — Annual Safety Inspection</option>
+          <option value="US-VT">Vermont — Annual Safety Inspection</option>
+          <option value="US-ME">Maine — Annual Safety Inspection</option>
+          <option value="US-NC">North Carolina — Annual Safety Inspection</option>
+          <option value="US-HI">Hawaii — Safety Inspection (2-yr new-car exempt)</option>
+          <option value="US-WV">West Virginia — Biennial Safety Inspection</option>
+          <option value="US-MO">Missouri — Biennial Safety (10-yr / 150k mi exempt)</option>
+          <option value="US-RI">Rhode Island — Biennial Safety (2-yr / 24k mi exempt)</option>
+          <option value="US-NJ">New Jersey — Biennial Safety (5-yr new-car exempt)</option>
+          <option value="US-CA">California — Biennial Smog Check</option>
+          <option value="US-DE">Delaware — Biennial Emissions Inspection</option>
+        </optgroup>
+      </select>
+
+      <label for="vehicle">Vehicle Type</label>
+      <select id="vehicle">
+        <option value="car" selected>Private Passenger Car</option>
+        <option value="motorcycle">Motorcycle (over 250cc in Japan)</option>
+      </select>
+      <div class="hint" id="vehicleHint">Private passenger vehicles only (commercial taxis/ambulances/vans may follow shorter statutory cycles).</div>
+    </div>
+
+    <div class="card">
+      <h2>2. Registration or Last Inspection</h2>
+      <label for="regDate">First Registration Date</label>
+      <input id="regDate" type="date" value="2024-03-15">
+      <div class="hint">Used to calculate first-test exemptions and age-based intervals (e.g. Spain age 10).</div>
+
+      <label for="lastTest">Last Passed Test Date (optional)</label>
+      <input id="lastTest" type="date">
+      <div class="hint">Leave blank if never tested yet or estimating from registration. If you know the exact expiry printed on your certificate, enter it below.</div>
+
+      <label for="recordedExpiry">Printed Certificate / Sticker Expiry (optional)</label>
+      <input id="recordedExpiry" type="date">
+    </div>
+  </div>
+
+  <div class="result-card" id="resultCard" aria-live="polite">
+    <div class="result-top">
+      <div>
+        <div class="due-label" id="resKind">Legal Inspection Deadline</div>
+        <div class="due-date" id="resDue">—</div>
+      </div>
+      <span class="countdown-pill" id="resCountdown">—</span>
+    </div>
+
+    <div class="meta-grid">
+      <div class="meta-box">
+        <div class="meta-k">Earliest Keep-Date Window</div>
+        <div class="meta-v" id="resWindow">—</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-k">Calculation Basis</div>
+        <div class="meta-v" id="resBasis">—</div>
+      </div>
+      <div class="meta-box">
+        <div class="meta-k">Statutory Cycle</div>
+        <div class="meta-v" id="resCycle">—</div>
+      </div>
+    </div>
+
+    <div class="rule-note" id="resNote"></div>
+    <div class="source-row" id="resSource"></div>
+  </div>
+
+  <div class="cta-box">
+    <div>
+      <h3>Never Miss a Sticker, MOT, HU, CT, or Shaken Again</h3>
+      <p><strong>DueCheck for iPhone</strong> runs 100% offline with zero accounts or tracking. Get automatic 60 / 30 / 14 / 7 / 1-day alerts, region-specific pre-check lists, and a full vehicle service log in 10 languages.</p>
+    </div>
+    <a class="btn" href="https://apps.apple.com/app/id6841108187" target="_blank" rel="noopener">Get DueCheck on iOS &rarr;</a>
+  </div>
+
+  <div class="card">
+    <h2>Quick Reference &amp; States Without a Statewide Safety Test</h2>
+    <div class="faq-grid">
+      <div class="faq-item">
+        <h3>Great Britain vs. Northern Ireland MOT</h3>
+        <p>GB starts at year 3 and lets you test up to 1 month minus 1 day early while keeping your date. NI starts at year 4 and issues a new 12-month certificate from the test date.</p>
+      </div>
+      <div class="faq-item">
+        <h3>Germany HU Extended-Check Surcharge</h3>
+        <p>More than 2 months past your sticker month triggers an extended check (StVZO Anlage VIIIa Nr. 2.2) with a +20% statutory fee surcharge (GebOSt 413 Fn. 8).</p>
+      </div>
+      <div class="faq-item">
+        <h3>France CT &amp; Japan Shaken Updates</h3>
+        <p>France carries a standard €135 fixed fine (up to €750) for expired CT, with separate 5-yr/3-yr rules for 2022+ two-wheelers. Japan expanded its keep-date early window to 2 months in April 2025.</p>
+      </div>
+      <div class="faq-item">
+        <h3>US States Ended or County-Only</h3>
+        <p>Texas ended statewide safety inspections Jan 1, 2025; Washington ended emissions in 2020; VA/NH/LA repealed or sunset statewide safety stickers. MD, UT, WI, and IN run county-limited emissions programs.</p>
+      </div>
+    </div>
+    <p class="states-note"><strong>Disclaimer:</strong> Informational deadline calculator built from official government sources (checked Nov–Dec 2026). Always verify final compliance against your official inspection certificate or local DMV/transport authority.</p>
+  </div>
+
+  <footer>
+    Built by DueCheck &bull; <a href="../duecheck-privacy/privacy.html">Privacy Policy</a> &bull;
+    <a href="https://apps.apple.com/app/id6841108187" target="_blank" rel="noopener">App Store</a> &bull;
+    <a href="../">All Free Tools</a>
+  </footer>
+</div>
+
+<script>
+const US_STATES = {
+  "US-NY": { name: "New York Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "No new-vehicle exemption. Expired under 60 days: $25–$50 fine; over 60 days: $50–$100 fine (NY DMV).",
+    citeLabel: "NY DMV: About NYS inspections", citeUrl: "https://dmv.ny.gov/inspections/about-new-york-state-inspections" },
+  "US-PA": { name: "Pennsylvania Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Annual safety sticker expires at the end of the sticker month; PennDOT lists no standing grace period.",
+    citeLabel: "PennDOT: Safety inspection FAQs", citeUrl: "https://www.pa.gov/agencies/dmv/faqs/motor-vehicle-faqs/safety-inspection-consumers-faqs" },
+  "US-MA": { name: "Massachusetts Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Annual inspection due by the end of the sticker month; new purchases inspect within 7 days of registration.",
+    citeLabel: "Mass.gov: Vehicle inspection FAQs", citeUrl: "https://www.mass.gov/doc/vehicle-inspection-faqs-english/download" },
+  "US-VT": { name: "Vermont Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Annual inspection due by sticker month (23 V.S.A. § 1222). New in-state registrations inspect within 15 days.",
+    citeLabel: "23 V.S.A. § 1222", citeUrl: "https://legislature.vermont.gov/statutes/section/23/013/01222" },
+  "US-ME": { name: "Maine Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Annual safety inspection required under 29-A M.R.S. § 1751, expiring at the end of the sticker month.",
+    citeLabel: "29-A M.R.S. § 1751", citeUrl: "https://legislature.maine.gov/statutes/29-a/title29-asec1751.html" },
+  "US-NC": { name: "North Carolina Safety Inspection", every: 12, exemptMonths: 0, endOfMonth: false, carOnly: false,
+    note: "Tied to registration renewal and can be completed up to 90 days before registration expires (NCDMV).",
+    citeLabel: "NCDMV: Safety inspections", citeUrl: "https://www.ncdot.gov/dmv/title-registration/emissions-safety/Pages/safety-inspections.aspx" },
+  "US-HI": { name: "Hawaii Safety Inspection", every: 12, exemptMonths: 24, endOfMonth: true, carOnly: false,
+    note: "New vehicles are exempt for 24 months from first sale (HRS § 286-26(b)), then inspected every 12 months.",
+    citeLabel: "Hawaii Revised Statutes § 286-26", citeUrl: "https://www.capitol.hawaii.gov/hrscurrent/vol05_ch0261-0319/hrs0286/HRS_0286-0026.htm" },
+  "US-WV": { name: "West Virginia Safety Inspection", every: 24, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Biennial (24-month) safety inspection expiring at the end of the sticker month (WV DMV).",
+    citeLabel: "WV DMV: Vehicle inspection", citeUrl: "https://dmv.wv.gov/vehicle-inspection" },
+  "US-MO": { name: "Missouri Safety Inspection", every: 24, exemptMonths: 0, endOfMonth: true, carOnly: false,
+    note: "Important caveat: Missouri exempts vehicles in their first 10 model years with under 150,000 miles (gatewayvip.mo.gov). If exempt, no safety inspection is required.",
+    citeLabel: "Missouri: Who needs a test", citeUrl: "https://gatewayvip.mo.gov/need-test/" },
+  "US-RI": { name: "Rhode Island Safety Inspection", every: 24, exemptMonths: 24, endOfMonth: true, carOnly: true,
+    note: "Passenger cars: new vehicles exempt for 2 years or 24,000 miles (whichever comes first), then every 24 months.",
+    citeLabel: "RI DMV: Vehicle inspection requirements", citeUrl: "https://dmv.ri.gov/registrations-plates-titles/safety-emissions-inspections/vehicle-inspection-requirements" },
+  "US-NJ": { name: "New Jersey Safety/Emissions Inspection", every: 24, exemptMonths: 60, endOfMonth: true, carOnly: true,
+    note: "New passenger vehicles receive a 5-year (60-month) initial sticker, then renew every 24 months (NJ MVC).",
+    citeLabel: "NJ MVC: About inspections", citeUrl: "https://www.nj.gov/mvc/inspection/aboutinsp.htm" },
+  "US-CA": { name: "California Smog Check", every: 24, exemptMonths: 0, endOfMonth: false, carOnly: true,
+    note: "Biennial Smog Check tied to DMV registration renewal (gasoline cars 8 model years or newer typically pay a smog abatement fee instead of a biennial test; verify on DMV notice).",
+    citeLabel: "California BAR: Smog Check", citeUrl: "https://bar.ca.gov/pdf/smog-check-brochure.pdf" },
+  "US-DE": { name: "Delaware Emissions Inspection", every: 24, exemptMonths: 0, endOfMonth: false, carOnly: true,
+    note: "Biennial emissions inspection tied to registration renewal; newest model years may qualify for initial exemption per Delaware DMV.",
+    citeLabel: "Delaware DMV: Inspection FAQs", citeUrl: "https://dmv.de.gov/VehicleServices/faqs/index.shtml?dc=ve_faqs_inspection" }
+};
+
+function parseDate(s) {
+  if (!s) return null;
+  const [y, m, d] = s.split("-").map(Number);
+  if (!y || !m || !d) return null;
+  return new Date(Date.UTC(y, m - 1, d));
+}
+function todayUTC() {
+  const n = new Date();
+  return new Date(Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()));
+}
+function daysInMonth(y, m0) { return new Date(Date.UTC(y, m0 + 1, 0)).getUTCDate(); }
+function addMonths(dt, months) {
+  const total = dt.getUTCFullYear() * 12 + dt.getUTCMonth() + months;
+  const y = Math.floor(total / 12);
+  const m0 = ((total % 12) + 12) % 12;
+  const d = Math.min(dt.getUTCDate(), daysInMonth(y, m0));
+  return new Date(Date.UTC(y, m0, d));
+}
+function addYears(dt, yrs) { return addMonths(dt, yrs * 12); }
+function addDays(dt, days) { return new Date(dt.getTime() + days * 86400000); }
+function endOfMonth(dt) { return new Date(Date.UTC(dt.getUTCFullYear(), dt.getUTCMonth() + 1, 0)); }
+function rollForward(start, everyMonths, until, norm) {
+  let step = 0;
+  let due = norm ? norm(start) : start;
+  while (due < until) {
+    step += 1;
+    const raw = addMonths(start, everyMonths * step);
+    due = norm ? norm(raw) : raw;
+  }
+  return due;
+}
+function fmtDate(dt) {
+  if (!dt) return "None";
+  return dt.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric", timeZone: "UTC" });
+}
+
+function compute() {
+  const region = document.getElementById("region").value;
+  const vehicle = document.getElementById("vehicle").value;
+  const reg = parseDate(document.getElementById("regDate").value) || parseDate("2024-03-15");
+  const last = parseDate(document.getElementById("lastTest").value);
+  const rec = parseDate(document.getElementById("recordedExpiry").value);
+  const today = todayUTC();
+
+  let kind = "", due = null, windowOpen = null, basis = "", cycle = "", note = "", citeLabel = "", citeUrl = "";
+
+  if (region === "GB" || region === "NI") {
+    const isGB = region === "GB";
+    kind = isGB ? "Great Britain MOT" : "Northern Ireland MOT";
+    const firstYears = isGB ? 3 : 4;
+    const first = addYears(reg, firstYears);
+    if (rec) { due = rec; basis = "Printed certificate expiry"; }
+    else if (last) { due = addDays(addYears(last, 1), -1); basis = "12 months from last pass"; }
+    else if (first >= today) { due = first; basis = `First MOT (${firstYears}rd/${firstYears}th anniversary)`; }
+    else { due = rollForward(first, 12, today); basis = "Estimated annual cycle"; }
+    windowOpen = isGB ? addDays(addMonths(due, -1), 1) : null;
+    cycle = isGB ? "First at 3 years, then yearly" : "First at 4 years, then yearly";
+    note = isGB
+      ? "GB keep-date window: test up to 1 month minus 1 day before expiry to keep the same renewal date next year."
+      : "Northern Ireland has no keep-date window: nidirect issues a new 12-month certificate starting from the test date.";
+    citeLabel = isGB ? "GOV.UK: Getting an MOT" : "nidirect: How the MOT scheme works";
+    citeUrl = isGB ? "https://www.gov.uk/getting-an-mot/when-to-get-an-mot" : "https://www.nidirect.gov.uk/articles/how-mot-scheme-works";
+  } else if (region === "DE") {
+    kind = "Germany HU / TÜV";
+    const firstM = vehicle === "car" ? 36 : 24;
+    const first = endOfMonth(addMonths(reg, firstM));
+    if (rec) { due = endOfMonth(rec); basis = "Sticker month expiry"; }
+    else if (last) { due = endOfMonth(addMonths(last, 24)); basis = "24 months from last pass"; }
+    else if (first >= today) { due = first; basis = `First HU (${firstM} months)`; }
+    else { due = rollForward(first, 24, today, endOfMonth); basis = "Estimated 24-month cycle"; }
+    const surchargeFrom = addMonths(addDays(due, 1), 2);
+    cycle = vehicle === "car" ? "First at 36 months, then every 24 months" : "Motorcycles: every 24 months";
+    note = `Due by the end of the sticker month. Testing early restarts the 24-month clock. More than 2 months late (from ${fmtDate(surchargeFrom)}) requires an extended check (Ergänzungsuntersuchung) with a +20% statutory fee surcharge.`;
+    citeLabel = "StVZO § 29 & Anlage VIII / GebOSt 413 Fn. 8";
+    citeUrl = "https://www.gesetze-im-internet.de/stvzo_2012/anlage_viii.html";
+  } else if (region === "FR") {
+    const isCar = vehicle === "car";
+    kind = isCar ? "France Contrôle Technique (Car)" : "France Contrôle Technique (Two-Wheeler)";
+    const firstY = isCar ? 4 : 5;
+    const intY = isCar ? 2 : 3;
+    const anniv = addYears(reg, firstY);
+    const first = addDays(anniv, -1);
+    if (rec) { due = rec; basis = "Printed certificate expiry"; }
+    else if (last) { due = addDays(addYears(last, intY), -1); basis = `${intY} years minus 1 day from last test`; }
+    else if (!isCar && reg.getUTCFullYear() < 2022) {
+      if (reg.getUTCFullYear() >= 2020) {
+        const c1 = addMonths(new Date(Date.UTC(2026, reg.getUTCMonth(), reg.getUTCDate())), 4);
+        const cap = new Date(Date.UTC(2026, 11, 31));
+        due = c1 < cap ? c1 : cap;
+        basis = "2020–2021 two-wheeler catch-up rule";
+      } else {
+        due = null;
+        basis = "Pre-2020 two-wheeler catch-up passed — enter Last Passed Test Date";
+      }
+    } else if (first >= today) {
+      due = first;
+      windowOpen = addMonths(anniv, -6);
+      basis = `First CT (within 6 months before ${firstY}th anniversary)`;
+    } else {
+      const nextA = rollForward(anniv, intY * 12, addDays(today, 1));
+      due = addDays(nextA, -1);
+      basis = `Estimated ${intY}-year cycle`;
+    }
+    cycle = isCar ? "First at 4 years, then every 2 years" : "2022+ two-wheelers: 5 years, then every 3 years";
+    note = "Driving with an expired Contrôle Technique carries a standard €135 fixed fine (up to €750). Subsequent tests restart the clock from the test date (no early keep-date rollover).";
+    citeLabel = isCar ? "Service-Public.fr: F2878 (Voiture)" : "Service-Public.fr: F37538 (Deux-roues)";
+    citeUrl = isCar ? "https://www.service-public.gouv.fr/particuliers/vosdroits/F2878" : "https://www.service-public.gouv.fr/particuliers/vosdroits/F37538";
+  } else if (region === "IT") {
+    kind = "Italy Revisione";
+    const first = endOfMonth(addYears(reg, 4));
+    if (rec) { due = endOfMonth(rec); basis = "End of expiry month"; }
+    else if (last) { due = endOfMonth(addYears(last, 2)); basis = "2 years from last pass (end of month)"; }
+    else if (first >= today) { due = first; basis = "First revisione (4 years, end of month)"; }
+    else { due = rollForward(first, 24, today, endOfMonth); basis = "Estimated 2-year cycle"; }
+    cycle = "First at 4 years, then every 2 years (end of month)";
+    note = "Cars and motorcycles: due by the end of the registration/last-test month. No early keep-date window is stated by MIT; testing early moves your next month forward.";
+    citeLabel = "MIT: Revisione periodica veicoli";
+    citeUrl = "https://www.mit.gov.it/revisione-periodica-veicoli";
+  } else if (region === "ES") {
+    const isCar = vehicle === "car";
+    kind = isCar ? "Spain ITV (Car)" : "Spain ITV (Motorcycle)";
+    const first = addYears(reg, 4);
+    if (rec) { due = rec; basis = "Printed ITV report expiry"; }
+    else if (last) {
+      const tenth = addYears(reg, 10);
+      const yearly = isCar && last >= addDays(tenth, -30);
+      due = addYears(last, yearly ? 1 : 2);
+      basis = yearly ? "1 year from last test (age 10+ rule)" : "2 years from last test";
+    } else {
+      let age = 4;
+      due = first;
+      basis = "First ITV (4th anniversary)";
+      while (due < today) {
+        age += (isCar && age >= 10) ? 1 : 2;
+        due = addYears(reg, age);
+        basis = isCar && age > 10 ? "Estimated annual cycle (age 10+)" : "Estimated 2-year cycle";
+      }
+    }
+    if (due > first) windowOpen = addDays(due, -30);
+    cycle = isCar ? "First at 4 yrs, every 2 yrs until age 10, then yearly" : "Motorcycles (non-moped): 4 yrs, then every 2 yrs";
+    note = "Real Decreto 920/2017 art. 6.5: renewing within 30 calendar days before an existing ITV expires keeps your expiry date (does not apply to the very first ITV). Mopeds (L1e) start at 3 years.";
+    citeLabel = "BOE: Real Decreto 920/2017, artículo 6";
+    citeUrl = "https://www.boe.es/buscar/act.php?id=BOE-A-2017-12841#a6";
+  } else if (region === "JP") {
+    kind = vehicle === "car" ? "Japan Shaken (車検 — Car)" : "Japan Shaken (車検 — Motorcycle >250cc)";
+    const first = addDays(addYears(reg, 3), -1);
+    if (rec) { due = rec; basis = "Printed shaken certificate expiry"; }
+    else if (last) { due = addDays(addYears(last, 2), -1); basis = "2 years from last shaken"; }
+    else if (first >= today) { due = first; basis = "First shaken (3 years minus 1 day)"; }
+    else {
+      const anniv = rollForward(addYears(reg, 3), 24, addDays(today, 1));
+      due = addDays(anniv, -1);
+      basis = "Estimated 2-year cycle";
+    }
+    windowOpen = addDays(addMonths(due, -2), 1);
+    cycle = "First at 3 years, then every 2 years";
+    note = vehicle === "motorcycle"
+      ? "Only motorcycles over 250cc require shaken (250cc and under are exempt). Since April 1, 2025, you can renew up to 2 months early without losing your expiry date (MLIT)."
+      : "Since April 1, 2025, MLIT allows testing up to 2 months before expiry while keeping your existing expiration date.";
+    citeLabel = "MLIT: 継続検査の受検可能期間の拡大 (2025-04-01)";
+    citeUrl = "https://www.mlit.go.jp/report/press/jidosha02_hh_000645.html";
+  } else if (US_STATES[region]) {
+    const st = US_STATES[region];
+    kind = st.name;
+    const norm = st.endOfMonth ? endOfMonth : (d => d);
+    if (st.carOnly && vehicle === "motorcycle") {
+      due = null;
+      basis = "Private passenger cars only in this state rule pack";
+      cycle = `Passenger cars: every ${st.every} months`;
+      note = `${st.name} rules modeled here apply to private passenger cars. Check your state DMV for motorcycle-specific rules.`;
+    } else {
+      const firstMonths = st.exemptMonths > 0 ? st.exemptMonths : st.every;
+      const first = norm(addMonths(reg, firstMonths));
+      if (rec) { due = norm(rec); basis = st.endOfMonth ? "Sticker month expiry" : "Printed expiry date"; }
+      else if (last) { due = norm(addMonths(last, st.every)); basis = `${st.every} months from last pass`; }
+      else if (first >= today) { due = first; basis = st.exemptMonths > 0 ? `First test after ${st.exemptMonths}-month new-car exemption` : `First ${st.every}-month cycle`; }
+      else { due = rollForward(first, st.every, today, norm); basis = `Estimated ${st.every}-month cycle`; }
+      if (region === "US-NC") windowOpen = addDays(due, -90);
+      cycle = st.exemptMonths > 0 ? `Exempt first ${st.exemptMonths} months, then every ${st.every} months` : `Every ${st.every} months`;
+      note = st.note;
+    }
+    citeLabel = st.citeLabel;
+    citeUrl = st.citeUrl;
+  }
+
+  const card = document.getElementById("resultCard");
+  document.getElementById("resKind").textContent = kind;
+  document.getElementById("resBasis").textContent = basis;
+  document.getElementById("resCycle").textContent = cycle;
+  document.getElementById("resWindow").textContent = windowOpen ? `From ${fmtDate(windowOpen)}` : "No keep-date rollover window";
+  document.getElementById("resNote").textContent = note;
+  document.getElementById("resSource").innerHTML = `Official source: <a href="${citeUrl}" target="_blank" rel="noopener">${citeLabel} &nearr;</a>`;
+
+  if (!due) {
+    card.classList.remove("overdue");
+    document.getElementById("resDue").textContent = "Enter last test date or check DMV";
+    document.getElementById("resCountdown").textContent = "Input needed";
+  } else {
+    const diff = Math.round((due.getTime() - today.getTime()) / 86400000);
+    document.getElementById("resDue").textContent = fmtDate(due);
+    if (diff < 0) {
+      card.classList.add("overdue");
+      document.getElementById("resCountdown").textContent = `Overdue by ${Math.abs(diff)} day${Math.abs(diff) === 1 ? "" : "s"}`;
+    } else if (diff === 0) {
+      card.classList.add("overdue");
+      document.getElementById("resCountdown").textContent = "Due today";
+    } else {
+      card.classList.remove("overdue");
+      document.getElementById("resCountdown").textContent = `${diff} day${diff === 1 ? "" : "s"} remaining`;
+    }
+  }
+}
+
+["region", "vehicle", "regDate", "lastTest", "recordedExpiry"].forEach(id => {
+  document.getElementById(id).addEventListener("input", compute);
+  document.getElementById(id).addEventListener("change", compute);
+});
+compute();
+</script>
+</body>
+</html>
