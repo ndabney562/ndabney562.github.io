@@ -373,22 +373,57 @@
       }
       const raw = String(input.value == null ? "" : input.value).trim();
       if (raw === "") return { status: "empty", value: null };
-      if (!/^\d+(?:\.\d+)?$/.test(raw)) return { status: "invalid", value: null, min, max };
-      const num = Number(raw);
+      const num = typeof input.valueAsNumber === "number" ? input.valueAsNumber : Number(raw);
       if (!Number.isFinite(num) || num < min || num > max) {
         return { status: "invalid", value: null, min, max };
       }
-      return { status: "valid", value: num };
+      return { status: "valid", value: num === 0 ? 0 : num };
+    }
+
+    function parseExamDate(input) {
+      if (input.validity && input.validity.badInput) return null;
+      const raw = String(input.value == null ? "" : input.value).trim();
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(raw);
+      if (!match) return null;
+      const year = Number(match[1]);
+      const month = Number(match[2]);
+      const day = Number(match[3]);
+      const dt = new Date(year, month - 1, day, 8, 0, 0);
+      if (
+        Number.isNaN(dt.getTime()) ||
+        dt.getFullYear() !== year ||
+        dt.getMonth() !== month - 1 ||
+        dt.getDate() !== day
+      ) {
+        return null;
+      }
+      return dt;
+    }
+
+    function cleanFloat(value) {
+      const rounded = Number(value.toFixed(9));
+      return rounded === 0 ? 0 : rounded;
     }
 
     function formatScore(value, decimals = 1) {
-      return String(+value.toFixed(decimals));
+      const normalized = value === 0 ? 0 : value;
+      return normalized.toFixed(decimals).replace(/(\.\d*?[1-9])0+$|\.0+$/, "$1");
     }
 
-    function formatTrendEndpoints(first, latest) {
+    function formatScoreForCutoffs(value, cutoffs = []) {
+      for (let decimals = 1; decimals <= 10; decimals++) {
+        const text = formatScore(value, decimals);
+        const shown = Number(text);
+        const contradicts = cutoffs.some(cutoff => value < cutoff && shown >= cutoff);
+        if (!contradicts) return text;
+      }
+      return String(value);
+    }
+
+    function formatTrendEndpoints(first, latest, delta) {
       let firstText = formatScore(first, 1);
       let latestText = formatScore(latest, 1);
-      if (first !== latest && firstText === latestText) {
+      if (delta !== 0 && firstText === latestText) {
         for (let decimals = 2; decimals <= 10; decimals++) {
           firstText = formatScore(first, decimals);
           latestText = formatScore(latest, decimals);
@@ -402,16 +437,7 @@
       return [firstText, latestText];
     }
 
-    function update() {
-      const dt = new Date(examDate.value + "T08:00:00");
-      if (isNaN(dt)) return; // date field cleared: keep the last result
-      const now = new Date();
-      const days = Math.max(1, Math.ceil((dt - now) / 86400000));
-      const weeks = Math.max(1, +(days / 7).toFixed(1));
-      const studyDays = Math.max(1, Math.round(weeks * 6)); // 6 study days/wk
-
-      const qRem = +qbankRem.value;
-      const wHrs = +weeklyHrs.value;
+    function updateScoreSummary() {
       const parsedNbmes = NBME_FIELDS.map(f => ({ ...f, ...parsePercent(f.input) }));
       const parsedFree120 = { input: free120, label: "Free 120", ...parsePercent(free120) };
       const invalidFields = [...parsedNbmes, parsedFree120].filter(f => f.status === "invalid");
@@ -422,43 +448,24 @@
       const hasFree120 = !hasInvalid && parsedFree120.status === "valid";
       const f120 = hasFree120 ? parsedFree120.value : null;
 
-      document.getElementById("qbankRemVal").textContent = qRem.toLocaleString() + " Qs";
-      document.getElementById("weeklyHrsVal").textContent = wHrs + " hrs/wk";
-
       const hasScores = scores.length > 0;
-      const avgRaw = hasScores ? scores.reduce((a, b) => a + b, 0) / scores.length : null;
+      const avg = hasScores ? cleanFloat(scores.reduce((a, b) => a + b, 0) / scores.length) : null;
       const lowest = hasScores ? Math.min(...scores) : null;
       const first = hasScores ? scores[0] : null;
       const latest = hasScores ? scores[scores.length - 1] : null;
-      const delta = scores.length >= 2 ? latest - first : 0;
-      const anyDrop = scores.some((v, i) => i > 0 && v < scores[i - 1]);
+      const delta = scores.length >= 2 ? cleanFloat(latest - first) : 0;
+      const anyDrop = scores.some((v, i) => i > 0 && cleanFloat(v - scores[i - 1]) < 0);
 
-      const avgDisp = hasScores ? formatScore(avgRaw) : null;
-      const lowDisp = hasScores ? formatScore(lowest) : null;
-      const f120Disp = hasFree120 ? formatScore(f120) : null;
-      const [firstDisp, latestDisp] = scores.length >= 2 ? formatTrendEndpoints(first, latest) : [null, null];
-
-      const dailyQs = Math.ceil(qRem / studyDays);
-      const dailyBlocks = +(dailyQs / 40).toFixed(1);
-      const totalDedicatedHrs = Math.round(weeks * wHrs);
+      const avgDisp = hasScores ? formatScoreForCutoffs(avg, [65, 68]) : null;
+      const lowDisp = hasScores ? formatScoreForCutoffs(lowest, [60, 62]) : null;
+      const f120Disp = hasFree120 ? formatScoreForCutoffs(f120, [70]) : null;
+      const [firstDisp, latestDisp] = scores.length >= 2 ? formatTrendEndpoints(first, latest, delta) : [null, null];
 
       document.getElementById("avgEpc").textContent = hasScores ? avgDisp + "%" : "--";
       document.getElementById("avgSub").textContent = hasInvalid
         ? "Fix invalid score"
         : (hasScores ? `${scores.length}-form average` : "No NBME scores entered");
       document.getElementById("lowFloor").textContent = hasScores ? lowDisp + "%" : "--";
-      document.getElementById("dailyQs").textContent = dailyQs + " Qs";
-      document.getElementById("dailyBlocks").textContent = dailyBlocks + " × 40-Q blocks/day";
-      document.getElementById("daysLeft").textContent = days;
-      document.getElementById("weeksLeft").textContent = weeks + " wks (" + totalDedicatedHrs + "h)";
-
-      if (pathway.value === "us") {
-        document.getElementById("portalTxt").textContent = "MyUSMLE Portal (NBME)";
-        document.getElementById("feeTxt").textContent = "$695 Step 1 fee";
-      } else {
-        document.getElementById("portalTxt").textContent = "FSMB USMLE Portal (IMG)";
-        document.getElementById("feeTxt").textContent = "$695 + $210 region fee";
-      }
 
       const pill = document.getElementById("safetyPill");
       if (hasInvalid) {
@@ -475,20 +482,20 @@
         pill.textContent = `Partial Practice Summary (1 of 3 NBMEs: ${avgDisp}% EPC) — Enter all 3 NBME forms to check trend direction; compare to your NBME report`;
       } else if (scores.length === 2) {
         const dirText = delta > 0 ? "Rising" : (delta < 0 ? "Declining" : "Steady");
-        if (avgRaw < 65 || lowest < 60) {
+        if (avg < 65 || lowest < 60) {
           pill.className = "status-pill bad";
           pill.textContent = `Keep Building Foundation (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare against your NBME report's low-pass range first`;
         } else if (delta < 0) {
           pill.className = "status-pill warn";
           pill.textContent = `Declining Partial Trend (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Enter a 3rd NBME & compare to your NBME report`;
-        } else if (avgRaw >= 68 && lowest >= 62 && hasFree120 && f120 >= 70) {
+        } else if (avg >= 68 && lowest >= 62 && hasFree120 && f120 >= 70) {
           pill.className = "status-pill warn";
           pill.textContent = `Partial ${dirText} Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Enter a 3rd NBME for a full 3-form trend`;
         } else {
           pill.className = "status-pill warn";
           pill.textContent = `Mixed Partial Summary (2 of 3 NBMEs: ${avgDisp}% Avg • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare to your NBME low-pass range`;
         }
-      } else if (avgRaw >= 68 && lowest >= 62 && delta >= 0 && !anyDrop) {
+      } else if (avg >= 68 && lowest >= 62 && delta >= 0 && !anyDrop) {
         const dirText = delta > 0 ? "Rising" : "Steady";
         if (hasFree120 && f120 >= 70) {
           pill.className = "status-pill ok";
@@ -500,20 +507,69 @@
           pill.className = "status-pill warn";
           pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}% • ${f120Disp}% Free 120) — Compare to your NBME low-pass range & confirm with timed Free 120`;
         }
-      } else if (delta < 0 && avgRaw >= 65 && lowest >= 60) {
+      } else if (delta < 0 && avg >= 65 && lowest >= 60) {
         const f120Part = hasFree120 ? ` • ${f120Disp}% Free 120` : "";
         pill.className = "status-pill warn";
         pill.textContent = `Declining Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%${f120Part}) — Latest score is below your first; review weak systems & compare to your NBME report`;
-      } else if (avgRaw >= 65 && lowest >= 60) {
+      } else if (avg >= 65 && lowest >= 60) {
         pill.className = "status-pill warn";
         pill.textContent = `Mixed Practice Trend (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare to your NBME low-pass range & confirm with timed Free 120`;
       } else {
         pill.className = "status-pill bad";
         pill.textContent = `Keep Building Foundation (${avgDisp}% Avg EPC • ${lowDisp}% Low • ${firstDisp}%→${latestDisp}%) — Compare against your NBME report's low-pass range first`;
       }
+    }
 
+    function updateSchedule() {
+      const qRem = +qbankRem.value;
+      const wHrs = +weeklyHrs.value;
+
+      document.getElementById("qbankRemVal").textContent = qRem.toLocaleString() + " Qs";
+      document.getElementById("weeklyHrsVal").textContent = wHrs + " hrs/wk";
+
+      if (pathway.value === "us") {
+        document.getElementById("portalTxt").textContent = "MyUSMLE Portal (NBME)";
+        document.getElementById("feeTxt").textContent = "$695 Step 1 fee";
+      } else {
+        document.getElementById("portalTxt").textContent = "FSMB USMLE Portal (IMG)";
+        document.getElementById("feeTxt").textContent = "$695 + $210 region fee";
+      }
+
+      document.getElementById("discBox").style.display = discToggle.checked ? "block" : "none";
+
+      const dt = parseExamDate(examDate);
       const totalMid = SYSTEMS.reduce((a, s) => a + s.mid, 0);
       const tbody = document.getElementById("systemTable");
+
+      if (!dt) {
+        document.getElementById("dailyQs").textContent = "--";
+        document.getElementById("dailyBlocks").textContent = "Enter your exam date";
+        document.getElementById("daysLeft").textContent = "--";
+        document.getElementById("weeksLeft").textContent = "Enter your exam date";
+        tbody.innerHTML = SYSTEMS.map(s => `<tr>
+          <td><strong>${s.name}</strong></td>
+          <td>${s.band}</td>
+          <td><span class="tier">${s.tier}</span></td>
+          <td><strong>--</strong></td>
+          <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(s.mid / 14 * 100)}%"></div></div></td>
+        </tr>`).join("");
+        return;
+      }
+
+      const now = new Date();
+      const days = Math.max(1, Math.ceil((dt - now) / 86400000));
+      const weeks = Math.max(1, +(days / 7).toFixed(1));
+      const studyDays = Math.max(1, Math.round(weeks * 6)); // 6 study days/wk
+
+      const dailyQs = Math.ceil(qRem / studyDays);
+      const dailyBlocks = +(dailyQs / 40).toFixed(1);
+      const totalDedicatedHrs = Math.round(weeks * wHrs);
+
+      document.getElementById("dailyQs").textContent = dailyQs + " Qs";
+      document.getElementById("dailyBlocks").textContent = dailyBlocks + " × 40-Q blocks/day";
+      document.getElementById("daysLeft").textContent = days;
+      document.getElementById("weeksLeft").textContent = weeks + " wks (" + totalDedicatedHrs + "h)";
+
       tbody.innerHTML = SYSTEMS.map(s => {
         const hrs = Math.round(totalDedicatedHrs * (s.mid / totalMid));
         return `<tr>
@@ -524,8 +580,11 @@
           <td><div class="bar-bg"><div class="bar-fill" style="width:${Math.round(s.mid / 14 * 100)}%"></div></div></td>
         </tr>`;
       }).join("");
+    }
 
-      document.getElementById("discBox").style.display = discToggle.checked ? "block" : "none";
+    function update() {
+      updateScoreSummary();
+      updateSchedule();
     }
 
     [examDate, pathway, qbankRem, weeklyHrs, nbme1, nbme2, nbme3, free120, discToggle].forEach(el => {
