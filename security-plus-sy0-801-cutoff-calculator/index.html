@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>CompTIA Security+ SY0-701 vs. SY0-801 Cutoff &amp; Study Pace Calculator (2027)</title>
   <meta name="description" content="Free offline calculator to decide whether to take CompTIA Security+ SY0-701 before its June 11, 2027 English retirement or start fresh on SY0-801 with a 6-week retake buffer.">
+  <link rel="canonical" href="https://ndabney562.github.io/security-plus-sy0-801-cutoff-calculator/">
   <meta property="og:title" content="Security+ SY0-701 vs. SY0-801 Cutoff Calculator (2027)">
   <meta property="og:description" content="Calculate your safest Security+ exam version before the June 11, 2027 SY0-701 retirement cutoff.">
   <meta property="og:type" content="website">
@@ -44,6 +45,7 @@
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 14px; }
     th, td { padding: 8px 10px; border-bottom: 1px solid var(--border); text-align: left; }
     th { color: #94a3b8; font-weight: 600; }
+    .footnote { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
     footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
   </style>
 </head>
@@ -95,47 +97,86 @@
         <thead><tr><th>Domain</th><th>SY0-701</th><th>SY0-801</th><th>Delta</th></tr></thead>
         <tbody>
           <tr><td>1.0 General Security Concepts</td><td>12%</td><td>16%</td><td>+4%</td></tr>
-          <tr><td>2.0 Threats, Vulnerabilities &amp; Attacks (+AI Risk)</td><td>22%</td><td>24%</td><td>+2%</td></tr>
+          <tr><td>2.0 Threats, Vulnerabilities &amp; Attacks* (+AI Risk)</td><td>22%</td><td>24%</td><td>+2%</td></tr>
           <tr><td>3.0 Security Architecture</td><td>18%</td><td>19%</td><td>+1%</td></tr>
           <tr><td>4.0 Security Operations</td><td>28%</td><td>27%</td><td>-1%</td></tr>
           <tr><td>5.0 Security Program Management &amp; Oversight</td><td>20%</td><td>14%</td><td>-6%</td></tr>
         </tbody>
       </table>
+      <p class="footnote">*In SY0-701 (V7), Domain 2.0 was titled "Threats, Vulnerabilities, and Mitigations" before SY0-801 (V8) renamed it "Threats, Vulnerabilities, and Attacks".</p>
     </div>
 
     <footer>Built for 2027 CompTIA Security+ candidates. Both SY0-701 and SY0-801 award the exact same Security+ certification.</footer>
   </div>
 
   <script>
-    function calc() {
+    function parseNum(raw, fallback) {
+      if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
+      const n = Number(raw);
+      return Number.isFinite(n) ? n : fallback;
+    }
+
+    function calc(nowOverride) {
       const lang = document.getElementById('lang').value;
-      const progress = Math.max(0, Math.min(100, Number(document.getElementById('progress').value) || 0));
-      const hours = Math.max(1, Number(document.getElementById('hours').value) || 10);
-      const targetStr = document.getElementById('target').value;
-      const isoDay = (x) => `${x.getFullYear()}-${String(x.getMonth() + 1).padStart(2, '0')}-${String(x.getDate()).padStart(2, '0')}`;
-      const cutoff = lang === 'en' ? new Date('2027-06-11T00:00:00') : new Date('2027-08-13T00:00:00');
+      const progress = Math.max(0, Math.min(100, parseNum(document.getElementById('progress').value, 0)));
+      const hours = Math.max(1, parseNum(document.getElementById('hours').value, 10));
+      const targetStr = String(document.getElementById('target').value || '').trim();
+      const now = (nowOverride instanceof Date || typeof nowOverride === 'string') ? new Date(nowOverride) : new Date();
+      const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const cutoff = lang === 'en' ? new Date('2027-06-11T00:00:00Z') : new Date('2027-08-13T00:00:00Z');
       const safeCutoff = new Date(cutoff.getTime() - (42 * 86400000)); // 6-week retake buffer
-      const target = targetStr ? new Date(targetStr + 'T00:00:00') : new Date('2027-04-15T00:00:00');
       const remainingHrs = Math.round(90 * (1 - progress / 100));
       const weeksNeeded = Math.ceil(remainingHrs / hours);
+      const freshWeeks = Math.ceil(90 / hours);
+      const finishDate = new Date(today.getTime() + (weeksNeeded * 7 * 86400000));
 
       const box = document.getElementById('result');
       const v = document.getElementById('verdict');
       const d = document.getElementById('detail');
       box.style.display = 'block';
 
-      if (lang === 'intl' && target <= safeCutoff) {
-        box.className = 'card result';
-        v.textContent = 'Recommendation: Take SY0-701 (Translated Track)';
-        d.textContent = `SY0-801 launched in English only, while translated SY0-701 exams remain open until Aug 13, 2027. At ${hours} hrs/week you need ~${weeksNeeded} weeks to finish.`;
-      } else if (progress >= 30 && target <= safeCutoff) {
-        box.className = 'card result';
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(targetStr)) {
+        box.className = 'card result warn';
+        v.textContent = 'Enter a Target Exam Date';
+        d.textContent = 'Select a target exam date to compare SY0-701 vs. SY0-801 against the 6-week retake buffer.';
+        return;
+      }
+      const target = new Date(targetStr + 'T00:00:00Z');
+      if (Number.isNaN(target.getTime())) {
+        box.className = 'card result warn';
+        v.textContent = 'Enter a Target Exam Date';
+        d.textContent = 'Select a valid target exam date to compare SY0-701 vs. SY0-801 against the 6-week retake buffer.';
+        return;
+      }
+
+      if (target < today) {
+        box.className = 'card result warn';
+        v.textContent = 'Target Date Is in the Past';
+        d.textContent = `Your target date (${target.toISOString().slice(0,10)}) is before today (${today.toISOString().slice(0,10)}). Enter an upcoming exam date to compare SY0-701 vs. SY0-801.`;
+      } else if (lang === 'intl') {
+        if (target <= safeCutoff && finishDate <= safeCutoff) {
+          const paceNote = finishDate > target
+            ? ` Note: at ${hours} hrs/week you finish around ${finishDate.toISOString().slice(0,10)}, which is after your target date (${target.toISOString().slice(0,10)}) — add weekly hours or push your date slightly.`
+            : '';
+          box.className = finishDate > target ? 'card result warn' : 'card result';
+          v.textContent = 'Recommendation: Take SY0-701 (Translated Track)';
+          d.textContent = `SY0-801 launched in English only, while translated SY0-701 exams remain open until Aug 13, 2027. At ${hours} hrs/week you need ~${weeksNeeded} weeks to finish before the safe cutoff (${safeCutoff.toISOString().slice(0,10)}).${paceNote}`;
+        } else {
+          box.className = 'card result warn';
+          v.textContent = 'Warning: Pace/Date Misses Translated SY0-701 Buffer';
+          d.textContent = `At ${hours} hrs/week (~${weeksNeeded} weeks, finishing ~${finishDate.toISOString().slice(0,10)}) or with target ${target.toISOString().slice(0,10)}, you miss the translated SY0-701 6-week retake buffer (${safeCutoff.toISOString().slice(0,10)} before Aug 13, 2027). Because SY0-801 launched in English only, increase weekly hours to finish SY0-701 in time or plan for the English SY0-801 exam (~${freshWeeks} weeks for 90h).`;
+        }
+      } else if (progress >= 30 && target <= safeCutoff && finishDate <= safeCutoff) {
+        const paceNote = finishDate > target
+          ? ` Note: at ${hours} hrs/week you finish around ${finishDate.toISOString().slice(0,10)}, after your target date (${target.toISOString().slice(0,10)}) — increase weekly hours or shift your date within the safe cutoff.`
+          : '';
+        box.className = finishDate > target ? 'card result warn' : 'card result';
         v.textContent = 'Recommendation: Finish SY0-701 Before Cutoff';
-        d.textContent = `You already have ${progress}% done and your target date clears the 6-week retake buffer before ${isoDay(cutoff)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).`;
+        d.textContent = `You already have ${progress}% done and your pace finishes before the 6-week retake buffer (${safeCutoff.toISOString().slice(0,10)}) ahead of ${cutoff.toISOString().slice(0,10)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).${paceNote}`;
       } else {
         box.className = 'card result warn';
         v.textContent = 'Recommendation: Start Fresh on SY0-801 (V8)';
-        d.textContent = `With ${progress}% completed and a target date of ${isoDay(target)}, starting on SY0-801 avoids the ${isoDay(cutoff)} retirement clock, cuts acronyms from 334 to 106, and covers the new AI Security Risk objective (~${weeksNeeded} weeks at ${hours} hrs/week).`;
+        d.textContent = `With ${progress}% SY0-701 progress, ${hours} hrs/week, and a target date of ${target.toISOString().slice(0,10)}, starting fresh on SY0-801 (~${freshWeeks} weeks for 90h at ${hours} hrs/week) avoids the ${cutoff.toISOString().slice(0,10)} retirement clock, adds the new AI Security Risk objective, and updates Security+ for modern cloud and SecOps environments.`;
       }
     }
   </script>

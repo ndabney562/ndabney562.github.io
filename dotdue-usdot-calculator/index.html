@@ -277,6 +277,49 @@
       if (wd === 0) return new Date(d.getTime() + 1 * 86400000);
       return d;
     }
+    function observedFixedHoliday(y, m, d) {
+      const dt = utcDate(y, m, d);
+      const wd = dt.getUTCDay();
+      if (wd === 6) return new Date(dt.getTime() - 86400000);
+      if (wd === 0) return new Date(dt.getTime() + 86400000);
+      return dt;
+    }
+    function nthWeekday(y, m, weekday, n) {
+      const first = utcDate(y, m, 1);
+      const offset = (weekday - first.getUTCDay() + 7) % 7;
+      return utcDate(y, m, 1 + offset + (n - 1) * 7);
+    }
+    function lastWeekday(y, m, weekday) {
+      const last = lastDay(y, m);
+      const offset = (last.getUTCDay() - weekday + 7) % 7;
+      return utcDate(y, m, last.getUTCDate() - offset);
+    }
+    function isFederalHoliday(d) {
+      const y = d.getUTCFullYear();
+      const key = yyyymmdd(d);
+      const holidays = [
+        observedFixedHoliday(y, 1, 1),
+        observedFixedHoliday(y + 1, 1, 1),
+        nthWeekday(y, 1, 1, 3),
+        nthWeekday(y, 2, 1, 3),
+        lastWeekday(y, 5, 1),
+        observedFixedHoliday(y, 6, 19),
+        observedFixedHoliday(y, 7, 4),
+        nthWeekday(y, 9, 1, 1),
+        nthWeekday(y, 10, 1, 2),
+        observedFixedHoliday(y, 11, 11),
+        nthWeekday(y, 11, 4, 4),
+        observedFixedHoliday(y, 12, 25)
+      ];
+      return holidays.some(h => yyyymmdd(h) === key);
+    }
+    function rollFederalBusinessDay(d) {
+      let cur = new Date(d.getTime());
+      while (cur.getUTCDay() === 0 || cur.getUTCDay() === 6 || isFederalHoliday(cur)) {
+        cur = new Date(cur.getTime() + 86400000);
+      }
+      return cur;
+    }
     function daysBetween(a, b) { return Math.round((b.getTime() - a.getTime()) / 86400000); }
     function fmtDate(d) {
       return d.toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", year: "numeric", month: "short", day: "numeric" });
@@ -292,8 +335,8 @@
 
     let currentDeadlines = [];
 
-    function computeDeadlines() {
-      const now = new Date();
+    function computeDeadlines(nowOverride) {
+      const now = (nowOverride instanceof Date || typeof nowOverride === "string") ? new Date(nowOverride) : new Date();
       const today = utcDate(now.getUTCFullYear(), now.getUTCMonth() + 1, now.getUTCDate());
       const refYear = today.getUTCFullYear();
       const digits = (document.getElementById("usdot").value || "").replace(/\D/g, "");
@@ -312,10 +355,10 @@
           id: `mcs150-${cy}-${filingMonth}`,
           title: `Form MCS-150 Biennial Update (${cy})`,
           due,
-          summary: `USDOT ending in ${prev}${last}: file by the last day of ${MONTHS[filingMonth - 1]} every ${requiresOdd ? "odd-numbered" : "even-numbered"} year (49 CFR 390.19).`,
-          penalty: "USDOT deactivation and civil penalties up to $1,584/day ($15,846 cap, 49 CFR Part 386 App. B).",
-          label: "FMCSA Form MCS-150 Schedule",
-          url: "https://www.fmcsa.dot.gov/registration/ask-fmcsa"
+          summary: `USDOT ending in ${prev}${last}: statutory schedule is the last day of ${MONTHS[filingMonth - 1]} every ${requiresOdd ? "odd-numbered" : "even-numbered"} year (49 CFR 390.19). Note: FMCSA temporarily suspended biennial update enforcement on Sep 10, 2026 during the Motus transition — verify current status before filing.`,
+          penalty: "Statutory penalty (enforcement temporarily suspended during FMCSA Motus rollout as of Sep 10, 2026): USDOT deactivation and civil penalties up to $1,584/day ($15,846 cap, 49 CFR Part 386 App. B).",
+          label: "FMCSA Motus Biennial Update Suspension Notice",
+          url: "https://www.fmcsa.dot.gov/registration/temporary-suspension-biennial-update-requirement"
         });
       }
 
@@ -334,14 +377,14 @@
 
       const firstUse = Number(document.getElementById("firstUseMonth").value);
       const dueMonth = firstUse === 12 ? 1 : firstUse + 1;
-      let f2290Year = refYear;
-      let f2290Due = rollWeekend(lastDay(f2290Year, dueMonth));
-      if (f2290Due < today) { f2290Year += 1; f2290Due = rollWeekend(lastDay(f2290Year, dueMonth)); }
+      let f2290Year = refYear - 1;
+      let f2290Due = rollFederalBusinessDay(lastDay(f2290Year, dueMonth));
+      while (f2290Due < today) { f2290Year += 1; f2290Due = rollFederalBusinessDay(lastDay(f2290Year, dueMonth)); }
       list.push({
         id: `form2290-${f2290Year}-${dueMonth}`,
         title: "IRS Form 2290 (HVUT)",
         due: f2290Due,
-        summary: `Vehicles 55,000+ lbs first used in ${MONTHS[firstUse - 1]}: due last day of ${MONTHS[dueMonth - 1]} (weekend-adjusted).`,
+        summary: `Vehicles 55,000+ lbs first used in ${MONTHS[firstUse - 1]}: due last day of ${MONTHS[dueMonth - 1]} (weekend and federal holiday adjusted).`,
         penalty: "4.5%/mo failure-to-file penalty + blocked IRP tag renewal without stamped Schedule 1.",
         label: "IRS Form 2290 Due Dates",
         url: "https://www.irs.gov/businesses/small-businesses-self-employed/when-form-2290-taxes-are-due"
@@ -375,15 +418,18 @@
       const lastInspVal = document.getElementById("lastInsp").value;
       if (lastInspVal) {
         const [y, m, d] = lastInspVal.split("-").map(Number);
-        list.push({
-          id: "dot-inspection",
-          title: "Annual DOT Periodic Inspection",
-          due: utcDate(y + 1, m, d),
-          summary: "Commercial motor vehicles must pass a periodic inspection at least once every 12 months (49 CFR 396.17).",
-          penalty: "Roadside out-of-service order and CSA Vehicle Maintenance points.",
-          label: "49 CFR 396.17 (eCFR)",
-          url: "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-396/section-396.17"
-        });
+        if (Number.isFinite(y) && Number.isFinite(m) && Number.isFinite(d)) {
+          const clampedDay = Math.min(d, lastDay(y + 1, m).getUTCDate());
+          list.push({
+            id: "dot-inspection",
+            title: "Annual DOT Periodic Inspection",
+            due: utcDate(y + 1, m, clampedDay),
+            summary: "Commercial motor vehicles must pass a periodic inspection at least once every 12 months (49 CFR 396.17).",
+            penalty: "Roadside out-of-service order and CSA Vehicle Maintenance points.",
+            label: "49 CFR 396.17 (eCFR)",
+            url: "https://www.ecfr.gov/current/title-49/subtitle-B/chapter-III/subchapter-B/part-396/section-396.17"
+          });
+        }
       }
 
       const medVal = document.getElementById("medExp").value;

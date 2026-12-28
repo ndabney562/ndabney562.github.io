@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CPA Exam 2027 Evolution Study Pace Calculator</title>
-<meta name="description" content="Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the CPA Evolution blueprint.">
+<meta name="description" content="Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the 2027 CPA Evolution blueprints.">
 <link rel="canonical" href="https://ndabney562.github.io/cpa-2027-study-calculator/">
 <style>
   :root { --accent: #0d9488; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
@@ -25,6 +25,7 @@
   .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
   .bar-track { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
   .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
+  .note { font-size: 0.84rem; color: var(--muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155; }
   .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin-top: 10px; }
   .cta:hover { opacity: 0.92; }
   .foot { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
@@ -34,7 +35,7 @@
 <div class="wrap">
   <div class="card">
     <h1>CPA Exam 2027 Evolution Study Pace Calculator</h1>
-    <p class="sub">Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the CPA Evolution blueprint.</p>
+    <p class="sub">Calculate your weekly study schedule across FAR, AUD, REG, and your chosen Discipline (BAR, ISC, or TCP) under the AICPA CPA Exam Blueprints effective Jan 1, 2027.</p>
     <div class="grid">
       <div><label for="hours">Total Target Study Hours</label><input id="hours" type="number" min="40" max="1200" value="400"></div>
       <div><label for="weeks">Weeks Until Exam</label><input id="weeks" type="number" min="2" max="52" value="20"></div>
@@ -47,8 +48,9 @@
     </div>
   </div>
   <div class="card">
-    <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Weekly Section Split</h2>
+    <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Study-Hour Split (Not AICPA Exam Weights)</h2>
     <div id="breakdown"></div>
+    <p class="note">Recommended study-hour allocation aligned to the AICPA CPA Exam Blueprints effective Jan 1, 2027 (3 Core sections: FAR, AUD, REG + 1 Discipline: BAR, ISC, or TCP). These percentages reflect suggested study time—not AICPA exam weights; each section is scored separately with a 75 passing score.</p>
   </div>
   <div class="card">
     <a class="cta" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Get the Complete 2027 Exam Command Centers on Gumroad &rarr;</a>
@@ -57,15 +59,22 @@
 </div>
 <script>
   const SECTIONS = [["FAR (Financial Accounting & Reporting)", 0.32], ["AUD (Auditing & Attestation)", 0.24], ["REG (Taxation & Regulation)", 0.24], ["Discipline Section (BAR / ISC / TCP)", 0.2]];
+  function parseNum(raw, fallback) {
+    if (raw === null || raw === undefined || String(raw).trim() === '') return fallback;
+    const n = Number(raw);
+    return Number.isFinite(n) ? n : fallback;
+  }
   function update() {
-    const hours = Math.max(40, Number(document.getElementById('hours').value) || 400);
-    const weeks = Math.max(2, Number(document.getElementById('weeks').value) || 20);
-    const days = Math.min(7, Math.max(1, Number(document.getElementById('days').value) || 6));
+    const hours = Math.max(40, parseNum(document.getElementById('hours').value, 400));
+    const weeks = Math.max(2, parseNum(document.getElementById('weeks').value, 20));
+    const days = Math.min(7, Math.max(1, parseNum(document.getElementById('days').value, 6)));
     const perWeek = hours / weeks;
     const perDay = perWeek / days;
     document.getElementById('wkHrs').textContent = perWeek.toFixed(1) + 'h';
     document.getElementById('dayHrs').textContent = perDay.toFixed(1) + 'h';
-    document.getElementById('pace').textContent = perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk');
+    document.getElementById('pace').textContent = perDay > 24
+      ? 'Impossible (>24h/day)'
+      : (perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk'));
     const el = document.getElementById('breakdown');
     el.innerHTML = SECTIONS.map(([name, w]) => {
       const sHrs = (perWeek * w).toFixed(1);

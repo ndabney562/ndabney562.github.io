@@ -150,7 +150,7 @@
       "name": "Don't Miss the Mandatory 72-Hour NCBE Gate",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "NCBE enforces a strict 72-hour pre-exam deadline to sign your Candidate Agreement and install/verify the NCBE Secure Testing Browser on your laptop. Missing either step before Tuesday morning can result in denied admission."
+        "text": "NCBE enforces a strict 72-hour pre-exam deadline to complete all four mandatory steps: (1) sign the Candidate Agreement, (2) pay the $149 technology fee, (3) install the NCBE Secure Testing Browser on your exam laptop (Windows 11 or macOS 15 Sequoia+, Wi-Fi 5 / 5 GHz), and (4) complete the interactive exam tutorial and system compatibility check."
       }
     }
   ]
@@ -257,6 +257,7 @@
 
       <div class="card">
         <div id="statusPill" class="status-pill ok">On Track</div>
+        <div id="cohortWarning" class="note-box" style="display:none;margin:0 0 14px;"></div>
 
         <div class="kpis">
           <div class="kpi">
@@ -323,11 +324,12 @@
           </tbody>
         </table>
 
-        <h2>4. Foundational Concepts &amp; Lawyering Skills Hour Split (2026–Feb 2028)</h2>
+        <h2>4. Recommended Study-Hour Split — 8 Foundational Concepts &amp; Skills (2026–Feb 2028)</h2>
+        <p style="font-size:12.5px;color:var(--muted);margin:-8px 0 10px;">Recommended study-hour allocation (NCBE tests the 8 Foundational Concepts in approximately equal numbers on standalone MCQs).</p>
         <table>
           <thead>
             <tr>
-              <th>Foundational Concept (Starred Black-Letter Rules First)</th>
+              <th>Foundational Concept / Skills (Starred Black-Letter Rules First)</th>
               <th>Target Hrs</th>
               <th>Allocation</th>
             </tr>
@@ -358,7 +360,7 @@
       </div>
       <div class="card">
         <h3>Don't Miss the Mandatory 72-Hour NCBE Gate</h3>
-        <p>NCBE enforces a strict 72-hour pre-exam deadline to sign your Candidate Agreement and install/verify the NCBE Secure Testing Browser on your laptop. Missing either step before Tuesday morning can result in denied admission.</p>
+        <p>NCBE enforces a strict 72-hour pre-exam deadline to complete all four mandatory steps: (1) sign the Candidate Agreement, (2) pay the $149 technology fee, (3) install the NCBE Secure Testing Browser on your exam laptop (Windows 11 or macOS 15 Sequoia+, Wi-Fi 5 / 5 GHz), and (4) complete the interactive exam tutorial and system compatibility check.</p>
       </div>
     </div>
 
@@ -387,6 +389,12 @@
       f28: "NextGen begins Feb 2028 (Legacy UBE in 2027)",
       j28: "NextGen begins July 2028 (Legacy UBE in 2027)"
     };
+    const COHORT_LAUNCH = {
+      j26: "2026-07-28",
+      j27: "2027-07-27",
+      f28: "2028-02-22",
+      j28: "2028-07-25"
+    };
 
     const jurisdiction = document.getElementById("jurisdiction");
     const examWindow = document.getElementById("examWindow");
@@ -399,15 +407,18 @@
     const ptPct = document.getElementById("ptPct");
     const legacyToggle = document.getElementById("legacyToggle");
 
-    function update() {
+    function update(nowOverride) {
       const isCustom = examWindow.value === "custom";
       customDateWrap.style.display = isCustom ? "block" : "none";
-      const examDateStr = isCustom ? customDate.value : examWindow.value;
+      const examDateStr = isCustom ? String(customDate.value || "").trim() : examWindow.value;
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(examDateStr)) return;
       const examDate = new Date(examDateStr + "T08:00:00");
-      if (isNaN(examDate)) return; // date field cleared: keep the last result
-      const now = new Date();
+      if (Number.isNaN(examDate.getTime())) return; // date field cleared/invalid: keep the last result
+      const now = (nowOverride instanceof Date || typeof nowOverride === "string") ? new Date(nowOverride) : new Date();
       const msPerDay = 86400000;
-      const days = Math.max(1, Math.ceil((examDate - now) / msPerDay));
+      const rawDays = Math.ceil((examDate - now) / msPerDay);
+      const isPast = Number.isNaN(rawDays) || rawDays <= 0;
+      const days = Math.max(1, Number.isNaN(rawDays) ? 1 : rawDays);
       const weeks = Math.max(1, +(days / 7).toFixed(1));
 
       const tHrs = +targetHours.value;
@@ -427,9 +438,9 @@
       const cutoff = new Date(examDate.getTime() - 3 * msPerDay);
       const cutoffFmt = cutoff.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
 
-      document.getElementById("weeksLeft").textContent = weeks;
-      document.getElementById("daysLeft").textContent = days + " days remaining";
-      document.getElementById("reqPace").textContent = reqWeekly;
+      document.getElementById("weeksLeft").textContent = isPast ? "0" : weeks;
+      document.getElementById("daysLeft").textContent = isPast ? "Past exam date" : (days + " days remaining");
+      document.getElementById("reqPace").textContent = isPast ? "—" : reqWeekly;
       document.getElementById("weightedPct").textContent = weighted + "%";
       document.getElementById("cutoffDate").textContent = cutoffFmt;
       document.getElementById("cohortStatus").textContent = COHORT_INFO[jurisdiction.value];
@@ -439,8 +450,25 @@
       else if (weighted >= 64) scoreBand.textContent = "Borderline — push MCQ/PT to 70%+";
       else scoreBand.textContent = "Below target — drill Starred rules";
 
+      const launchStr = COHORT_LAUNCH[jurisdiction.value] || "2026-07-28";
+      const isCohortMismatch = Boolean(examDateStr) && examDateStr < launchStr;
+      const warnBox = document.getElementById("cohortWarning");
+      if (isCohortMismatch) {
+        warnBox.style.display = "block";
+        warnBox.textContent = "Legacy UBE Warning: Your selected jurisdiction administers the Legacy UBE on this date—not the NextGen UBE.";
+      } else {
+        warnBox.style.display = "none";
+        warnBox.textContent = "";
+      }
+
       const pill = document.getElementById("statusPill");
-      if (wHrs >= reqWeekly && weighted >= 70) {
+      if (isPast) {
+        pill.className = "status-pill bad";
+        pill.textContent = "Past Exam Date — Selected exam date is in the past; choose an upcoming sitting";
+      } else if (isCohortMismatch) {
+        pill.className = "status-pill warn";
+        pill.textContent = "Cohort Mismatch — Your selected jurisdiction administers the Legacy UBE on this date (not NextGen UBE)";
+      } else if (wHrs >= reqWeekly && weighted >= 70) {
         pill.className = "status-pill ok";
         pill.textContent = `On Track — ${wHrs} hrs/wk pace + ${weighted}% weighted composite (≥70% benchmark)`;
       } else if (wHrs >= reqWeekly * 0.85 && weighted >= 64) {
