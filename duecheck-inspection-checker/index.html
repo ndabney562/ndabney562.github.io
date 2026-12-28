@@ -290,21 +290,33 @@
     <div class="card">
       <h2>2. Registration or Current Certificate</h2>
       <div id="regWrap">
-        <label for="regDate">First Registration Date</label>
+        <label for="regDate">Vehicle First Registration Date</label>
         <input id="regDate" type="date" value="2024-03-15">
-        <div class="hint" id="regHint">Used for first-inspection rules and age-based intervals (e.g. Spain age 10). Clear if entering only a printed certificate expiry.</div>
+        <div class="hint" id="regHint">Original first-registration date of the vehicle (used for first-test exemptions and age-based intervals). Clear if entering only a printed certificate expiry.</div>
+      </div>
+
+      <div id="ownerRegWrap" class="hidden">
+        <label for="ownerRegDate" id="ownerRegLabel">Your State Registration Date (for newly registered vehicle)</label>
+        <input id="ownerRegDate" type="date">
+        <div class="hint" id="ownerRegHint">Date you registered this vehicle in-state (used for the initial inspection deadline if not yet inspected).</div>
       </div>
 
       <div id="lastTestWrap">
         <label for="lastTest">Last Passed Test Date (optional)</label>
         <input id="lastTest" type="date">
-        <div class="hint" id="lastTestHint">Leave blank ONLY if the vehicle has never been inspected yet. For GB, Spain, and Japan renewals, enter Printed Certificate Expiry below for the exact kept date.</div>
+        <div class="hint" id="lastTestHint">Leave blank ONLY if the vehicle has never been inspected yet. For GB, Spain, and Japan renewals, enter Printed Certificate Expiry below for the exact kept date and early window.</div>
       </div>
 
       <div id="expiryWrap">
         <label for="recordedExpiry" id="expiryLabel">Printed Certificate / Sticker Expiry (optional)</label>
         <input id="recordedExpiry" type="date">
-        <div class="hint" id="expiryHint">Overrides estimates when you know the exact expiry printed on your certificate, sticker, or renewal notice.</div>
+        <div class="hint" id="expiryHint">Overrides estimates when you know the exact expiry printed on your certificate or sticker.</div>
+      </div>
+
+      <div id="regExpiryWrap" class="hidden">
+        <label for="regExpiryDate">Current Registration Renewal / Expiry Date (required)</label>
+        <input id="regExpiryDate" type="date">
+        <div class="hint">In renewal-linked programs (NC, CA, DE), your inspection deadline is anchored strictly to your DMV registration expiry date.</div>
       </div>
     </div>
   </div>
@@ -448,8 +460,8 @@ function fmtDate(dt) {
 }
 
 function evaluateInspection(params) {
-  const { region, vehicle, reg, last, rec, today, odometer, confirmRequired } = params;
-  let kind = "", due = null, windowOpen = null, basis = "", cycle = "", note = "", citeLabel = "", citeUrl = "", state = "ok";
+  const { region, vehicle, reg, ownerReg, last, rec, regExpiry, today, odometer, confirmRequired } = params;
+  let kind = "", due = null, windowOpen = null, windowText = null, basis = "", cycle = "", note = "", citeLabel = "", citeUrl = "", state = "ok";
 
   if (region === "GB" || region === "NI") {
     const isGB = region === "GB";
@@ -469,10 +481,11 @@ function evaluateInspection(params) {
       if (isGB) windowOpen = addDays(addMonths(due, -1), 1);
     } else if (last) {
       due = addDays(addYears(last, 1), -1);
-      basis = isGB ? "Conservative estimate (12 months from last pass)" : "12 months from last pass";
+      basis = isGB ? "Conservative earliest expiry (12 months from last pass)" : "12 months from last pass";
       if (isGB) {
-        windowOpen = addDays(addMonths(due, -1), 1);
-        note += " Caution: if your last MOT was passed within the early keep-date window, enter your Printed Certificate Expiry above so your kept date and next early window are exact.";
+        windowOpen = null;
+        windowText = "Enter Printed Certificate Expiry for exact keep-date window";
+        note += " Caution: if your last MOT was passed inside the early keep-date window, your real expiry may be later—enter Printed Certificate Expiry above before booking an early renewal.";
       }
     } else if (!reg) {
       state = "input";
@@ -579,9 +592,10 @@ function evaluateInspection(params) {
         const tenth = reg ? addYears(reg, 10) : null;
         const yearly = isCar && tenth && last >= addDays(tenth, -30);
         due = addYears(last, yearly ? 1 : 2);
-        basis = yearly ? "Conservative estimate: 1 year from last test (age 10+ rule)" : "Conservative estimate: 2 years from last test";
-        if (!reg || due > addYears(reg, 4)) windowOpen = addDays(due, -30);
-        note += " Caution: if your last ITV was passed within the 30-day keep-date window, enter the Printed ITV Expiry above for your exact kept date.";
+        basis = yearly ? "Conservative earliest expiry: 1 year from last test (age 10+ rule)" : "Conservative earliest expiry: 2 years from last test";
+        windowOpen = null;
+        windowText = "Enter Printed ITV Expiry for exact 30-day keep-date window";
+        note += " Caution: if your last ITV was passed within the 30-day keep-date window, your real expiry may be later—enter Printed ITV Expiry above before booking an early renewal.";
       }
     } else if (!reg) {
       state = "input";
@@ -605,9 +619,10 @@ function evaluateInspection(params) {
       windowOpen = addMonths(due, -2);
     } else if (last) {
       due = addDays(addYears(last, 2), -1);
-      basis = "Conservative estimate (2 years from last shaken)";
-      windowOpen = addMonths(due, -2);
-      note += " Caution: if your last shaken was done inside the 2-month early window, enter your Printed Certificate Expiry above so your kept date and next early window are exact.";
+      basis = "Conservative earliest expiry (2 years from last shaken)";
+      windowOpen = null;
+      windowText = "Enter Printed Shaken Expiry for exact 2-month keep-date window";
+      note += " Caution: if your last shaken was done inside the 2-month early window, your real expiry may be later—enter Printed Shaken Expiry above before booking an early renewal.";
     } else if (!reg) {
       state = "input";
       basis = "Enter First Registration Date or Printed Shaken Expiry";
@@ -635,11 +650,11 @@ function evaluateInspection(params) {
       state = "exempt";
       basis = "Check the exemption confirmation box above to calculate a due date";
     } else if (st.renewalLinked) {
-      if (!rec) {
+      if (!regExpiry) {
         state = "input";
-        basis = "Enter your current Registration Renewal / Expiry Date above (anchored to registration, not last test date)";
+        basis = "Enter your current Registration Renewal / Expiry Date above (anchored to registration, not certificate or last test date)";
       } else {
-        due = norm(rec);
+        due = norm(regExpiry);
         basis = "Registration renewal expiry";
         if (region === "US-NC") windowOpen = addDays(due, -90);
       }
@@ -658,25 +673,25 @@ function evaluateInspection(params) {
         basis = "24,000-mile new-car exemption reached — enter Sticker Expiry or Last Passed Test Date (or inspect immediately if never inspected)";
       } else if (!reg) {
         state = "input";
-        basis = "Enter First Registration Date (or Sticker Expiry)";
+        basis = "Enter Vehicle First Registration Date (or Sticker Expiry)";
       } else {
         due = norm(addMonths(reg, 24));
         basis = "First test after 24-month / 24,000-mile exemption (never tested)";
         if (due < today) note += " Already inspected? Enter your Sticker Expiry or Last Passed Test Date above.";
       }
     } else if (st.initialDays !== null) {
-      if (!reg) {
+      if (!ownerReg) {
         state = "input";
-        basis = "Enter Registration Date (for initial deadline) or Sticker Expiry / Last Test Date";
+        basis = `Enter Your State Registration Date (for the ${st.initialDays}-day initial deadline) or Sticker Expiry / Last Test Date`;
       } else {
-        due = addDays(reg, st.initialDays);
-        basis = `Initial inspection within ${st.initialDays} days of registration (never tested)`;
+        due = addDays(ownerReg, st.initialDays);
+        basis = `Initial inspection within ${st.initialDays} days of your state registration (never tested)`;
         if (due < today) note += " Already passed your initial inspection? Enter your Sticker Expiry or Last Passed Test Date above for your annual renewal cycle.";
       }
     } else if (st.exemptMonths > 0) {
       if (!reg) {
         state = "input";
-        basis = "Enter First Registration Date or Sticker Expiry";
+        basis = "Enter Vehicle First Registration Date or Sticker Expiry";
       } else {
         due = norm(addMonths(reg, st.exemptMonths));
         basis = `First test after ${st.exemptMonths}-month new-car exemption (never tested)`;
@@ -688,13 +703,21 @@ function evaluateInspection(params) {
     }
   }
 
-  return { kind, due, windowOpen, basis, cycle, note, citeLabel, citeUrl, state };
+  return { kind, due, windowOpen, windowText, basis, cycle, note, citeLabel, citeUrl, state };
 }
+
+let lastSelectedRegion = null;
 
 function syncFormUI() {
   const region = document.getElementById("region").value;
+  if (lastSelectedRegion !== null && lastSelectedRegion !== region) {
+    document.getElementById("confirmRequired").checked = false;
+  }
+  lastSelectedRegion = region;
+
   const st = US_STATES[region] || null;
   const isRenewal = !!(st && st.renewalLinked);
+  const isInitialState = !!(st && st.initialDays !== null);
   const isRI = region === "US-RI";
   const needsConfirm = st && st.needsConfirm ? st.needsConfirm : null;
 
@@ -702,14 +725,15 @@ function syncFormUI() {
   document.getElementById("exemptWrap").classList.toggle("hidden", !needsConfirm);
   if (needsConfirm) document.getElementById("exemptText").textContent = needsConfirm;
 
+  document.getElementById("regWrap").classList.toggle("hidden", isRenewal || isInitialState);
+  document.getElementById("ownerRegWrap").classList.toggle("hidden", !isInitialState);
+  if (isInitialState) {
+    document.getElementById("ownerRegLabel").textContent =
+      `Your ${st.name.split(" ")[0]} Registration Date (for ${st.initialDays}-day initial inspection)`;
+  }
   document.getElementById("lastTestWrap").classList.toggle("hidden", isRenewal);
-  document.getElementById("regWrap").classList.toggle("hidden", isRenewal);
-  document.getElementById("expiryLabel").textContent = isRenewal
-    ? "Current Registration Renewal / Expiry Date (required)"
-    : "Printed Certificate / Sticker Expiry (optional)";
-  document.getElementById("expiryHint").textContent = isRenewal
-    ? "In renewal-linked programs, your inspection deadline is anchored to your official DMV registration expiry date."
-    : "Overrides estimates when you know the exact expiry printed on your certificate or sticker.";
+  document.getElementById("expiryWrap").classList.toggle("hidden", isRenewal);
+  document.getElementById("regExpiryWrap").classList.toggle("hidden", !isRenewal);
 }
 
 function compute() {
@@ -717,21 +741,25 @@ function compute() {
   const region = document.getElementById("region").value;
   const vehicle = document.getElementById("vehicle").value;
   const reg = parseDate(document.getElementById("regDate").value);
+  const ownerReg = parseDate(document.getElementById("ownerRegDate").value);
   const last = parseDate(document.getElementById("lastTest").value);
   const rec = parseDate(document.getElementById("recordedExpiry").value);
+  const regExpiry = parseDate(document.getElementById("regExpiryDate").value);
   const odoRaw = document.getElementById("odometer").value.trim();
   const odometer = odoRaw === "" ? null : Number(odoRaw);
   const confirmRequired = document.getElementById("confirmRequired").checked;
   const today = todayUTC();
 
-  const res = evaluateInspection({ region, vehicle, reg, last, rec, today, odometer, confirmRequired });
+  const res = evaluateInspection({ region, vehicle, reg, ownerReg, last, rec, regExpiry, today, odometer, confirmRequired });
 
   const card = document.getElementById("resultCard");
   card.classList.remove("overdue", "neutral");
   document.getElementById("resKind").textContent = res.kind;
   document.getElementById("resBasis").textContent = res.basis;
   document.getElementById("resCycle").textContent = res.cycle;
-  document.getElementById("resWindow").textContent = res.windowOpen ? `From ${fmtDate(res.windowOpen)}` : "No keep-date rollover window";
+  document.getElementById("resWindow").textContent = res.windowOpen
+    ? `From ${fmtDate(res.windowOpen)}`
+    : (res.windowText || "No keep-date rollover window");
   document.getElementById("resNote").textContent = res.note;
   document.getElementById("resSource").innerHTML = `Official source: <a href="${res.citeUrl}" target="_blank" rel="noopener">${res.citeLabel} &nearr;</a>`;
 
@@ -758,7 +786,7 @@ function compute() {
   }
 }
 
-["region", "vehicle", "regDate", "lastTest", "recordedExpiry", "odometer", "confirmRequired"].forEach(id => {
+["region", "vehicle", "regDate", "ownerRegDate", "lastTest", "recordedExpiry", "regExpiryDate", "odometer", "confirmRequired"].forEach(id => {
   document.getElementById(id).addEventListener("input", compute);
   document.getElementById(id).addEventListener("change", compute);
 });
