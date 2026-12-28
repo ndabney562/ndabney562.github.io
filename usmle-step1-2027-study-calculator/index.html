@@ -230,9 +230,9 @@
         <h2 style="margin-top:20px;">2. NBME CBSSA &amp; Free 120 Trend Check</h2>
         <label>Last 3 NBME CBSSA EPC Scores (%)</label>
         <div class="nbme-grid">
-          <input type="number" id="nbme1" min="30" max="99" value="64" aria-label="NBME 1 EPC" />
-          <input type="number" id="nbme2" min="30" max="99" value="67" aria-label="NBME 2 EPC" />
-          <input type="number" id="nbme3" min="30" max="99" value="69" aria-label="NBME 3 EPC" />
+          <input type="number" id="nbme1" min="30" max="99" placeholder="e.g. 64" aria-label="NBME 1 EPC" />
+          <input type="number" id="nbme2" min="30" max="99" placeholder="e.g. 67" aria-label="NBME 2 EPC" />
+          <input type="number" id="nbme3" min="30" max="99" placeholder="e.g. 69" aria-label="NBME 3 EPC" />
         </div>
 
         <label for="free120">Official USMLE Free 120 Score (%)</label>
@@ -381,7 +381,7 @@
       const prev = scores.length >= 2 ? scores[scores.length - 2] : null;
       const latest = hasScores ? scores[scores.length - 1] : null;
       const delta = scores.length >= 2 ? +(latest - first).toFixed(1) : 0;
-      const latestDropped = prev !== null && latest < prev;
+      const anyDrop = scores.some((v, i) => i > 0 && v < scores[i - 1]);
 
       const dailyQs = Math.ceil(qRem / studyDays);
       const dailyBlocks = +(dailyQs / 40).toFixed(1);
@@ -427,7 +427,7 @@
           pill.className = "status-pill warn";
           pill.textContent = `Mixed Partial Summary (2 of 3 NBMEs: ${avg}% Avg • ${lowest}% Low • ${first}%→${latest}%) — Compare to your NBME low-pass range`;
         }
-      } else if (avg >= 68 && lowest >= 62 && f120 >= 70 && delta >= 0 && !latestDropped) {
+      } else if (avg >= 68 && lowest >= 62 && f120 >= 70 && delta >= 0 && !anyDrop) {
         const dirText = delta > 0 ? "Rising" : "Steady";
         pill.className = "status-pill ok";
         pill.textContent = `Strong ${dirText} Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}% • ${f120}% Free 120) — Compare to your NBME report; no score guarantees a pass`;
