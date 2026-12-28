@@ -557,8 +557,9 @@ function evaluateInspection(params) {
           note += " If already tested, enter your Printed Certificate Expiry or Last Passed Test Date above.";
         }
       } else {
-        state = "input";
-        basis = "Pre-2020 two-wheeler catch-up passed — enter Last Passed Test Date or Printed Expiry";
+        state = "overdue_unknown";
+        basis = "Pre-2020 two-wheeler catch-up deadline (2024–2025) has passed";
+        note += " If this two-wheeler has never passed Contrôle Technique, it is overdue now. Already passed CT? Enter your Printed Certificate Expiry or Last Passed Test Date above.";
       }
     } else {
       const anniv = addYears(reg, firstY);
@@ -797,6 +798,10 @@ function compute() {
     card.classList.add("neutral");
     document.getElementById("resDue").textContent = "Exemption Check Needed";
     document.getElementById("resCountdown").textContent = "Verify exemption";
+  } else if (res.state === "overdue_unknown") {
+    card.classList.add("overdue");
+    document.getElementById("resDue").textContent = "Overdue (if never inspected)";
+    document.getElementById("resCountdown").textContent = "Catch-up deadline passed";
   } else if (res.state === "provisional" && res.due) {
     const latest = res.maxDue || res.due;
     const minOverdueDays = Math.round((today.getTime() - latest.getTime()) / 86400000);
