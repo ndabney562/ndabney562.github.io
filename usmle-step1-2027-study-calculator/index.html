@@ -63,6 +63,7 @@
     input[type="range"] { width: 100%; accent-color: var(--accent); }
     .range-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--accent); font-weight: 700; }
     .nbme-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .nbme-grid label { margin: 0 0 4px; font-size: 11.5px; }
     .toggle-row {
       display: flex; align-items: center; gap: 10px; margin-top: 14px;
       background: var(--card-2); padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
@@ -230,13 +231,22 @@
         <h2 style="margin-top:20px;">2. NBME CBSSA &amp; Free 120 Trend Check</h2>
         <label>Last 3 NBME CBSSA EPC Scores (%)</label>
         <div class="nbme-grid">
-          <input type="number" id="nbme1" min="30" max="99" placeholder="e.g. 64" aria-label="NBME 1 EPC" />
-          <input type="number" id="nbme2" min="30" max="99" placeholder="e.g. 67" aria-label="NBME 2 EPC" />
-          <input type="number" id="nbme3" min="30" max="99" placeholder="e.g. 69" aria-label="NBME 3 EPC" />
+          <div>
+            <label for="nbme1">NBME 1 (oldest)</label>
+            <input type="number" id="nbme1" min="30" max="99" step="any" placeholder="e.g. 64" aria-label="NBME 1 (oldest)" />
+          </div>
+          <div>
+            <label for="nbme2">NBME 2</label>
+            <input type="number" id="nbme2" min="30" max="99" step="any" placeholder="e.g. 67" aria-label="NBME 2" />
+          </div>
+          <div>
+            <label for="nbme3">NBME 3 (newest)</label>
+            <input type="number" id="nbme3" min="30" max="99" step="any" placeholder="e.g. 69" aria-label="NBME 3 (newest)" />
+          </div>
         </div>
 
         <label for="free120">Official USMLE Free 120 Score (%)</label>
-        <div class="range-row"><span>45%</span><span id="free120Val">71%</span><span>95%</span></div>
+        <div class="range-row"><span>45%</span><span id="free120Val">Not entered</span><span>95%</span></div>
         <input type="range" id="free120" min="45" max="95" step="1" value="71" />
 
         <label class="toggle-row">
@@ -349,12 +359,25 @@
     const nbme3 = document.getElementById("nbme3");
     const free120 = document.getElementById("free120");
     const discToggle = document.getElementById("discToggle");
+    let free120Entered = false;
+
+    const NBME_FIELDS = [
+      { input: nbme1, label: "NBME 1" },
+      { input: nbme2, label: "NBME 2" },
+      { input: nbme3, label: "NBME 3" }
+    ];
 
     function parseNbme(input) {
-      const raw = String(input.value || "").trim();
-      if (raw === "") return null;
+      const raw = String(input.value == null ? "" : input.value).trim();
+      if (raw === "") return { status: "empty", value: null };
+      const min = input.min !== undefined && input.min !== "" ? Number(input.min) : 30;
+      const max = input.max !== undefined && input.max !== "" ? Number(input.max) : 99;
+      if (!/^\d+(?:\.\d+)?$/.test(raw)) return { status: "invalid", value: null, min, max };
       const num = Number(raw);
-      return Number.isFinite(num) ? num : null;
+      if (!Number.isFinite(num) || num < min || num > max) {
+        return { status: "invalid", value: null, min, max };
+      }
+      return { status: "valid", value: num };
     }
 
     function update() {
@@ -367,18 +390,21 @@
 
       const qRem = +qbankRem.value;
       const wHrs = +weeklyHrs.value;
-      const f120 = +free120.value;
-      const scores = [parseNbme(nbme1), parseNbme(nbme2), parseNbme(nbme3)].filter(v => v !== null);
+      const f120 = free120Entered ? +free120.value : null;
+      const parsedNbmes = NBME_FIELDS.map(f => ({ ...f, ...parseNbme(f.input) }));
+      const invalidNbmes = parsedNbmes.filter(f => f.status === "invalid");
+      const scores = invalidNbmes.length === 0
+        ? parsedNbmes.filter(f => f.status === "valid").map(f => f.value)
+        : [];
 
       document.getElementById("qbankRemVal").textContent = qRem.toLocaleString() + " Qs";
       document.getElementById("weeklyHrsVal").textContent = wHrs + " hrs/wk";
-      document.getElementById("free120Val").textContent = f120 + "%";
+      document.getElementById("free120Val").textContent = free120Entered ? f120 + "%" : "Not entered";
 
       const hasScores = scores.length > 0;
       const avg = hasScores ? +(scores.reduce((a, b) => a + b, 0) / scores.length).toFixed(1) : null;
       const lowest = hasScores ? Math.min(...scores) : null;
       const first = hasScores ? scores[0] : null;
-      const prev = scores.length >= 2 ? scores[scores.length - 2] : null;
       const latest = hasScores ? scores[scores.length - 1] : null;
       const delta = scores.length >= 2 ? +(latest - first).toFixed(1) : 0;
       const anyDrop = scores.some((v, i) => i > 0 && v < scores[i - 1]);
@@ -388,9 +414,9 @@
       const totalDedicatedHrs = Math.round(weeks * wHrs);
 
       document.getElementById("avgEpc").textContent = hasScores ? avg + "%" : "--";
-      document.getElementById("avgSub").textContent = hasScores
-        ? `${scores.length}-form average`
-        : "No NBME scores entered";
+      document.getElementById("avgSub").textContent = invalidNbmes.length > 0
+        ? "Fix out-of-range NBME score"
+        : (hasScores ? `${scores.length}-form average` : "No NBME scores entered");
       document.getElementById("lowFloor").textContent = hasScores ? lowest + "%" : "--";
       document.getElementById("dailyQs").textContent = dailyQs + " Qs";
       document.getElementById("dailyBlocks").textContent = dailyBlocks + " × 40-Q blocks/day";
@@ -406,7 +432,13 @@
       }
 
       const pill = document.getElementById("safetyPill");
-      if (scores.length === 0) {
+      if (invalidNbmes.length > 0) {
+        const names = invalidNbmes.map(f => f.label).join(", ");
+        const min = invalidNbmes[0].min;
+        const max = invalidNbmes[0].max;
+        pill.className = "status-pill warn";
+        pill.textContent = `${names}: enter a percentage from ${min} to ${max}`;
+      } else if (scores.length === 0) {
         pill.className = "status-pill warn";
         pill.textContent = "Enter NBME CBSSA EPC scores to summarize your practice trend — compare against your NBME report";
       } else if (scores.length === 1) {
@@ -420,20 +452,29 @@
         } else if (delta < 0) {
           pill.className = "status-pill warn";
           pill.textContent = `Declining Partial Trend (2 of 3 NBMEs: ${avg}% Avg • ${lowest}% Low • ${first}%→${latest}%) — Enter a 3rd NBME & compare to your NBME report`;
-        } else if (avg >= 68 && lowest >= 62 && f120 >= 70) {
+        } else if (avg >= 68 && lowest >= 62 && free120Entered && f120 >= 70) {
           pill.className = "status-pill warn";
           pill.textContent = `Partial ${dirText} Summary (2 of 3 NBMEs: ${avg}% Avg • ${lowest}% Low • ${first}%→${latest}%) — Enter a 3rd NBME for a full 3-form trend`;
         } else {
           pill.className = "status-pill warn";
           pill.textContent = `Mixed Partial Summary (2 of 3 NBMEs: ${avg}% Avg • ${lowest}% Low • ${first}%→${latest}%) — Compare to your NBME low-pass range`;
         }
-      } else if (avg >= 68 && lowest >= 62 && f120 >= 70 && delta >= 0 && !anyDrop) {
+      } else if (avg >= 68 && lowest >= 62 && delta >= 0 && !anyDrop) {
         const dirText = delta > 0 ? "Rising" : "Steady";
-        pill.className = "status-pill ok";
-        pill.textContent = `Strong ${dirText} Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}% • ${f120}% Free 120) — Compare to your NBME report; no score guarantees a pass`;
+        if (free120Entered && f120 >= 70) {
+          pill.className = "status-pill ok";
+          pill.textContent = `Strong ${dirText} Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}% • ${f120}% Free 120) — Compare to your NBME report; no score guarantees a pass`;
+        } else if (!free120Entered) {
+          pill.className = "status-pill warn";
+          pill.textContent = `NBME-Only ${dirText} Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}%) — Add a timed official Free 120 & compare to your NBME report; no score guarantees a pass`;
+        } else {
+          pill.className = "status-pill warn";
+          pill.textContent = `Mixed Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}% • ${f120}% Free 120) — Compare to your NBME low-pass range & confirm with timed Free 120`;
+        }
       } else if (delta < 0 && avg >= 65 && lowest >= 60) {
+        const f120Part = free120Entered ? ` • ${f120}% Free 120` : "";
         pill.className = "status-pill warn";
-        pill.textContent = `Declining Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}% • ${f120}% Free 120) — Latest score is below your first; review weak systems & compare to your NBME report`;
+        pill.textContent = `Declining Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}%${f120Part}) — Latest score is below your first; review weak systems & compare to your NBME report`;
       } else if (avg >= 65 && lowest >= 60) {
         pill.className = "status-pill warn";
         pill.textContent = `Mixed Practice Trend (${avg}% Avg EPC • ${lowest}% Low • ${first}%→${latest}%) — Compare to your NBME low-pass range & confirm with timed Free 120`;
@@ -458,10 +499,18 @@
       document.getElementById("discBox").style.display = discToggle.checked ? "block" : "none";
     }
 
-    [examDate, pathway, qbankRem, weeklyHrs, nbme1, nbme2, nbme3, free120, discToggle].forEach(el => {
+    function onFree120Interact() {
+      free120Entered = true;
+      update();
+    }
+
+    [examDate, pathway, qbankRem, weeklyHrs, nbme1, nbme2, nbme3, discToggle].forEach(el => {
       el.addEventListener("input", update);
       el.addEventListener("change", update);
     });
+    free120.addEventListener("input", onFree120Interact);
+    free120.addEventListener("change", onFree120Interact);
+    free120.addEventListener("click", onFree120Interact);
     update();
   </script>
 </body>
