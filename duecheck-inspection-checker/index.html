@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Car Inspection Due Date &amp; Late Rules Checker (UK MOT, German HU, French CT, Japan Shaken &amp; US States)</title>
-  <meta name="description" content="Free offline-capable vehicle inspection deadline checker with official government sources: Great Britain &amp; Northern Ireland MOT, German HU/TÜV, French Contrôle Technique, Italian Revisione, Spanish ITV, Japanese Shaken, and 13 US states.">
+  <meta name="description" content="Free client-side vehicle inspection deadline checker with official government sources: Great Britain &amp; Northern Ireland MOT, German HU/TÜV, French Contrôle Technique, Italian Revisione, Spanish ITV, Japanese Shaken, and 13 US states.">
   <meta name="apple-itunes-app" content="app-id=6841108187">
   <link rel="canonical" href="https://ndabney562.github.io/duecheck-inspection-checker/">
   <meta property="og:title" content="Free Legal Car Inspection Due Date &amp; Late Rules Checker | DueCheck">
@@ -291,8 +291,8 @@
       <h2>2. Registration or Current Certificate</h2>
       <div id="regWrap">
         <label for="regDate">Vehicle First Registration Date</label>
-        <input id="regDate" type="date" value="2024-03-15">
-        <div class="hint" id="regHint">Original first-registration date of the vehicle (used for first-test exemptions and age-based intervals). Clear if entering only a printed certificate expiry.</div>
+        <input id="regDate" type="date">
+        <div class="hint" id="regHint">Original first-registration date of the vehicle (used for first-test exemptions and age-based intervals). Leave blank if entering only a printed certificate expiry.</div>
       </div>
 
       <div id="ownerRegWrap" class="hidden">
@@ -401,8 +401,8 @@ const US_STATES = {
   "US-PA": { name: "Pennsylvania Safety Inspection", every: 12, exemptMonths: 0, initialDays: null, endOfMonth: true, carOnly: false, renewalLinked: false, needsConfirm: null,
     note: "Annual safety sticker expires at the end of the sticker month; PennDOT lists no standing grace period. Enter your current sticker expiry or last passed inspection date.",
     citeLabel: "PennDOT: Safety inspection FAQs", citeUrl: "https://www.pa.gov/agencies/dmv/faqs/motor-vehicle-faqs/safety-inspection-consumers-faqs" },
-  "US-MA": { name: "Massachusetts Safety Inspection", every: 12, exemptMonths: 0, initialDays: 7, endOfMonth: true, carOnly: false, renewalLinked: false, needsConfirm: null,
-    note: "Newly registered vehicles must be inspected within 7 days of registration. Renewals are due annually by the end of the sticker month.",
+  "US-MA": { name: "Massachusetts Safety Inspection", every: 12, exemptMonths: 0, initialDays: 7, endOfMonth: true, carOnly: true, renewalLinked: false, needsConfirm: null,
+    note: "Newly registered passenger cars must be inspected within 7 days of registration; renewals are due annually by the end of the sticker month. Motorcycles follow a separate fixed May 31 annual cycle (check Mass.gov RMV).",
     citeLabel: "Mass.gov: Vehicle inspection FAQs", citeUrl: "https://www.mass.gov/doc/vehicle-inspection-faqs-english/download" },
   "US-VT": { name: "Vermont Safety Inspection", every: 12, exemptMonths: 0, initialDays: 15, endOfMonth: true, carOnly: false, renewalLinked: false, needsConfirm: null,
     note: "New in-state registrations must be inspected within 15 days (23 V.S.A. § 1222). Renewals are due annually by the end of the sticker month.",
@@ -562,7 +562,8 @@ function evaluateInspection(params) {
     } else {
       const anniv = addYears(reg, firstY);
       due = addDays(anniv, -1);
-      windowOpen = addMonths(anniv, -6);
+      windowOpen = null;
+      windowText = `No keep-date rollover (first CT permitted from ${fmtDate(addMonths(anniv, -6))})`;
       basis = `First CT (within 6 months before ${firstY}th anniversary — never tested)`;
       if (due < today) {
         note += " Already passed CT since then? Enter your Printed Certificate Expiry or Last Passed Test Date above.";
