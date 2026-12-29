@@ -625,12 +625,12 @@
 
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-value" id="project-count">11</div>
+          <div class="stat-value" id="project-count">13</div>
           <div class="stat-label">Personal &amp; engineering builds</div>
         </div>
         <div class="stat-card">
-          <div class="stat-value">1 App</div>
-          <div class="stat-label">HiveMind AI, for iPhone and Mac</div>
+          <div class="stat-value">iOS &amp; Mac</div>
+          <div class="stat-label">DueCheck (App Store) &amp; HiveMind AI</div>
         </div>
         <div class="stat-card">
           <div class="stat-value">5-AI Stack</div>
@@ -638,7 +638,7 @@
         </div>
         <div class="stat-card">
           <div class="stat-value">$0 API</div>
-          <div class="stat-label">Local MLX, Ollama, &amp; zero-disk hybrid 3D</div>
+          <div class="stat-label">Local MLX, 5-AI workflow &amp; 33 free web tools</div>
         </div>
       </div>
     <!-- profile-updater:stats -->
@@ -792,7 +792,7 @@
           <div>
             <div class="case-num">CASE STUDY 01 · AI INFRASTRUCTURE</div>
             <h3>5-AI Local Engineering Control Plane</h3>
-            <p>How Claude, Codex, Gemini, and Antigravity coordinate across dozens of repos with claim locks, cross-model review, a 3-lane macOS LaunchAgent runner, and a stdlib stdio MCP bridge—at $0 API cost.</p>
+            <p>How Claude Code, Codex, Antigravity, Gemini App, and Claude Duet coordinate across dozens of repos with claim locks, cross-model review, a 3-lane macOS LaunchAgent runner, and a stdlib stdio MCP bridge—at $0 API cost.</p>
           </div>
           <span class="case-link">Open architecture diagram →</span>
         </article>
@@ -827,7 +827,7 @@
 
       <div class="controls">
         <div class="filter-pills" role="tablist" aria-label="Project categories">
-          <button class="filter-btn active" type="button" data-filter="all">All (12)</button>
+          <button class="filter-btn active" type="button" data-filter="all">All (13)</button>
           <button class="filter-btn" type="button" data-filter="games">Games</button>
           <button class="filter-btn" type="button" data-filter="3d">3D &amp; Simulation</button>
           <button class="filter-btn" type="button" data-filter="web">Web Tools &amp; Learning</button>
@@ -991,12 +991,36 @@
         name: "Auto AI Gen & 5-AI Control Plane",
         category: "ai",
         kind: "Multi-AI coordination",
-        badges: [{ text: "Open Source", cls: "badge-open" }, { text: "Case Study", cls: "badge-private" }],
-        summary: "Durable multi-model engineering control plane plus local git claim locks, cross-model review hooks, 3-lane macOS LaunchAgent job runner, and stdio MCP bridge.",
+        badges: [{ text: "Archived", cls: "badge-local" }, { text: "Case Study", cls: "badge-private" }],
+        summary: "Durable multi-model engineering control plane plus local git claim locks, cross-model review hooks, 3-lane macOS LaunchAgent job runner, and stdio MCP bridge. Auto AI Gen is archived and replaced by HiveMind.",
         stack: ["Python", "MCP", "launchd", "Git Hooks", "Multi-Agent"],
         links: [
           { label: "Auto AI Gen Repo", href: "https://github.com/ndabney562/auto-ai-gen" },
           { label: "Case Study", caseId: "5ai-control-plane" }
+        ]
+      },
+      {
+        name: "DueCheck",
+        category: "apps",
+        kind: "iPhone car inspection tracker",
+        badges: [{ text: "App Store", cls: "badge-live" }, { text: "iOS", cls: "badge-open" }],
+        summary: "Legal vehicle inspection date calculator and upkeep log covering UK MOT, German HU, French CT, Japanese shaken, and 13 US states with local reminders and no account.",
+        stack: ["Swift 6", "SwiftUI", "SwiftData", "StoreKit 2"],
+        links: [
+          { label: "App Store ↗", href: "https://apps.apple.com/us/app/duecheck-car-inspection-date/id6841108187" },
+          { label: "Web Checker ↗", href: "https://ndabney562.github.io/duecheck-inspection-checker/" }
+        ]
+      },
+      {
+        name: "Inside macOS",
+        category: "3d",
+        kind: "Interactive 3D Mac",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "A 3D Mac you can take apart in your browser to see how macOS works.",
+        stack: ["JavaScript", "Three.js", "WebGL"],
+        links: [
+          { label: "Open 3D Mac ↗", href: "https://ndabney562.github.io/inside-macos/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/inside-macos" }
         ]
       },
       {
@@ -1081,7 +1105,7 @@
         eyebrow: "CASE STUDY 01 · AI INFRASTRUCTURE",
         title: "5-AI Local Engineering Control Plane",
         html: `
-          <p>Running multiple AI coding assistants across dozens of repositories normally causes merge conflicts, duplicated work, and runaway API bills. This architecture coordinates Claude, Codex, Gemini, and Antigravity on one 16 GB MacBook Pro with zero API overhead.</p>
+          <p>Running multiple AI coding assistants across dozens of repositories normally causes merge conflicts, duplicated work, and runaway API bills. This architecture coordinates Claude Code, Codex, Antigravity, Gemini App, and Claude Duet on one 16 GB MacBook Pro with zero API overhead.</p>
           <div class="diagram-box">
             <svg viewBox="0 0 760 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="5-AI Local Engineering Control Plane diagram">
               <defs>
@@ -1094,10 +1118,11 @@
                   .arr { stroke: #64748b; stroke-width: 1.6; fill: none; }
                 </style>
               </defs>
-              <rect class="box" x="14" y="20" width="190" height="72" />
-              <text class="t1" x="30" y="46">5-AI Teammates</text>
-              <text class="t2" x="30" y="66">Claude · Codex · Gemini</text>
-              <text class="t2" x="30" y="81">Antigravity · Local Ollama</text>
+              <rect class="box" x="14" y="16" width="214" height="80" />
+              <text class="t1" x="28" y="40">5-AI Teammates</text>
+              <text class="t2" x="28" y="59">Claude Code · Codex</text>
+              <text class="t2" x="28" y="75">Antigravity · Gemini App</text>
+              <text class="t2" x="28" y="90">Claude Duet</text>
 
               <rect class="box2" x="260" y="20" width="220" height="72" />
               <text class="t1" x="276" y="46">Coordination Layer</text>
@@ -1113,7 +1138,7 @@
               <text class="t1" x="160" y="154">Stdio MCP Bridge &amp; Health Scorecards</text>
               <text class="t2" x="160" y="174">stdlib Python JSON-RPC 2.0 · live repo state · secret &amp; disk checks</text>
 
-              <path class="arr" d="M204 56 L260 56" />
+              <path class="arr" d="M228 56 L260 56" />
               <path class="arr" d="M480 56 L536 56" />
               <path class="arr" d="M370 92 L370 128" />
               <path class="arr" d="M640 92 L640 158 L620 158" />
