@@ -39,6 +39,8 @@ test("seller-1099k-tax-calculator-2027", () => {
   assert.match(html, /id="rate2027"[^>]*value="76\.5"/, "2027 mileage rate must be the IRS 76.5 cents");
   assert.ok(!html.includes("not yet announced"), "stale 2027 mileage placeholder");
   assert.ok(html.includes("no standard deduction"), "tax estimate must state what it leaves out");
+  assert.ok(html.includes("Wages from a job are not counted either"), "tax estimate must say wages are not counted");
+  assert.ok(html.includes("$1,000+: check if 1040-ES payments apply") && !html.includes("1040-ES Required"), "1040-ES text must not state a requirement");
   assert.ok(html.includes("5-Tab Excel Workbook"), "must preserve 5-Tab Excel Workbook copy");
   assert.ok(html.includes("2027 IRS Mileage Rate (cents/mi, IRS IR-2026-155)"), "rate2027 must cite the IRS 2027 notice");
   assert.ok(html.includes("Line 4c") || html.includes("92.35%"), "note must mention statutory SE floor basis");
