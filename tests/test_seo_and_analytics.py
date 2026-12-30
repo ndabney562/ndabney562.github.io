@@ -150,6 +150,36 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertIn("Auto AI Gen Repo (Archived)", text)
         self.assertIn("View Auto AI Gen Repo (Archived) ↗", text)
 
+    def test_duecheck_smart_app_banner(self) -> None:
+        text = (REPO_ROOT / "duecheck-inspection-checker" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<meta name="apple-itunes-app" content="app-id=6841108187">', text)
+
+    def test_llms_txt_generated_and_covers_all_sitemap_urls(self) -> None:
+        import generate_llms_txt  # noqa: PLC0415
+
+        llms_path = REPO_ROOT / "llms.txt"
+        self.assertTrue(llms_path.exists(), "llms.txt must exist at repo root")
+        actual = llms_path.read_text(encoding="utf-8")
+        expected = generate_llms_txt.render_llms_txt(REPO_ROOT)
+        self.assertEqual(actual, expected, "llms.txt is out of date; run scripts/generate_llms_txt.py")
+
+        self.assertTrue(actual.startswith("# "))
+        self.assertIn("\n> ", actual)
+
+        links = re.findall(r"^- \[([^\]]+)\]\((https://ndabney562\.github\.io/[^)]*)\): (.+)$", actual, re.M)
+        linked_urls = {url for _, url, _ in links}
+        self.assertEqual(linked_urls, self.sitemap_urls)
+
+        tool_urls = [
+            url for url in linked_urls
+            if url != f"{SITE}/" and not any(url.endswith(f"/{slug}/") for slug in NO_JSONLD_ALLOWED)
+        ]
+        self.assertGreaterEqual(len(tool_urls), 25, "llms.txt must cover all 25+ live calculators/tools")
+        for title, url, desc in links:
+            with self.subTest(url=url):
+                self.assertGreaterEqual(len(title.strip()), 5)
+                self.assertGreaterEqual(len(desc.strip()), 15)
+
 
 if __name__ == "__main__":
     unittest.main()
