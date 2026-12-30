@@ -1,0 +1,99 @@
+"""SEO, structured-data, Cloudflare Web Analytics, and IndexNow checks for ndabney562.github.io."""
+from __future__ import annotations
+
+import json
+import re
+import sys
+import unittest
+from pathlib import Path
+
+REPO_ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import submit_indexnow  # noqa: E402
+
+SITE = "https://ndabney562.github.io"
+BEACON_TOKEN = "cc0e6df794744fc39da6452daf4b5b0b"
+LEGAL_SLUGS = {"duecheck-privacy", "hivemind-studio", "hivemind-studio-legal"}
+NO_JSONLD_ALLOWED = LEGAL_SLUGS | {"hivegrind-site"}
+
+
+class TestSeoAndAnalytics(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.pages = sorted(REPO_ROOT.glob("*/index.html")) + [REPO_ROOT / "index.html"]
+        cls.sitemap_urls = set(submit_indexnow.load_sitemap_urls(REPO_ROOT / "sitemap.xml"))
+
+    def test_sitemap_matches_all_pages(self) -> None:
+        expected = set()
+        for page in self.pages:
+            rel = page.relative_to(REPO_ROOT).as_posix()
+            slug = "" if rel == "index.html" else rel.split("/")[0]
+            expected.add(f"{SITE}/{slug}/" if slug else f"{SITE}/")
+        self.assertEqual(expected, self.sitemap_urls)
+
+    def test_every_page_has_core_seo_tags(self) -> None:
+        for page in self.pages:
+            rel = page.relative_to(REPO_ROOT).as_posix()
+            slug = "" if rel == "index.html" else rel.split("/")[0]
+            expected_url = f"{SITE}/{slug}/" if slug else f"{SITE}/"
+            text = page.read_text(encoding="utf-8")
+
+            with self.subTest(page=rel):
+                self.assertRegex(text, r"<title>[^<]{5,}</title>")
+                self.assertRegex(text, r'name=["\']viewport["\']')
+                self.assertRegex(text, r'name=["\']description["\']')
+                self.assertRegex(text, rf'rel=["\']canonical["\'][^>]*href=["\']{re.escape(expected_url)}["\']|href=["\']{re.escape(expected_url)}["\'][^>]*rel=["\']canonical["\']')
+                self.assertIn('property="og:title"', text)
+                self.assertIn('property="og:description"', text)
+                self.assertIn(f'property="og:url" content="{expected_url}"', text)
+
+    def test_jsonld_present_and_valid_json(self) -> None:
+        for page in self.pages:
+            rel = page.relative_to(REPO_ROOT).as_posix()
+            slug = "" if rel == "index.html" else rel.split("/")[0]
+            if slug in NO_JSONLD_ALLOWED:
+                continue
+            text = page.read_text(encoding="utf-8")
+            blocks = re.findall(
+                r'<script\s+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+                text,
+                re.S | re.I,
+            )
+            with self.subTest(page=rel):
+                self.assertGreaterEqual(len(blocks), 1, f"Missing JSON-LD in {rel}")
+                for block in blocks:
+                    parsed = json.loads(block)
+                    nodes = parsed if isinstance(parsed, list) else [parsed]
+                    for node in nodes:
+                        self.assertIn("@context", node)
+                        if "@graph" in node:
+                            self.assertIsInstance(node["@graph"], list)
+                            self.assertGreaterEqual(len(node["@graph"]), 1)
+                            for item in node["@graph"]:
+                                self.assertIn("@type", item)
+                        else:
+                            self.assertIn("@type", node)
+
+    def test_cloudflare_web_analytics_coverage(self) -> None:
+        for page in self.pages:
+            rel = page.relative_to(REPO_ROOT).as_posix()
+            slug = "" if rel == "index.html" else rel.split("/")[0]
+            text = page.read_text(encoding="utf-8")
+            with self.subTest(page=rel):
+                if slug in LEGAL_SLUGS:
+                    self.assertNotIn("static.cloudflareinsights.com/beacon.min.js", text)
+                else:
+                    self.assertIn("static.cloudflareinsights.com/beacon.min.js", text)
+                    self.assertIn(BEACON_TOKEN, text)
+
+    def test_indexnow_key_and_payload(self) -> None:
+        key = submit_indexnow.find_key(REPO_ROOT)
+        self.assertRegex(key, r"^[0-9a-f]{32}$")
+        payload = submit_indexnow.build_payload(sorted(self.sitemap_urls), key)
+        self.assertEqual(payload["host"], "ndabney562.github.io")
+        self.assertEqual(payload["keyLocation"], f"{SITE}/{key}.txt")
+        self.assertEqual(len(payload["urlList"]), len(self.pages))
+
+
+if __name__ == "__main__":
+    unittest.main()
