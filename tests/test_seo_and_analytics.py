@@ -94,6 +94,36 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertEqual(payload["keyLocation"], f"{SITE}/{key}.txt")
         self.assertEqual(len(payload["urlList"]), len(self.pages))
 
+    def test_privacy_pages_disclose_web_analytics_when_beacon_present(self) -> None:
+        for privacy_page in sorted(REPO_ROOT.glob("*/privacy.html")):
+            index_page = privacy_page.parent / "index.html"
+            if not index_page.exists():
+                continue
+            index_text = index_page.read_text(encoding="utf-8")
+            if "static.cloudflareinsights.com/beacon.min.js" not in index_text:
+                continue
+            privacy_text = privacy_page.read_text(encoding="utf-8")
+            if 'http-equiv="refresh"' in privacy_text.lower():
+                continue
+            rel = privacy_page.relative_to(REPO_ROOT).as_posix()
+            plain_text = re.sub(r"<[^>]+>", "", privacy_text)
+            with self.subTest(privacy_page=rel):
+                self.assertIn(
+                    "Cloudflare Web Analytics",
+                    plain_text,
+                    f"{rel} must disclose Cloudflare Web Analytics used on sibling index.html",
+                )
+                # Catch any blanket (non-iOS-scoped) "We do not collect ... usage analytics" denial
+                # even if a Cloudflare disclosure was appended elsewhere on the page.
+                self.assertNotRegex(
+                    plain_text,
+                    re.compile(
+                        r"Applies to [^\n]+Web Calculator.*?\bWe do not collect[^.]+usage analytics",
+                        re.S | re.I,
+                    ),
+                    f"{rel} must scope zero-analytics claims to the iOS app, not a blanket 'We do not collect ... usage analytics'",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
