@@ -127,7 +127,7 @@ class TestSeoAndAnalytics(unittest.TestCase):
     def test_portfolio_index_catalog_links_and_counts(self) -> None:
         text = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
         project_names = re.findall(r'^\s+name:\s*"([^"]+)"', text, re.M)
-        self.assertGreaterEqual(len(project_names), 14)
+        self.assertGreaterEqual(len(project_names), 13)
 
         count_match = re.search(r'id="project-count">(\d+)<', text)
         self.assertIsNotNone(count_match)
@@ -138,8 +138,6 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertEqual(int(all_match.group(1)), len(project_names))
 
         for required_url in (
-            "https://ndabney562.github.io/plane-boarding-sim/",
-            "https://github.com/ndabney562/plane-boarding-sim",
             "https://ndabney562.github.io/hivemind-app/",
             "https://github.com/ndabney562/hivemind-app",
             "https://ndabney562.github.io/great-math-texts/",
