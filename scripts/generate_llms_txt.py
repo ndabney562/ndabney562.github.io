@@ -2,8 +2,9 @@
 """Generate /llms.txt for ndabney562.github.io from sitemap.xml and page metadata.
 
 Reads every <loc> URL from sitemap.xml, extracts the <title> and
-<meta name="description"> from each local index.html, groups pages by category,
-and writes a deterministic llms.txt file at the repository root.
+<meta name="description"> from each local index.html using html.parser,
+groups pages by category, and writes a deterministic llms.txt file at the
+repository root.
 
 Usage:
   python3 -I scripts/generate_llms_txt.py
@@ -16,6 +17,7 @@ import html
 import re
 import sys
 import xml.etree.ElementTree as ET
+from html.parser import HTMLParser
 from pathlib import Path
 
 SITE = "https://ndabney562.github.io"
@@ -61,6 +63,35 @@ LEGAL_AND_APP_SLUGS = {
 }
 
 
+class _PageMetaParser(HTMLParser):
+    """Extract <title> and <meta name="description"> without regex truncation."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self._in_title = False
+        self._title_parts: list[str] = []
+        self.title: str = ""
+        self.description: str = ""
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag_l = tag.lower()
+        if tag_l == "title" and not self.title:
+            self._in_title = True
+        elif tag_l == "meta" and not self.description:
+            attr_map = {k.lower(): (v or "") for k, v in attrs}
+            if attr_map.get("name", "").strip().lower() == "description":
+                self.description = attr_map.get("content", "")
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag.lower() == "title" and self._in_title:
+            self._in_title = False
+            self.title = "".join(self._title_parts)
+
+    def handle_data(self, data: str) -> None:
+        if self._in_title:
+            self._title_parts.append(data)
+
+
 def load_sitemap_urls(sitemap_path: Path) -> list[str]:
     tree = ET.parse(sitemap_path)
     root = tree.getroot()
@@ -100,24 +131,21 @@ def _clean_text(raw: str) -> str:
     return re.sub(r"\s+", " ", html.unescape(raw)).strip()
 
 
-def extract_page_meta(html_path: Path) -> tuple[str, str]:
-    text = html_path.read_text(encoding="utf-8")
-
-    title_match = re.search(r"<title>(.*?)</title>", text, re.S | re.I)
-    if not title_match:
-        raise RuntimeError(f"Missing <title> in {html_path}")
-    title = _clean_text(title_match.group(1))
-
-    desc = ""
-    for tag in re.findall(r"<meta\b[^>]*>", text, re.I):
-        if re.search(r'\bname\s*=\s*["\']description["\']', tag, re.I):
-            content_match = re.search(r'\bcontent\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', tag, re.I)
-            if content_match:
-                desc = _clean_text(content_match.group(1) or content_match.group(2) or "")
-                break
+def extract_page_meta_from_html(text: str, source_label: str = "<html_input>") -> tuple[str, str]:
+    parser = _PageMetaParser()
+    parser.feed(text)
+    parser.close()
+    title = _clean_text(parser.title)
+    desc = _clean_text(parser.description)
+    if not title:
+        raise RuntimeError(f"Missing <title> in {source_label}")
     if not desc:
-        raise RuntimeError(f"Missing <meta name='description'> in {html_path}")
+        raise RuntimeError(f"Missing <meta name='description'> in {source_label}")
     return title, desc
+
+
+def extract_page_meta(html_path: Path) -> tuple[str, str]:
+    return extract_page_meta_from_html(html_path.read_text(encoding="utf-8"), str(html_path))
 
 
 def render_llms_txt(repo_root: Path = REPO_ROOT) -> str:

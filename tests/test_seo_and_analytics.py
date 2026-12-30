@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import generate_llms_txt  # noqa: E402
 import submit_indexnow  # noqa: E402
 
 SITE = "https://ndabney562.github.io"
@@ -155,8 +156,6 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertIn('<meta name="apple-itunes-app" content="app-id=6841108187">', text)
 
     def test_llms_txt_generated_and_covers_all_sitemap_urls(self) -> None:
-        import generate_llms_txt  # noqa: PLC0415
-
         llms_path = REPO_ROOT / "llms.txt"
         self.assertTrue(llms_path.exists(), "llms.txt must exist at repo root")
         actual = llms_path.read_text(encoding="utf-8")
@@ -166,7 +165,8 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertTrue(actual.startswith("# "))
         self.assertIn("\n> ", actual)
 
-        links = re.findall(r"^- \[([^\]]+)\]\((https://ndabney562\.github\.io/[^)]*)\): (.+)$", actual, re.M)
+        link_re = re.compile(r"^- \[(.+)\]\((https://ndabney562\.github\.io/[^)]*)\): (.+)$", re.M)
+        links = link_re.findall(actual)
         linked_urls = {url for _, url, _ in links}
         self.assertEqual(linked_urls, self.sitemap_urls)
 
@@ -179,6 +179,18 @@ class TestSeoAndAnalytics(unittest.TestCase):
             with self.subTest(url=url):
                 self.assertGreaterEqual(len(title.strip()), 5)
                 self.assertGreaterEqual(len(desc.strip()), 15)
+
+        # Regression: quoted '>' inside meta description and brackets in title
+        parsed_title, parsed_desc = generate_llms_txt.extract_page_meta_from_html(
+            '<head><title>Quarterly Tax Calculator [2027]</title>'
+            '<meta name="description" content="Check whether your score is > 70 before filing."></head>'
+        )
+        self.assertEqual(parsed_title, "Quarterly Tax Calculator [2027]")
+        self.assertEqual(parsed_desc, "Check whether your score is > 70 before filing.")
+        self.assertEqual(
+            link_re.findall(f"- [{parsed_title}]({SITE}/example/): {parsed_desc}"),
+            [(parsed_title, f"{SITE}/example/", parsed_desc)],
+        )
 
 
 if __name__ == "__main__":
