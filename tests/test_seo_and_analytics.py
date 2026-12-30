@@ -106,16 +106,22 @@ class TestSeoAndAnalytics(unittest.TestCase):
             if 'http-equiv="refresh"' in privacy_text.lower():
                 continue
             rel = privacy_page.relative_to(REPO_ROOT).as_posix()
+            plain_text = re.sub(r"<[^>]+>", "", privacy_text)
             with self.subTest(privacy_page=rel):
                 self.assertIn(
                     "Cloudflare Web Analytics",
-                    privacy_text,
+                    plain_text,
                     f"{rel} must disclose Cloudflare Web Analytics used on sibling index.html",
                 )
+                # Catch any blanket (non-iOS-scoped) "We do not collect ... usage analytics" denial
+                # even if a Cloudflare disclosure was appended elsewhere on the page.
                 self.assertNotRegex(
-                    privacy_text,
-                    r"Applies to [^<]+Web Calculator.*do <strong>not</strong> collect[^<]+usage analytics",
-                    f"{rel} cannot claim zero web analytics while sibling index.html loads Cloudflare beacon",
+                    plain_text,
+                    re.compile(
+                        r"Applies to [^\n]+Web Calculator.*?\bWe do not collect[^.]+usage analytics",
+                        re.S | re.I,
+                    ),
+                    f"{rel} must scope zero-analytics claims to the iOS app, not a blanket 'We do not collect ... usage analytics'",
                 )
 
 
