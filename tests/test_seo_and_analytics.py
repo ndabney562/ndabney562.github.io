@@ -124,6 +124,34 @@ class TestSeoAndAnalytics(unittest.TestCase):
                     f"{rel} must scope zero-analytics claims to the iOS app, not a blanket 'We do not collect ... usage analytics'",
                 )
 
+    def test_portfolio_index_catalog_links_and_counts(self) -> None:
+        text = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        project_names = re.findall(r'^\s+name:\s*"([^"]+)"', text, re.M)
+        self.assertGreaterEqual(len(project_names), 14)
+
+        count_match = re.search(r'id="project-count">(\d+)<', text)
+        self.assertIsNotNone(count_match)
+        self.assertEqual(int(count_match.group(1)), len(project_names))
+
+        all_match = re.search(r'data-filter="all">All \((\d+)\)<', text)
+        self.assertIsNotNone(all_match)
+        self.assertEqual(int(all_match.group(1)), len(project_names))
+
+        for required_url in (
+            "https://ndabney562.github.io/plane-boarding-sim/",
+            "https://github.com/ndabney562/plane-boarding-sim",
+            "https://ndabney562.github.io/hivemind-app/",
+            "https://github.com/ndabney562/hivemind-app",
+            "https://ndabney562.github.io/great-math-texts/",
+            "https://ndabney562.github.io/inside-macos/",
+            "https://agent-builder.drapery-21-land.workers.dev",
+            "https://github.com/ndabney562/local-trainer",
+        ):
+            self.assertIn(required_url, text)
+
+        self.assertIn("Auto AI Gen Repo (Archived)", text)
+        self.assertIn("View Auto AI Gen Repo (Archived) ↗", text)
+
 
 if __name__ == "__main__":
     unittest.main()

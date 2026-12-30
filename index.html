@@ -636,7 +636,7 @@
 
       <div class="stats-grid">
         <div class="stat-card">
-          <div class="stat-value" id="project-count">13</div>
+          <div class="stat-value" id="project-count">14</div>
           <div class="stat-label">Personal &amp; engineering builds</div>
         </div>
         <div class="stat-card">
@@ -727,7 +727,9 @@
               <span class="pill">Python / MCP</span>
             </div>
             <div class="card-actions">
-              <button class="btn btn-primary" type="button" data-case="hive-ecosystem">Read Case Study</button>
+              <a class="btn btn-primary" href="https://ndabney562.github.io/hivemind-app/" target="_blank" rel="noopener">Explore Public Page ↗</a>
+              <a class="btn" href="https://github.com/ndabney562/hivemind-app" target="_blank" rel="noopener">Public Repo</a>
+              <button class="btn" type="button" data-case="hive-ecosystem">Read Case Study</button>
             </div>
           </div>
         </article>
@@ -838,7 +840,7 @@
 
       <div class="controls">
         <div class="filter-pills" role="tablist" aria-label="Project categories">
-          <button class="filter-btn active" type="button" data-filter="all">All (13)</button>
+          <button class="filter-btn active" type="button" data-filter="all">All (14)</button>
           <button class="filter-btn" type="button" data-filter="games">Games</button>
           <button class="filter-btn" type="button" data-filter="3d">3D &amp; Simulation</button>
           <button class="filter-btn" type="button" data-filter="web">Web Tools &amp; Learning</button>
@@ -979,11 +981,25 @@
         name: "HiveMind AI",
         category: "apps",
         kind: "Daily planner and AI app",
-        badges: [{ text: "Private Beta", cls: "badge-private" }],
+        badges: [{ text: "Shared Code Public", cls: "badge-open" }, { text: "Private Beta", cls: "badge-private" }],
         summary: "One iPhone and Mac app: daily plan, multi-AI chat, social media studio, project scorecard and map, music practice tools and menu help.",
         stack: ["Swift 6", "SwiftUI", "CloudKit", "Python", "MCP"],
         links: [
+          { label: "Public Page ↗", href: "https://ndabney562.github.io/hivemind-app/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/hivemind-app" },
           { label: "Case Study", caseId: "hive-ecosystem" }
+        ]
+      },
+      {
+        name: "Plane Boarding Simulator",
+        category: "3d",
+        kind: "Boarding simulation",
+        badges: [{ text: "Live Demo", cls: "badge-live" }, { text: "Open Source", cls: "badge-open" }],
+        summary: "Interactive 144-passenger airplane boarding simulator comparing Back-to-Front, Random, and Steffen Optimal boarding strategies.",
+        stack: ["HTML5", "JavaScript", "Simulation"],
+        links: [
+          { label: "Live Demo ↗", href: "https://ndabney562.github.io/plane-boarding-sim/" },
+          { label: "GitHub", href: "https://github.com/ndabney562/plane-boarding-sim" }
         ]
       },
       {
@@ -1006,7 +1022,7 @@
         summary: "Durable multi-model engineering control plane plus local git claim locks, cross-model review hooks, 3-lane macOS LaunchAgent job runner, and stdio MCP bridge. Auto AI Gen is archived and replaced by HiveMind.",
         stack: ["Python", "MCP", "launchd", "Git Hooks", "Multi-Agent"],
         links: [
-          { label: "Auto AI Gen Repo", href: "https://github.com/ndabney562/auto-ai-gen" },
+          { label: "Auto AI Gen Repo (Archived)", href: "https://github.com/ndabney562/auto-ai-gen" },
           { label: "Case Study", caseId: "5ai-control-plane" }
         ]
       },
@@ -1163,7 +1179,7 @@
             <li><strong>Cross-Model Review &amp; Guardrails:</strong> Changes are reviewed by a different model family before merge, paired with automated secret-leak and disk-headroom checks.</li>
           </ul>
           <div style="margin-top:20px;display:flex;gap:10px;flex-wrap:wrap;">
-            <a class="btn btn-primary" href="https://github.com/ndabney562/auto-ai-gen" target="_blank" rel="noopener">View Auto AI Gen Repo ↗</a>
+            <a class="btn btn-primary" href="https://github.com/ndabney562/auto-ai-gen" target="_blank" rel="noopener">View Auto AI Gen Repo (Archived) ↗</a>
             <a class="btn" href="https://github.com/ndabney562/weekly-cleanup" target="_blank" rel="noopener">View Weekly Cleanup ↗</a>
           </div>
         `
