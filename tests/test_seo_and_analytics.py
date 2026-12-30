@@ -94,6 +94,30 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertEqual(payload["keyLocation"], f"{SITE}/{key}.txt")
         self.assertEqual(len(payload["urlList"]), len(self.pages))
 
+    def test_privacy_pages_disclose_web_analytics_when_beacon_present(self) -> None:
+        for privacy_page in sorted(REPO_ROOT.glob("*/privacy.html")):
+            index_page = privacy_page.parent / "index.html"
+            if not index_page.exists():
+                continue
+            index_text = index_page.read_text(encoding="utf-8")
+            if "static.cloudflareinsights.com/beacon.min.js" not in index_text:
+                continue
+            privacy_text = privacy_page.read_text(encoding="utf-8")
+            if 'http-equiv="refresh"' in privacy_text.lower():
+                continue
+            rel = privacy_page.relative_to(REPO_ROOT).as_posix()
+            with self.subTest(privacy_page=rel):
+                self.assertIn(
+                    "Cloudflare Web Analytics",
+                    privacy_text,
+                    f"{rel} must disclose Cloudflare Web Analytics used on sibling index.html",
+                )
+                self.assertNotRegex(
+                    privacy_text,
+                    r"Applies to [^<]+Web Calculator.*do <strong>not</strong> collect[^<]+usage analytics",
+                    f"{rel} cannot claim zero web analytics while sibling index.html loads Cloudflare beacon",
+                )
+
 
 if __name__ == "__main__":
     unittest.main()
