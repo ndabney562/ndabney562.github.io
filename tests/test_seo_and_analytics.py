@@ -9,6 +9,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO_ROOT / "scripts"))
+import generate_llms_txt  # noqa: E402
 import submit_indexnow  # noqa: E402
 
 SITE = "https://ndabney562.github.io"
@@ -149,6 +150,47 @@ class TestSeoAndAnalytics(unittest.TestCase):
 
         self.assertIn("Auto AI Gen Repo (Archived)", text)
         self.assertIn("View Auto AI Gen Repo (Archived) ↗", text)
+
+    def test_duecheck_smart_app_banner(self) -> None:
+        text = (REPO_ROOT / "duecheck-inspection-checker" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('<meta name="apple-itunes-app" content="app-id=6841108187">', text)
+
+    def test_llms_txt_generated_and_covers_all_sitemap_urls(self) -> None:
+        llms_path = REPO_ROOT / "llms.txt"
+        self.assertTrue(llms_path.exists(), "llms.txt must exist at repo root")
+        actual = llms_path.read_text(encoding="utf-8")
+        expected = generate_llms_txt.render_llms_txt(REPO_ROOT)
+        self.assertEqual(actual, expected, "llms.txt is out of date; run scripts/generate_llms_txt.py")
+
+        self.assertTrue(actual.startswith("# "))
+        self.assertIn("\n> ", actual)
+
+        link_re = re.compile(r"^- \[(.+)\]\((https://ndabney562\.github\.io/[^)]*)\): (.+)$", re.M)
+        links = link_re.findall(actual)
+        linked_urls = {url for _, url, _ in links}
+        self.assertEqual(linked_urls, self.sitemap_urls)
+
+        tool_urls = [
+            url for url in linked_urls
+            if url != f"{SITE}/" and not any(url.endswith(f"/{slug}/") for slug in NO_JSONLD_ALLOWED)
+        ]
+        self.assertGreaterEqual(len(tool_urls), 25, "llms.txt must cover all 25+ live calculators/tools")
+        for title, url, desc in links:
+            with self.subTest(url=url):
+                self.assertGreaterEqual(len(title.strip()), 5)
+                self.assertGreaterEqual(len(desc.strip()), 15)
+
+        # Regression: quoted '>' inside meta description and brackets in title
+        parsed_title, parsed_desc = generate_llms_txt.extract_page_meta_from_html(
+            '<head><title>Quarterly Tax Calculator [2027]</title>'
+            '<meta name="description" content="Check whether your score is > 70 before filing."></head>'
+        )
+        self.assertEqual(parsed_title, "Quarterly Tax Calculator [2027]")
+        self.assertEqual(parsed_desc, "Check whether your score is > 70 before filing.")
+        self.assertEqual(
+            link_re.findall(f"- [{parsed_title}]({SITE}/example/): {parsed_desc}"),
+            [(parsed_title, f"{SITE}/example/", parsed_desc)],
+        )
 
 
 if __name__ == "__main__":
