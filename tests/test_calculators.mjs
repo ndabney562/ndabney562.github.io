@@ -226,6 +226,10 @@ test("nclex-2027-study-calculator", () => {
   const html = readPage("nclex-2027-study-calculator");
   assert.equal(countCanonical(html), 1, "expected exactly 1 canonical link");
   assert.ok(!html.includes("Map your daily NGN case studies"), "must drop unimplemented meta claim");
+  assert.ok(html.includes("$350 USD") && html.includes("$570 CAD") && html.includes("February 1, 2027"), "must include Feb 1, 2027 fee hike alert");
+  assert.ok(html.includes("85–150 items") && html.includes("5 hours") && html.includes("0.00-logit"), "must include official NCLEX-RN exam specs");
+  assert.ok(html.includes("https://www.nclex.com/test-plans.page") && html.includes("https://www.nclex.com/fees-payment.page"), "must link official NCSBN sources");
+  assert.ok(html.includes("utm_campaign=nclex_2027&amp;utm_content=paid") && html.includes("utm_campaign=nclex_2027&amp;utm_content=free"), "must include split dual-CTA UTMs");
   for (const name of [
     "Management of Care",
     "Safety and Infection Prevention and Control",
@@ -240,35 +244,42 @@ test("nclex-2027-study-calculator", () => {
   }
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-  const body = scriptMatch[1].replace(/\['hours','weeks','days'\][\s\S]*$/, "return { SECTIONS, update };");
+  const body = scriptMatch[1].replace(/\['hours','weeks','days'[\s\S]*$/, "return { SECTIONS, update };");
 
-  function run(hours, weeks, days) {
+  function run(hours, weeks, days, qbank = 2000) {
     const els = {
       hours: { value: String(hours) },
       weeks: { value: String(weeks) },
       days: { value: String(days) },
+      qbank: { value: String(qbank) },
       wkHrs: { textContent: "" },
       dayHrs: { textContent: "" },
+      qDay: { textContent: "" },
       pace: { textContent: "" },
       breakdown: { innerHTML: "" },
     };
     const document = { getElementById: (id) => els[id] };
     const { SECTIONS, update } = vm.runInNewContext(`(function(document){${body}})`, { Math, Number, String })(document);
     update();
-    return { SECTIONS, wkHrs: els.wkHrs.textContent, dayHrs: els.dayHrs.textContent, pace: els.pace.textContent };
+    return { SECTIONS, wkHrs: els.wkHrs.textContent, dayHrs: els.dayHrs.textContent, qDay: els.qDay.textContent, pace: els.pace.textContent };
   }
 
   const r1 = run(180, 8, 6);
   assert.equal(r1.SECTIONS.length, 8);
   assert.equal(Math.round(r1.SECTIONS.reduce((a, [, w]) => a + w, 0) * 100), 100);
   assert.equal(r1.wkHrs, "22.5h");
+  assert.equal(r1.qDay, "42 Qs");
   assert.equal(r1.pace, "Intensive");
-  const rZero = run(0, 0, 0);
+  const rZero = run(0, 0, 0, 0);
   assert.equal(rZero.wkHrs, "20.0h");
   assert.equal(rZero.dayHrs, "20.0h");
-  const rBlank = run("  ", "", "");
+  assert.equal(rZero.qDay, "100 Qs");
+  const rBlank = run("  ", "", "", "");
   assert.equal(rBlank.wkHrs, "22.5h");
   assert.equal(run(1200, 2, 7).pace, "Impossible (>24h/day)");
+  const rClamp = run(5000, 100, 7, 50000);
+  assert.equal(rClamp.wkHrs, "23.1h");
+  assert.equal(rClamp.qDay, "27 Qs");
 });
 
 // 6. security-plus-sy0-801-cutoff-calculator
@@ -281,9 +292,13 @@ test("security-plus-sy0-801-cutoff-calculator", () => {
   );
   assert.ok(!html.includes("334 to 106"), "must remove unverified acronym claim");
   assert.ok(html.includes("Threats, Vulnerabilities, and Mitigations"), "must include V7 Domain 2.0 footnote");
+  assert.ok(html.includes("90 questions") && html.includes("90 minutes") && html.includes("750"), "must include official Security+ exam specs");
+  assert.ok(html.includes("https://www.comptia.org/en-us/certifications/security/v7/") && html.includes("https://www.comptia.org/en-us/certifications/security/v8/"), "must link official CompTIA sources");
+  assert.ok(html.includes("utm_campaign=security_plus_2027&amp;utm_content=paid") && html.includes("utm_campaign=security_plus_2027&amp;utm_content=free"), "must include split dual-CTA UTMs");
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>\s*<\/body>/);
   assert.ok(scriptMatch, "inline script must exist");
+  assert.ok(scriptMatch[1].includes("calc();"), "must auto-run calc() on load");
   const body = scriptMatch[1] + "\nreturn { calc };";
 
   function run(cfg, refDate = new Date(2026, 11, 28, 17, 0, 0)) {
@@ -309,6 +324,10 @@ test("security-plus-sy0-801-cutoff-calculator", () => {
   assert.ok(run({ lang: "en", progress: 30, hours: 10, target: "2027-04-30" }).verdict.includes("Finish SY0-701"));
   assert.ok(run({ lang: "en", progress: 30, hours: 1, target: "2027-04-15" }).verdict.includes("Start Fresh on SY0-801"));
   assert.ok(run({ lang: "en", progress: 50, hours: 0, target: "2027-04-15" }).detail.includes("1 hrs/week"));
+  assert.ok(run({ lang: "en", progress: 50, hours: 200, target: "2027-04-15" }).detail.includes("50 hrs/week"), "must clamp hours to 50");
+  const sLowProgFast = run({ lang: "en", progress: 20, hours: 15, target: "2027-04-15" });
+  assert.ok(sLowProgFast.verdict.includes("Start Fresh on SY0-801"));
+  assert.ok(sLowProgFast.detail.includes("still mathematically feasible"), "must include nuance note for <30% fast-pace candidates");
   const s9 = run({ lang: "en", progress: 100, hours: 10, target: "2027-06-01" });
   assert.ok(s9.verdict.includes("Start Fresh on SY0-801"));
   assert.ok(s9.detail.includes("~9 weeks"));
@@ -402,11 +421,18 @@ test("cissp-2027-cutoff-calculator", () => {
   );
   assert.ok(html.includes("@media (max-width: 480px)"), "missing 480px responsive CSS");
   assert.ok(html.includes('tabindex="0"') && html.includes('role="region"'), "missing keyboard-scrollable table region");
+  assert.ok(html.includes("https://www.isc2.org/Insights/2026/11/cissp-exam-outline-update") && html.includes("https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline"), "must link official ISC2 sources");
+  assert.ok(html.includes("utm_campaign=cissp_2027&amp;utm_content=paid") && html.includes("utm_campaign=cissp_2027&amp;utm_content=free"), "must include split dual-CTA UTMs");
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "inline script must exist");
+  assert.ok(scriptMatch[1].includes("runCalc();"), "must auto-run runCalc() on load");
 
-  function runCase(examDateVal, totalHrsVal) {
+  function sumHrs(cells) {
+    return cells.reduce((acc, c) => acc + parseInt(c.textContent, 10), 0);
+  }
+
+  function runCase(examDateVal, totalHrsVal, refDate = new Date(2027, 0, 1, 12, 0, 0)) {
     const rowCells = [
       { dataset: { w24: "0.16", w27: "0.136" }, textContent: "" },
       { dataset: { w24: "0.10", w27: "0.120" }, textContent: "" },
@@ -425,20 +451,38 @@ test("cissp-2027-cutoff-calculator", () => {
       detail: { textContent: "" },
     };
     const ctx = {
-      document: { getElementById: (id) => els[id], querySelectorAll: () => rowCells },
-      Date, Math, Number, String,
+      document: {
+        getElementById: (id) => els[id],
+        querySelectorAll: (sel) => (sel === "#rows td[data-w27]" ? rowCells : []),
+      },
+      Date, Math, Number, String, Array,
+      __refDate: refDate,
     };
-    vm.runInNewContext(scriptMatch[1] + "\nrunCalc();", ctx);
+    vm.runInNewContext(scriptMatch[1] + "\nrunCalc(__refDate);", ctx);
     return { els, rowCells };
   }
 
-  assert.equal(runCase("2027-04-14", 140).rowCells[0].textContent, "22 hrs");
+  const preCutoff = runCase("2027-04-14", 140);
+  assert.equal(preCutoff.rowCells[0].textContent, "23 hrs");
+  assert.equal(sumHrs(preCutoff.rowCells), 140, "2024 outline domain hours must sum exactly to 140");
+  assert.ok(preCutoff.els.verdict.textContent.includes("Retake Crossover Warning"), "Mar 16–Apr 14 must trigger 30-day retake crossover warning");
+
+  const safePreCutoff = runCase("2027-03-10", 140);
+  assert.ok(!safePreCutoff.els.verdict.textContent.includes("Retake Crossover"), "dates before Mar 16 must not trigger retake crossover warning");
+
+  const past = runCase("2026-12-01", 140);
+  assert.ok(past.els.verdict.textContent.includes("Past"), "past exam date must trigger past-date warning");
+
   const onCutoff = runCase("2027-04-15", 140);
   assert.equal(onCutoff.rowCells[0].textContent, "19 hrs");
   assert.equal(onCutoff.rowCells[1].textContent, "17 hrs");
+  assert.equal(sumHrs(onCutoff.rowCells), 140, "2027 outline domain hours must sum exactly to 140 (fixing 141h drift)");
+
   const zero = runCase("2027-04-15", 0);
   assert.equal(zero.rowCells[0].textContent, "5 hrs");
   assert.equal(zero.rowCells[1].textContent, "5 hrs");
+  assert.equal(sumHrs(zero.rowCells), 40, "clamped min 40h must sum exactly to 40");
+  assert.equal(sumHrs(runCase("2027-04-15", 900).rowCells), 400, "clamped max 400h must sum exactly to 400");
   assert.equal(runCase("2027-04-15", " ").rowCells[0].textContent, "19 hrs");
 });
 
@@ -448,31 +492,43 @@ test("cpa-2027-study-calculator", () => {
   assert.equal(countCanonical(html), 1, "expected exactly 1 canonical link");
   assert.ok(html.includes("Jan 1, 2027"), "must reference Jan 1, 2027 blueprints");
   assert.ok(html.includes("75 passing score"), "must note 75 passing score");
+  assert.ok(html.includes("July 1–11, 2027") && html.includes("Oct 19, 2027") && html.includes("Dec 28, 2027"), "must include 2027 blackout and quarterly Core score releases");
+  assert.ok(html.includes("cpa-exam-platform-transition-what-candidates-need-to-know") && html.includes("learn-what-is-tested-on-the-cpa-exam") && html.includes("learn-more-about-cpa-exam-scoring-and-pass-rates"), "must link official AICPA sources");
+  assert.ok(html.includes("utm_campaign=cpa_2027&amp;utm_content=paid") && html.includes("utm_campaign=cpa_2027&amp;utm_content=free"), "must include split dual-CTA UTMs");
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
-  const body = scriptMatch[1].replace(/\['hours','weeks','days'\][\s\S]*$/, "return { update };");
+  const body = scriptMatch[1].replace(/\['hours','weeks','days'\][\s\S]*$/, "return { DISCIPLINE_SPLITS, update };");
 
-  function run(hours, weeks, days) {
+  function run(hours, weeks, days, discipline = "ISC") {
     const els = {
       hours: { value: String(hours) },
       weeks: { value: String(weeks) },
       days: { value: String(days) },
+      discipline: { value: discipline },
       wkHrs: { textContent: "" },
       dayHrs: { textContent: "" },
       pace: { textContent: "" },
       breakdown: { innerHTML: "" },
     };
     const document = { getElementById: (id) => els[id] };
-    const { update } = vm.runInNewContext(`(function(document){${body}})`, { Math, Number, String })(document);
+    const { DISCIPLINE_SPLITS, update } = vm.runInNewContext(`(function(document){${body}})`, { Math, Number, String })(document);
     update();
-    return { wkHrs: els.wkHrs.textContent, dayHrs: els.dayHrs.textContent, pace: els.pace.textContent };
+    return { DISCIPLINE_SPLITS, wkHrs: els.wkHrs.textContent, dayHrs: els.dayHrs.textContent, pace: els.pace.textContent, breakdown: els.breakdown.innerHTML };
   }
 
-  assert.equal(run(400, 20, 6).wkHrs, "20.0h");
-  assert.equal(run(400, 20, 6).pace, "Intensive");
+  const rDefault = run(400, 20, 6);
+  assert.equal(rDefault.wkHrs, "20.0h");
+  assert.equal(rDefault.pace, "Intensive");
+  for (const key of ["ISC", "BAR", "TCP"]) {
+    const total = Math.round(rDefault.DISCIPLINE_SPLITS[key].reduce((s, [, w]) => s + w, 0) * 100);
+    assert.equal(total, 100, `CPA ${key} split must sum to 100%`);
+  }
+  assert.ok(run(400, 20, 6, "BAR").breakdown.includes("BAR (Business Analysis & Reporting — 43.9% pass)") && run(400, 20, 6, "BAR").breakdown.includes("(24%)"));
+  assert.ok(run(400, 20, 6, "TCP").breakdown.includes("TCP (Tax Compliance & Planning — 79.8% pass)") && run(400, 20, 6, "TCP").breakdown.includes("(18%)"));
   assert.equal(run(0, 0, 0).wkHrs, "20.0h");
   assert.equal(run(0, 0, 0).dayHrs, "20.0h");
   assert.equal(run(1200, 2, 7).pace, "Impossible (>24h/day)");
+  assert.equal(run(5000, 100, 7).wkHrs, "23.1h", "must clamp hours <= 1200 and weeks <= 52");
 });
 
 // 10. mcat-2027-study-calculator

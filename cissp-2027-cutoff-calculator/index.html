@@ -50,6 +50,7 @@
       th, td { padding: 6px; }
     }
     footer { text-align: center; font-size: 12px; color: var(--muted); margin-top: 24px; }
+    footer a { color: #93c5fd; text-decoration: underline; }
   </style>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc0e6df794744fc39da6452daf4b5b0b"}'></script><!-- End Cloudflare Web Analytics -->
   <meta property="og:url" content="https://ndabney562.github.io/cissp-2027-cutoff-calculator/">
@@ -78,8 +79,8 @@
       <p class="verdict" id="verdict"></p>
       <p class="meta" id="detail"></p>
       <div class="cta-row">
-        <a class="cta cta-primary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Get CISSP 2027 Command Center (Excel + Guide)</a>
-        <a class="cta cta-secondary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Download Free 2024-to-2027 Delta Checklist</a>
+        <a class="cta cta-primary" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=cissp_2027&amp;utm_content=paid" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Explore 2027 Exam Command Centers &rarr;</a>
+        <a class="cta cta-secondary" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=cissp_2027&amp;utm_content=free" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Browse Free 2027 Study Checklists &rarr;</a>
       </div>
     </div>
 
@@ -96,13 +97,13 @@
           <tr><td>5. Identity &amp; Access Management (IAM)</td><td>13.0%</td><td>13.6%</td><td data-w24="0.13" data-w27="0.136">19 hrs</td></tr>
           <tr><td>6. Security Assessment &amp; Testing</td><td>12.0%</td><td>11.2%</td><td data-w24="0.12" data-w27="0.112">16 hrs</td></tr>
           <tr><td>7. Security Operations</td><td>13.0%</td><td>12.8%</td><td data-w24="0.13" data-w27="0.128">18 hrs</td></tr>
-          <tr><td>8. Software Development Security</td><td>10.0%</td><td>11.2%</td><td data-w24="0.10" data-w27="0.112">16 hrs</td></tr>
+          <tr><td>8. Software Development Security</td><td>10.0%</td><td>11.2%</td><td data-w24="0.10" data-w27="0.112">15 hrs</td></tr>
         </tbody>
       </table>
       </div>
     </div>
 
-    <footer>CAT format stays 100–150 items, 3 hours, 700/1,000 passing standard under both outlines.</footer>
+    <footer>CAT format stays 100–150 items, 3 hours, 700/1,000 passing standard under both outlines. Official Sources: <a href="https://www.isc2.org/Insights/2026/11/cissp-exam-outline-update" target="_blank" rel="noopener noreferrer">ISC2 Outline Update</a> &amp; <a href="https://www.isc2.org/certifications/cissp/cissp-certification-exam-outline" target="_blank" rel="noopener noreferrer">CISSP Exam Outline</a>. Not affiliated with ISC2 or CISSP&reg;.</footer>
   </div>
 
   <script>
@@ -111,29 +112,75 @@
       const n = Number(raw);
       return Number.isFinite(n) ? n : fallback;
     }
-    function runCalc() {
+    function allocateExactHours(totalHrs, weights) {
+      const exact = weights.map((w, idx) => {
+        const raw = totalHrs * w;
+        const floor = Math.floor(raw);
+        return { idx, floor, frac: raw - floor };
+      });
+      let remaining = totalHrs - exact.reduce((sum, item) => sum + item.floor, 0);
+      const ranked = [...exact].sort((a, b) => (b.frac - a.frac) || (a.idx - b.idx));
+      for (let i = 0; i < remaining; i++) {
+        ranked[i].floor += 1;
+      }
+      const result = new Array(weights.length);
+      exact.forEach(item => { result[item.idx] = item.floor; });
+      return result;
+    }
+    function runCalc(nowOverride) {
       const dateStr = String(document.getElementById('examDate').value || '').trim() || '2027-05-15';
-      const hrs = Math.max(40, parseNum(document.getElementById('totalHrs').value, 140));
-      const d = new Date(dateStr + 'T00:00:00');
+      const hrs = Math.min(400, Math.max(40, Math.round(parseNum(document.getElementById('totalHrs').value, 140))));
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return;
+      const d = new Date(dateStr + 'T00:00:00Z');
       if (Number.isNaN(d.getTime())) return;
-      const cutoff = new Date('2027-04-15T00:00:00');
+      const now = (nowOverride instanceof Date || typeof nowOverride === 'string') ? new Date(nowOverride) : new Date();
+      const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
+      const cutoff = new Date('2027-04-15T00:00:00Z');
+      const retakeWindowStart = new Date('2027-03-16T00:00:00Z');
       const is2027 = d >= cutoff;
+      const isPast = d < today;
+      const isRetakeRisk = !isPast && !is2027 && d >= retakeWindowStart;
 
       const box = document.getElementById('result');
       box.style.display = 'block';
-      box.className = is2027 ? 'card result gold' : 'card result';
-      document.getElementById('verdict').textContent = is2027
-        ? 'Your Exam Uses the Revised April 15, 2027 CISSP Outline'
-        : 'Your Exam Uses the Current 2024 CISSP Outline (Through April 14, 2027)';
-      document.getElementById('detail').textContent = is2027
-        ? 'Focus extra time on Asset Security (+2.0%), Software Development Security (+1.2%), IAM (+0.6%), and new 2027 topics (AI ethics, post-quantum cryptography, NIST SSDF, memory-safe languages, SOAR/EDR/XDR).'
-        : 'Stay on the 2024 outline (Domain 1 = 16%). Warning: if you slip past April 14, 2027 or need a retake after that date, your sitting automatically switches to the 2027 outline.';
+      box.className = (is2027 || isPast || isRetakeRisk) ? 'card result gold' : 'card result';
 
-      document.querySelectorAll('#rows td[data-w27]').forEach(td => {
-        const w = is2027 ? Number(td.dataset.w27) : Number(td.dataset.w24);
-        td.textContent = Math.round(hrs * w) + ' hrs';
+      if (isPast) {
+        document.getElementById('verdict').textContent = 'Target Exam Date Is in the Past';
+        document.getElementById('detail').textContent = `Your selected date (${dateStr}) is before today (${today.toISOString().slice(0,10)}). Enter an upcoming exam date to confirm whether the 2024 or April 15, 2027 CISSP outline applies.`;
+      } else if (is2027) {
+        document.getElementById('verdict').textContent = 'Your Exam Uses the Revised April 15, 2027 CISSP Outline';
+        document.getElementById('detail').textContent = 'Focus extra time on Asset Security (+2.0%), Software Development Security (+1.2%), IAM (+0.6%), and new 2027 topics (AI ethics, post-quantum cryptography, NIST SSDF, memory-safe languages, SOAR/EDR/XDR).';
+      } else if (isRetakeRisk) {
+        document.getElementById('verdict').textContent = '2024 CISSP Outline — 30-Day Retake Crossover Warning';
+        document.getElementById('detail').textContent = 'Your first sitting uses the 2024 outline (Domain 1 = 16%), but because ISC2 enforces a mandatory 30-day wait after a first failed attempt, any retake from a sitting on or after March 16, 2027 automatically crosses onto the revised April 15, 2027 outline.';
+      } else {
+        document.getElementById('verdict').textContent = 'Your Exam Uses the Current 2024 CISSP Outline (Through April 14, 2027)';
+        document.getElementById('detail').textContent = 'Stay on the 2024 outline (Domain 1 = 16%). Warning: if you slip past April 14, 2027 or need a retake after that date, your sitting automatically switches to the 2027 outline.';
+      }
+
+      const cells = Array.from(document.querySelectorAll('#rows td[data-w27]'));
+      const weights = cells.map(td => is2027 ? Number(td.dataset.w27) : Number(td.dataset.w24));
+      const allocated = allocateExactHours(hrs, weights);
+      cells.forEach((td, i) => {
+        td.textContent = allocated[i] + ' hrs';
       });
     }
+    ['examDate', 'totalHrs'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof el.addEventListener === 'function') {
+        el.addEventListener('input', () => runCalc());
+        el.addEventListener('change', () => runCalc());
+      }
+    });
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('a[data-utm]').forEach(a => {
+        const base = a.getAttribute && a.getAttribute('href');
+        const utm = a.dataset && a.dataset.utm;
+        if (base && utm && !base.includes('?')) a.setAttribute('href', base + '?' + utm);
+      });
+    }
+    runCalc();
   </script>
 </body>
 </html>
