@@ -7,26 +7,32 @@
 <meta name="description" content="Calculate your weekly and daily 2027 NCLEX-RN study hours mapped across all eight 2026–2029 NCSBN Client Needs categories.">
 <link rel="canonical" href="https://ndabney562.github.io/nclex-2027-study-calculator/">
 <style>
-  :root { --accent: #7c3aed; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
+  :root { --accent: #7c3aed; --warn: #f59e0b; --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { margin: 0; background: var(--bg); color: var(--text); padding: 24px 16px; line-height: 1.5; }
   .wrap { max-width: 720px; margin: 0 auto; }
   .card { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 24px; margin-bottom: 18px; }
+  .alert { background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.45); border-left: 4px solid var(--warn); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.88rem; color: #fde68a; }
+  .alert strong { color: #fef3c7; }
+  .alert a { color: #fcd34d; text-decoration: underline; }
   h1 { margin: 0 0 8px; font-size: 1.65rem; }
   .sub { color: var(--muted); margin: 0 0 20px; font-size: 0.96rem; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
   label { display: block; font-size: 0.85rem; color: var(--muted); margin-bottom: 6px; }
   input { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 1rem; }
-  .kpi-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-top: 18px; }
+  .kpi-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-top: 18px; }
   .kpi { background: #0f172a; border-radius: 12px; padding: 14px; text-align: center; border: 1px solid #334155; }
-  .kpi .val { font-size: 1.5rem; font-weight: 700; color: var(--accent); }
+  .kpi .val { font-size: 1.4rem; font-weight: 700; color: var(--accent); }
   .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
   .bar-row { margin: 12px 0; }
-  .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; }
+  .bar-head { display: flex; justify-content: space-between; font-size: 0.9rem; margin-bottom: 4px; gap: 8px; }
   .bar-track { height: 10px; background: #0f172a; border-radius: 99px; overflow: hidden; }
   .bar-fill { height: 100%; background: var(--accent); border-radius: 99px; }
   .note { font-size: 0.84rem; color: var(--muted); margin-top: 14px; padding-top: 12px; border-top: 1px solid #334155; }
-  .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin-top: 10px; }
+  .note a, .foot a { color: #c4b5fd; text-decoration: underline; }
+  .cta-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; }
+  .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 16px; border-radius: 12px; font-size: 0.94rem; }
+  .cta-secondary { background: transparent; border: 1px solid var(--accent); color: #ddd6fe; }
   .cta:hover { opacity: 0.92; }
   .foot { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
 </style>
@@ -54,28 +60,37 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="alert">
+    <strong>2027 Fee &amp; Exam Format Note:</strong> Effective <strong>February 1, 2027</strong>, NCSBN NCLEX registration fees rise from $200 to <strong>$350 USD</strong> (U.S. &amp; Australia) and $360 to <strong>$570 CAD</strong> (Canada), governed by registration date rather than exam date (<a href="https://www.nclex.com/fees-payment.page" target="_blank" rel="noopener noreferrer">NCSBN Fees</a>). Under the 2026–2029 Test Plan (Apr 1, 2026–Mar 31, 2029), the exam runs <strong>85–150 items</strong> (including 15 unscored pretest items), <strong>5 hours</strong> max, with a <strong>0.00-logit</strong> RN passing standard (&minus;0.18 PN) (<a href="https://www.nclex.com/test-plans.page" target="_blank" rel="noopener noreferrer">NCSBN Test Plans</a>).
+  </div>
   <div class="card">
-    <h1>NCLEX-RN 2027 Next Gen (NGN) Study & Question Pace Calculator</h1>
-    <p class="sub">Calculate your weekly and daily 2027 NCLEX-RN study hours mapped across all eight 2026–2029 NCSBN Client Needs categories.</p>
+    <h1>NCLEX-RN 2027 Next Gen (NGN) Study &amp; Question Pace Calculator</h1>
+    <p class="sub">Calculate your weekly and daily 2027 NCLEX-RN study hours and Q-bank pace mapped across all eight 2026–2029 NCSBN Client Needs categories.</p>
     <div class="grid">
       <div><label for="hours">Total Target Study Hours</label><input id="hours" type="number" min="40" max="1200" value="180"></div>
       <div><label for="weeks">Weeks Until Exam</label><input id="weeks" type="number" min="2" max="52" value="8"></div>
       <div><label for="days">Study Days / Week</label><input id="days" type="number" min="1" max="7" value="6"></div>
+      <div><label for="qbank">Target Q-Bank Questions</label><input id="qbank" type="number" min="200" max="10000" value="2000"></div>
     </div>
     <div class="kpi-row">
       <div class="kpi"><div class="val" id="wkHrs">—</div><div class="lbl">Hours / Week</div></div>
       <div class="kpi"><div class="val" id="dayHrs">—</div><div class="lbl">Hours / Study Day</div></div>
+      <div class="kpi"><div class="val" id="qDay">—</div><div class="lbl">Questions / Study Day</div></div>
       <div class="kpi"><div class="val" id="pace">—</div><div class="lbl">Pace Status</div></div>
     </div>
+    <p class="note">Pair your daily Q-bank target with at least <strong>3 unfolding NGN case-study sets per week</strong> (18 scored NGN items appear on the exam alongside stand-alone clinical judgment items).</p>
   </div>
   <div class="card">
     <h2 style="margin:0 0 12px;font-size:1.15rem;">2026–2029 NCLEX-RN Client Needs Weekly Split (Official Midpoints)</h2>
     <div id="breakdown"></div>
-    <p class="note">Based on the NCSBN 2026–2029 NCLEX-RN Test Plan (effective Apr 1, 2026–Mar 31, 2029). Next Generation NCLEX (NGN) Clinical Judgment is integrated across all eight Client Needs categories via 18 case study items (3 sets) plus ~10% stand-alone items.</p>
+    <p class="note">Based on the <a href="https://www.nclex.com/test-plans.page" target="_blank" rel="noopener noreferrer">NCSBN 2026–2029 NCLEX-RN Test Plan</a> (effective Apr 1, 2026–Mar 31, 2029). Next Generation NCLEX (NGN) Clinical Judgment is integrated across all eight Client Needs categories via 18 case study items (3 sets) plus ~10% stand-alone items.</p>
   </div>
   <div class="card">
-    <a class="cta" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Explore Our 2027 Exam-Prep Command Centers & Free Checklists &rarr;</a>
-    <p class="foot">100% Free &bull; Runs Offline &bull; Zero Login Required</p>
+    <div class="cta-row">
+      <a class="cta" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=nclex_2027&amp;utm_content=paid" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Explore 2027 Exam-Prep Command Centers &rarr;</a>
+      <a class="cta cta-secondary" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=nclex_2027&amp;utm_content=free" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Browse Free 2027 Exam Checklists &rarr;</a>
+    </div>
+    <p class="foot">100% Free &bull; Runs Offline &bull; Zero Login Required &bull; Official Sources: <a href="https://www.nclex.com/test-plans.page" target="_blank" rel="noopener noreferrer">NCSBN Test Plans</a> &amp; <a href="https://www.nclex.com/fees-payment.page" target="_blank" rel="noopener noreferrer">Fees</a> &bull; Not affiliated with NCSBN or NCLEX-RN&reg;.</p>
   </div>
 </div>
 <script>
@@ -95,13 +110,18 @@
     return Number.isFinite(n) ? n : fallback;
   }
   function update() {
-    const hours = Math.max(40, parseNum(document.getElementById('hours').value, 180));
-    const weeks = Math.max(2, parseNum(document.getElementById('weeks').value, 8));
+    const hours = Math.min(1200, Math.max(40, parseNum(document.getElementById('hours').value, 180)));
+    const weeks = Math.min(52, Math.max(2, parseNum(document.getElementById('weeks').value, 8)));
     const days = Math.min(7, Math.max(1, parseNum(document.getElementById('days').value, 6)));
+    const qbankEl = document.getElementById('qbank');
+    const qbank = Math.min(10000, Math.max(200, parseNum(qbankEl ? qbankEl.value : 2000, 2000)));
     const perWeek = hours / weeks;
     const perDay = perWeek / days;
+    const qPerDay = Math.ceil(qbank / (weeks * days));
     document.getElementById('wkHrs').textContent = perWeek.toFixed(1) + 'h';
     document.getElementById('dayHrs').textContent = perDay.toFixed(1) + 'h';
+    const qDayEl = document.getElementById('qDay');
+    if (qDayEl) qDayEl.textContent = qPerDay + ' Qs';
     document.getElementById('pace').textContent = perDay > 24
       ? 'Impossible (>24h/day)'
       : (perWeek <= 18 ? 'Sustainable' : (perWeek <= 28 ? 'Intensive' : 'Burnout Risk'));
@@ -112,7 +132,17 @@
       return `<div class="bar-row"><div class="bar-head"><span>${name}</span><span>${sHrs}h/wk (${pct}%)</span></div><div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div></div>`;
     }).join('');
   }
-  ['hours','weeks','days'].forEach(id => document.getElementById(id).addEventListener('input', update));
+  ['hours','weeks','days','qbank'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el && typeof el.addEventListener === 'function') el.addEventListener('input', update);
+  });
+  if (typeof document.querySelectorAll === 'function') {
+    document.querySelectorAll('a[data-utm]').forEach(a => {
+      const base = a.getAttribute('href');
+      const utm = a.dataset && a.dataset.utm;
+      if (base && utm && !base.includes('?')) a.setAttribute('href', base + '?' + utm);
+    });
+  }
   update();
 </script>
 </body>

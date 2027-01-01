@@ -28,6 +28,8 @@
     .badge { display: inline-block; background: rgba(16,185,129,0.16); color: #34d399; font-weight: 700; font-size: 12px; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.04em; text-transform: uppercase; }
     h1 { font-size: 28px; margin: 10px 0 8px; line-height: 1.2; }
     p.sub { color: var(--muted); margin: 0; font-size: 15px; }
+    .specs { margin: 12px 0 0; padding: 10px 14px; background: rgba(16,185,129,0.08); border: 1px solid rgba(16,185,129,0.28); border-radius: 10px; font-size: 13.5px; color: #cbd5e1; }
+    .specs a, footer a { color: #34d399; text-decoration: underline; }
     .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 22px; margin-bottom: 18px; }
     .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
     label { display: block; font-size: 13px; font-weight: 600; color: #cbd5e1; margin-bottom: 6px; }
@@ -57,6 +59,7 @@
       <span class="badge">2027 Exam Transition Tool • 100% Offline</span>
       <h1>CompTIA Security+ SY0-701 vs. SY0-801 Cutoff Calculator</h1>
       <p class="sub">SY0-801 launched Nov 17, 2026 and English SY0-701 retires June 11, 2027 (translated exams retire Aug 13, 2027). Find your safest exam version with a built-in 6-week retake buffer.</p>
+      <p class="specs"><strong>Official Exam Format (Both Versions):</strong> Max <strong>90 questions</strong> (multiple-choice &amp; performance-based questions [PBQs]), <strong>90 minutes</strong>, <strong>750</strong> passing score on a 100–900 scale (<a href="https://www.comptia.org/en-us/certifications/security/v7/" target="_blank" rel="noopener noreferrer">CompTIA V7 / SY0-701</a> &bull; <a href="https://www.comptia.org/en-us/certifications/security/v8/" target="_blank" rel="noopener noreferrer">CompTIA V8 / SY0-801</a>).</p>
     </header>
 
     <div class="card">
@@ -88,8 +91,8 @@
       <p class="verdict" id="verdict"></p>
       <p class="meta" id="detail"></p>
       <div class="cta-row">
-        <a class="cta cta-primary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Get SY0-801 Command Center (Excel + Guide)</a>
-        <a class="cta cta-secondary" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener">Download Free Shift Checklist PDF</a>
+        <a class="cta cta-primary" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=security_plus_2027&amp;utm_content=paid" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Explore 2027 Exam Command Centers &rarr;</a>
+        <a class="cta cta-secondary" data-utm="utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=security_plus_2027&amp;utm_content=free" href="https://grumpster21.gumroad.com/" target="_blank" rel="noopener noreferrer">Browse Free 2027 Study Checklists &rarr;</a>
       </div>
     </div>
 
@@ -108,7 +111,7 @@
       <p class="footnote">*In SY0-701 (V7), Domain 2.0 was titled "Threats, Vulnerabilities, and Mitigations" before SY0-801 (V8) renamed it "Threats, Vulnerabilities, and Attacks".</p>
     </div>
 
-    <footer>Built for 2027 CompTIA Security+ candidates. Both SY0-701 and SY0-801 award the exact same Security+ certification.</footer>
+    <footer>Built for 2027 CompTIA Security+ candidates. Both SY0-701 and SY0-801 award the exact same Security+ certification. Official Sources: <a href="https://www.comptia.org/en-us/certifications/security/v7/" target="_blank" rel="noopener noreferrer">CompTIA V7</a> &amp; <a href="https://www.comptia.org/en-us/certifications/security/v8/" target="_blank" rel="noopener noreferrer">CompTIA V8</a>. Not affiliated with CompTIA or Security+&reg;.</footer>
   </div>
 
   <script>
@@ -121,7 +124,7 @@
     function calc(nowOverride) {
       const lang = document.getElementById('lang').value;
       const progress = Math.max(0, Math.min(100, parseNum(document.getElementById('progress').value, 0)));
-      const hours = Math.max(1, parseNum(document.getElementById('hours').value, 10));
+      const hours = Math.min(50, Math.max(1, parseNum(document.getElementById('hours').value, 10)));
       const targetStr = String(document.getElementById('target').value || '').trim();
       const now = (nowOverride instanceof Date || typeof nowOverride === 'string') ? new Date(nowOverride) : new Date();
       const today = new Date(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()));
@@ -176,11 +179,33 @@
         v.textContent = 'Recommendation: Finish SY0-701 Before Cutoff';
         d.textContent = `You already have ${progress}% done and your pace finishes before the 6-week retake buffer (${safeCutoff.toISOString().slice(0,10)}) ahead of ${cutoff.toISOString().slice(0,10)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).${paceNote}`;
       } else {
+        let feasibleNote = '';
+        if (progress > 0 && progress < 30 && target <= safeCutoff && finishDate <= safeCutoff) {
+          feasibleNote = finishDate > target
+            ? ` Note: finishing SY0-701 (~${weeksNeeded} weeks, by ${finishDate.toISOString().slice(0,10)}) before the 6-week buffer (${safeCutoff.toISOString().slice(0,10)}) is still feasible if you prefer to stay on SY0-701, but that finishes after your target date (${target.toISOString().slice(0,10)}) — you would need to increase weekly hours or shift your target date.`
+            : ` Note: at ${hours} hrs/week, finishing SY0-701 (~${weeksNeeded} weeks, by ${finishDate.toISOString().slice(0,10)}) before your target date and the 6-week buffer (${safeCutoff.toISOString().slice(0,10)}) is still mathematically feasible if you prefer to stay on SY0-701.`;
+        }
         box.className = 'card result warn';
         v.textContent = 'Recommendation: Start Fresh on SY0-801 (V8)';
-        d.textContent = `With ${progress}% SY0-701 progress, ${hours} hrs/week, and a target date of ${target.toISOString().slice(0,10)}, starting fresh on SY0-801 (~${freshWeeks} weeks for 90h at ${hours} hrs/week) avoids the ${cutoff.toISOString().slice(0,10)} retirement clock, adds the new AI Security Risk objective, and updates Security+ for modern cloud and SecOps environments.`;
+        d.textContent = `With ${progress}% SY0-701 progress, ${hours} hrs/week, and a target date of ${target.toISOString().slice(0,10)}, starting fresh on SY0-801 (~${freshWeeks} weeks for 90h at ${hours} hrs/week) avoids the ${cutoff.toISOString().slice(0,10)} retirement clock, adds the new AI Security Risk objective, and updates Security+ for modern cloud and SecOps environments.${feasibleNote}`;
       }
     }
+
+    ['lang', 'progress', 'hours', 'target'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el && typeof el.addEventListener === 'function') {
+        el.addEventListener('input', () => calc());
+        el.addEventListener('change', () => calc());
+      }
+    });
+    if (typeof document.querySelectorAll === 'function') {
+      document.querySelectorAll('a[data-utm]').forEach(a => {
+        const base = a.getAttribute && a.getAttribute('href');
+        const utm = a.dataset && a.dataset.utm;
+        if (base && utm && !base.includes('?')) a.setAttribute('href', base + '?' + utm);
+      });
+    }
+    calc();
   </script>
 </body>
 </html>
