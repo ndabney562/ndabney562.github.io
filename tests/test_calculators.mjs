@@ -279,7 +279,8 @@ test("nclex-2027-study-calculator", () => {
   assert.equal(run(1200, 2, 7).pace, "Impossible (>24h/day)");
   const rClamp = run(5000, 100, 7, 50000);
   assert.equal(rClamp.wkHrs, "23.1h");
-  assert.equal(rClamp.qDay, "27 Qs");
+  assert.equal(rClamp.qDay, "28 Qs");
+  assert.equal(run(180, 52, 7, 2000).qDay, "6 Qs", "must round up daily Q-bank target so candidates reach goal");
 });
 
 // 6. security-plus-sy0-801-cutoff-calculator
@@ -328,6 +329,9 @@ test("security-plus-sy0-801-cutoff-calculator", () => {
   const sLowProgFast = run({ lang: "en", progress: 20, hours: 15, target: "2027-04-15" });
   assert.ok(sLowProgFast.verdict.includes("Start Fresh on SY0-801"));
   assert.ok(sLowProgFast.detail.includes("still mathematically feasible"), "must include nuance note for <30% fast-pace candidates");
+  const sLowProgMissTarget = run({ lang: "en", progress: 20, hours: 10, target: "2027-01-15" }, new Date(2027, 0, 1, 12, 0, 0));
+  assert.ok(sLowProgMissTarget.verdict.includes("Start Fresh on SY0-801"));
+  assert.ok(sLowProgMissTarget.detail.includes("after your target date") && sLowProgMissTarget.detail.includes("increase weekly hours or shift your target date"), "must flag when SY0-701 alternative misses target exam date");
   const s9 = run({ lang: "en", progress: 100, hours: 10, target: "2027-06-01" });
   assert.ok(s9.verdict.includes("Start Fresh on SY0-801"));
   assert.ok(s9.detail.includes("~9 weeks"));

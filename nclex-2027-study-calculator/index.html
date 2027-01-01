@@ -117,7 +117,7 @@
     const qbank = Math.min(10000, Math.max(200, parseNum(qbankEl ? qbankEl.value : 2000, 2000)));
     const perWeek = hours / weeks;
     const perDay = perWeek / days;
-    const qPerDay = Math.round(qbank / (weeks * days));
+    const qPerDay = Math.ceil(qbank / (weeks * days));
     document.getElementById('wkHrs').textContent = perWeek.toFixed(1) + 'h';
     document.getElementById('dayHrs').textContent = perDay.toFixed(1) + 'h';
     const qDayEl = document.getElementById('qDay');

@@ -179,9 +179,12 @@
         v.textContent = 'Recommendation: Finish SY0-701 Before Cutoff';
         d.textContent = `You already have ${progress}% done and your pace finishes before the 6-week retake buffer (${safeCutoff.toISOString().slice(0,10)}) ahead of ${cutoff.toISOString().slice(0,10)}. Stay on SY0-701 (~${weeksNeeded} weeks left at ${hours} hrs/week).${paceNote}`;
       } else {
-        const feasibleNote = (progress > 0 && progress < 30 && target <= safeCutoff && finishDate <= safeCutoff)
-          ? ` Note: at ${hours} hrs/week, finishing SY0-701 (~${weeksNeeded} weeks, by ${finishDate.toISOString().slice(0,10)}) before the 6-week buffer (${safeCutoff.toISOString().slice(0,10)}) is still mathematically feasible if you prefer to stay on SY0-701.`
-          : '';
+        let feasibleNote = '';
+        if (progress > 0 && progress < 30 && target <= safeCutoff && finishDate <= safeCutoff) {
+          feasibleNote = finishDate > target
+            ? ` Note: finishing SY0-701 (~${weeksNeeded} weeks, by ${finishDate.toISOString().slice(0,10)}) before the 6-week buffer (${safeCutoff.toISOString().slice(0,10)}) is still feasible if you prefer to stay on SY0-701, but that finishes after your target date (${target.toISOString().slice(0,10)}) — you would need to increase weekly hours or shift your target date.`
+            : ` Note: at ${hours} hrs/week, finishing SY0-701 (~${weeksNeeded} weeks, by ${finishDate.toISOString().slice(0,10)}) before your target date and the 6-week buffer (${safeCutoff.toISOString().slice(0,10)}) is still mathematically feasible if you prefer to stay on SY0-701.`;
+        }
         box.className = 'card result warn';
         v.textContent = 'Recommendation: Start Fresh on SY0-801 (V8)';
         d.textContent = `With ${progress}% SY0-701 progress, ${hours} hrs/week, and a target date of ${target.toISOString().slice(0,10)}, starting fresh on SY0-801 (~${freshWeeks} weeks for 90h at ${hours} hrs/week) avoids the ${cutoff.toISOString().slice(0,10)} retirement clock, adds the new AI Security Risk objective, and updates Security+ for modern cloud and SecOps environments.${feasibleNote}`;
