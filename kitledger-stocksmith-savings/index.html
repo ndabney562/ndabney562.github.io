@@ -275,11 +275,11 @@
         <div class="field">
           <label for="currentToolSelect">Current Tool (or Tool You're Evaluating)</label>
           <select id="currentToolSelect">
-            <option value="stocksmith_studio">Stocksmith Studio (formerly Craftybase) — $49/mo</option>
-            <option value="stocksmith_indie">Stocksmith Indie (multi-user / lot tracking) — $99/mo</option>
-            <option value="inventora_hobby">Inventora Hobby (2026 monthly, 500 cap) — $23/mo</option>
+            <option value="stocksmith_studio">Stocksmith Studio (250 order lines/mo, unlimited users; Pro $24/mo single-channel) — $49/mo</option>
+            <option value="stocksmith_indie">Stocksmith Indie (1,000 order lines/mo, lot tracking) — $99/mo</option>
+            <option value="inventora_starter">Inventora Starter (2026 monthly, 500 materials/variants) — $23/mo</option>
             <option value="inventora_biz">Inventora Business (2026 monthly, 2,000 cap) — $48/mo</option>
-            <option value="prediko">Prediko Starter (Stocky replacement) — $49/mo</option>
+            <option value="prediko">Prediko Core (&lt;$100K GMV; +$20/mo Raw Materials add-on) — $49/mo</option>
             <option value="easyscan">EasyScan Advanced (PO + forecasting) — $79.99/mo</option>
             <option value="stockie">Stockie Pro Plus (POs + alerts) — $59.99/mo</option>
           </select>
@@ -350,11 +350,11 @@
 <script>
 (function () {
   const COMPETITORS = {
-    stocksmith_studio: { name: 'Stocksmith Studio (Craftybase)', monthly: 49, fit: 'Full BOM + COGS (price hiked Jul 2026)' },
-    stocksmith_indie: { name: 'Stocksmith Indie', monthly: 99, fit: 'Unlimited users + lot tracking' },
-    inventora_hobby: { name: 'Inventora (500-item tier)', monthly: 23, fit: 'Free plan retired in 2026; 500 cap' },
+    stocksmith_studio: { name: 'Stocksmith Studio (Craftybase)', monthly: 49, fit: 'Full BOM + COGS + unlimited users (250 lines/mo; Pro $24/mo single-channel)' },
+    stocksmith_indie: { name: 'Stocksmith Indie', monthly: 99, fit: '1,000 order lines/mo + unlimited users + lot tracking' },
+    inventora_starter: { name: 'Inventora Starter (500 cap)', monthly: 23, fit: '500 materials & 500 variants; 7-day trial -> $23/mo' },
     inventora_biz: { name: 'Inventora Business (2,000 cap)', monthly: 48, fit: 'Recipe tracking; external dashboard' },
-    prediko: { name: 'Prediko Starter', monthly: 49, fit: 'AI forecasting; limited raw-material BOM' },
+    prediko: { name: 'Prediko Core (<$100K GMV)', monthly: 49, fit: 'AI forecasting ($49/mo Core; +$20/mo add-on for raw-material BOM = $69/mo)' },
     easyscan: { name: 'EasyScan Advanced', monthly: 79.99, fit: 'Warehouse POs & barcode; no maker BOM' },
     stockie: { name: 'Stockie Pro Plus', monthly: 59.99, fit: 'POs + low-stock alerts; no recipe BOM' }
   };
@@ -422,9 +422,9 @@
     const rows = [
       { key: 'kit', name: kit.name + ' (plan that fits)', fit: kit.reason, monthly: kit.monthly, isKit: true },
       { key: toolKey, name: cur.name + ' (Current)', fit: cur.fit, monthly: cur.monthly, isKit: false },
-      { key: 'stocksmith_studio', name: 'Stocksmith Studio (Craftybase)', fit: 'Jul 2026 rebrand & price hike ($49/mo)', monthly: 49, isKit: false },
-      { key: 'inventora_hobby', name: 'Inventora (500-item tier)', fit: 'Free tier retired; 7-day trial -> $23/mo', monthly: 23, isKit: false },
-      { key: 'assemblified', name: 'Assemblified', fit: 'Basic bundle linker; no unit conv. / reorder alerts', monthly: 12, isKit: false }
+      { key: 'stocksmith_studio', name: 'Stocksmith Studio (Craftybase)', fit: 'Full BOM + COGS + unlimited users (Pro $24/mo single-channel)', monthly: 49, isKit: false },
+      { key: 'inventora_starter', name: 'Inventora Starter (500 cap)', fit: '500 materials & 500 variants; 7-day trial -> $23/mo', monthly: 23, isKit: false },
+      { key: 'assemblified', name: 'Assemblified Essential ($6/mo) / Enhanced ($12/mo)', fit: 'BOM lifecycle & sub-assemblies ($6); work orders & COGS ($12)', monthly: 6, isKit: false }
     ];
 
     const seen = new Set();
