@@ -87,7 +87,7 @@
   </header>
 
   <div class="callout" role="note" aria-label="Form 1099-K reporting thresholds">
-    <strong>Will you get a 2026 Form 1099-K?</strong> Federally, marketplaces and third-party settlement organizations (TPSOs such as Etsy, eBay, PayPal, and Venmo) issue Form 1099-K only if gross payments exceed <strong>$20,000 AND 200 transactions</strong> (reinstated under P.L. 119-21). Direct payment card transactions have a <strong>$0 federal threshold</strong>. Several states enforce lower thresholds&mdash;including <strong>MA ($600)</strong>, <strong>IL (&gt;$1,000 &amp; 4+ txns)</strong>, <strong>NJ ($1,000)</strong>, <strong>VT ($2,000)</strong>, and <strong>MD ($2,000 for 2026)</strong>. Regardless of whether you receive Form 1099-K, IRS rules require reporting all taxable business profit on Schedule C.
+    <strong>Will you get a 2026 Form 1099-K?</strong> Federally, marketplaces and third-party settlement organizations (TPSOs such as Etsy, eBay, PayPal, and Venmo) are required to issue Form 1099-K when gross payments exceed <strong>$20,000 AND 200 transactions</strong> (reinstated under P.L. 119-21), though platforms may still issue one below those thresholds. Direct payment card transactions have a <strong>$0 federal threshold</strong>. Several states enforce lower thresholds&mdash;including <strong>MA ($600)</strong>, <strong>IL (&gt;$1,000 &amp; 4+ txns)</strong>, <strong>NJ ($1,000)</strong>, <strong>VT ($2,000)</strong>, and <strong>MD ($2,000 for 2026)</strong>. Regardless of whether you receive Form 1099-K, IRS rules require reporting all taxable business profit on Schedule C.
   </div>
 
   <div class="grid">
@@ -153,9 +153,9 @@
       <div class="kpi-sub" id="outSafeHarbor">Check if 1040-ES payments apply</div>
     </div>
     <div class="kpi">
-      <div class="kpi-label">Est. Quarterly 1040-ES</div>
+      <div class="kpi-label" id="outQuarterlyLabel">Est. 2026 Quarterly (1/4 Tax)</div>
       <div class="kpi-val" id="outQuarterly">$0</div>
-      <div class="kpi-sub">Per installment (4 quarters)</div>
+      <div class="kpi-sub" id="outQuarterlySub">2026 return figure &mdash; switch to 2027 Planning for 2027 1040-ES</div>
     </div>
   </div>
 
@@ -168,7 +168,7 @@
       <tbody id="deadlineBody"></tbody>
     </table>
     <p class="table-note">
-      <strong>Form 1040-ES Trigger &amp; Safe Harbor:</strong> Estimated taxes generally apply if you expect to owe <strong>$1,000+</strong> after withholding. Safe harbor: pay <strong>90%</strong> of current-year tax or <strong>100%</strong> of prior-year tax (<strong>110%</strong> if prior-year AGI &gt; $150,000). <strong>Early-file exception:</strong> You may skip the January 15, 2027 Q4 payment if you file your 2026 Form 1040 and pay in full by <strong>February 1, 2027</strong>.
+      <strong>Form 1040-ES Trigger &amp; Safe Harbor:</strong> Estimated taxes generally apply if you expect to owe <strong>$1,000+</strong> after withholding. Safe harbor: pay <strong>90%</strong> of current-year tax or <strong>100%</strong> of prior-year tax (<strong>110%</strong> if prior-year AGI &gt; $150,000, or &gt; $75,000 if married filing separately). <strong>Early-file exception:</strong> You may skip the January 15, 2027 Q4 payment if you file your 2026 Form 1040 and pay in full by <strong>February 1, 2027</strong>.
     </p>
   </div>
 
@@ -246,6 +246,12 @@ function calc() {
   document.getElementById("outTax").textContent = fmt(totalTax);
   document.getElementById("outSafeHarbor").textContent = totalTax >= 1000 ? "$1,000+: check if 1040-ES payments apply" : "Below $1,000 federal threshold";
   document.getElementById("outQuarterly").textContent = fmt(quarterly);
+  const qLabel = document.getElementById("outQuarterlyLabel");
+  const qSub = document.getElementById("outQuarterlySub");
+  if (qLabel) qLabel.textContent = taxYear === "2026" ? "Est. 2026 Quarterly (1/4 Tax)" : "Est. 2027 Quarterly 1040-ES";
+  if (qSub) qSub.textContent = taxYear === "2026"
+    ? "2026 return figure — switch to 2027 Planning for 2027 1040-ES"
+    : "Per 2027 installment (4 quarters; 2027 cap & mileage)";
   const capNote = document.getElementById("activeOasdiNote");
   if (capNote) capNote.textContent = `${fmt(oasdiCap)} for ${taxYear}`;
 }
