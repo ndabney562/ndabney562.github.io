@@ -29,6 +29,14 @@
   .cta { display: block; text-align: center; background: var(--accent); color: #fff; text-decoration: none; font-weight: 700; padding: 14px 18px; border-radius: 12px; margin-top: 10px; }
   .cta:hover { opacity: 0.92; }
   .cta-sec { background: #0f172a; color: var(--text); border: 1px solid #475569; }
+  .badge-free { display: inline-block; font-size: 0.78rem; font-weight: 700; color: #93c5fd; background: rgba(37, 99, 235, 0.16); border: 1px solid rgba(59, 130, 246, 0.45); padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; }
+  .facts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
+  .fact { background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.84rem; }
+  .fact strong { display: block; color: var(--text); margin-bottom: 2px; }
+  .fact span { color: var(--muted); }
+  .cta-list { margin: 8px 0 14px; padding-left: 18px; color: #cbd5e1; font-size: 0.9rem; }
+  .cta-list li { margin-bottom: 4px; }
+  .cta-hint { text-align: center; font-size: 0.8rem; color: var(--muted); margin: 6px 0 0; }
   .foot { text-align: center; font-size: 0.8rem; color: var(--muted); margin-top: 12px; }
 </style>
   <meta property="og:type" content="website">
@@ -72,12 +80,26 @@
   <div class="card">
     <h2 style="margin:0 0 12px;font-size:1.15rem;">Recommended Weekly Study-Hour Split</h2>
     <div id="breakdown"></div>
-    <p class="note">Recommended study-hour heuristic across the 4 MCAT sections (2027 testing year, Jan–Sep 2027). On the actual AAMC MCAT exam, all four sections carry equal scoring weight (118–132 each; 472–528 total).</p>
+    <p class="note">Recommended study-hour heuristic across the 4 MCAT sections (2027 testing year: 35 U.S. test dates from Jan 15 &ndash; Sep 11, 2027). On the actual AAMC MCAT exam, all four sections carry equal scoring weight (118–132 each; 472–528 total).</p>
+    <div class="facts-grid" aria-label="2027 AAMC MCAT Official Facts">
+      <div class="fact"><strong>230 Total Questions</strong><span>C/P 59 (95m) &bull; CARS 53 (90m) &bull; B/B 59 (95m) &bull; P/S 59 (95m)</span></div>
+      <div class="fact"><strong>35 U.S. 2027 Test Dates</strong><span>Jan 15 &ndash; Sep 11, 2027 &bull; 6h 15m content time (~7h 30m seated)</span></div>
+      <div class="fact"><strong>Scheduling Deadlines</strong><span>60-day, 30-day &amp; 10-day cutoffs (11:59 p.m. local test center time)</span></div>
+      <div class="fact"><strong>472–528 Score Scale</strong><span>118–132 per section &bull; Released by 5:00 p.m. ET (30–35 days)</span></div>
+    </div>
   </div>
   <div class="card">
-    <a class="cta" href="https://grumpster21.gumroad.com/l/pkisnyi" target="_blank" rel="noopener noreferrer">Get the ADHD-Friendly MCAT Planner (Notion Template, $29) &rarr;</a>
-    <a class="cta cta-sec" href="https://grumpster21.gumroad.com/l/ooacjd" target="_blank" rel="noopener noreferrer">Download the Free MCAT Mistake Log (Notion Template) &rarr;</a>
-    <p class="foot">100% Free &bull; Runs Offline &bull; Zero Login Required</p>
+    <span class="badge-free">Works 100% on Notion&rsquo;s Free Plan &bull; Zero Paid Add-Ons</span>
+    <h2 style="margin:0 0 6px;font-size:1.15rem;">Turn Your Study Hours Into One Clear Next Step</h2>
+    <p class="sub" style="margin-bottom:8px;">Stop staring at a 4-month MCAT spreadsheet and freezing. Built for executive-function focus with 25-minute blocks and visible daily wins.</p>
+    <ul class="cta-list">
+      <li><strong>ADHD-Friendly MCAT Planner ($29):</strong> Focused Today view, 48-topic AAMC-aligned Content Tracker, 472–528 Practice Test Log, and Built-In Mistake Log.</li>
+      <li><strong>Free MCAT Mistake Log (Free &mdash; enter $0):</strong> 5 mistake-reason categories + 3 instant views (To Review, By Reason, All Mistakes) to stop repeating missed questions.</li>
+    </ul>
+    <a class="cta" href="https://grumpster21.gumroad.com/l/pkisnyi?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=mcat_2027" target="_blank" rel="noopener noreferrer">Get the ADHD-Friendly MCAT Planner ($29) &rarr;</a>
+    <a class="cta cta-sec" href="https://grumpster21.gumroad.com/l/ooacjd?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=mcat_2027" target="_blank" rel="noopener noreferrer">Download the Free MCAT Mistake Log (Free &mdash; enter $0) &rarr;</a>
+    <p class="cta-hint">Free download: type 0 in the price box and click &ldquo;I want this!&rdquo; for instant Notion access.</p>
+    <p class="foot">100% Free Calculator &bull; Runs Offline &bull; Zero Login Required<br>Independent study tool. Not affiliated with, endorsed by, or sponsored by the AAMC or MCAT&reg;.</p>
   </div>
 </div>
 <script>

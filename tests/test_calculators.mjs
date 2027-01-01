@@ -45,22 +45,29 @@ test("seller-1099k-tax-calculator-2027", () => {
   assert.ok(html.includes("5-Tab Excel Workbook"), "must preserve 5-Tab Excel Workbook copy");
   assert.ok(html.includes("2027 IRS Mileage Rate (cents/mi, IRS IR-2026-155)"), "rate2027 must cite the IRS 2027 notice");
   assert.ok(html.includes("Line 4c") || html.includes("92.35%"), "note must mention statutory SE floor basis");
-  assert.ok(html.includes("192,300") && html.includes("0.9%"), "note must document OASDI cap and Addl Medicare");
+  assert.ok(html.includes("192,300") && html.includes("184,500") && html.includes("0.9%"), "note must document 2026/2027 OASDI caps and Addl Medicare");
+  assert.ok(html.includes('id="taxYear"'), "must include taxYear selector");
+  assert.ok(html.includes("$20,000 AND 200 transactions") && html.includes("P.L. 119-21"), "must include federal 1099-K threshold callout");
+  assert.ok(html.includes("MA ($600)") && html.includes("NJ ($1,000)") && html.includes("VT ($2,000)") && html.includes("MD ($2,000"), "must include lower state 1099-K thresholds");
+  assert.ok(html.includes("February 1, 2027") && html.includes("90%") && html.includes("110%"), "must include Form 1040-ES safe harbor and Feb 1 exception");
+  assert.ok(html.includes("utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=seller_1099k_2027"), "must include UTM params on 1099-K Gumroad CTAs");
+  assert.ok(html.includes("not affiliated with the IRS, Etsy, or eBay"), "must include non-affiliation trust line");
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(scriptMatch, "inline script must exist");
 
   function runCalc(inputs) {
     const values = {
+      taxYear: "2026",
       gross: 0, fees: 0, refunds: 0, salestax: 0, cogs: 0,
-      milesH1: 0, milesH2: 0, miles2027: 0, rate2027: 76.0, bracket: 22,
+      milesH1: 0, milesH2: 0, miles2027: 0, rate2027: 76.5, bracket: 22,
       ...inputs,
     };
     const out = {};
     const document = {
       getElementById(id) {
         if (id in values) return { value: String(values[id]) };
-        if (!out[id]) out[id] = { textContent: "", innerHTML: "" };
+        if (!out[id]) out[id] = { textContent: "", innerHTML: "", hidden: false };
         return out[id];
       },
       querySelectorAll() { return []; },
@@ -71,24 +78,31 @@ test("seller-1099k-tax-calculator-2027", () => {
       mileage: out.outMileage.textContent,
       tax: out.outTax.textContent,
       quarterly: out.outQuarterly.textContent,
+      oasdiNote: out.activeOasdiNote ? out.activeOasdiNote.textContent : "",
     };
   }
 
-  assert.deepEqual(runCalc({}), { net: "$0", mileage: "$0", tax: "$0", quarterly: "$0" });
+  assert.deepEqual(runCalc({}), { net: "$0", mileage: "$0", tax: "$0", quarterly: "$0", oasdiNote: "$184,500 for 2026" });
+  // Cross-year mileage isolation: 2026 ignores miles2027; 2027 ignores milesH1/milesH2
   assert.deepEqual(
-    runCalc({ gross: 48000, fees: 5800, refunds: 1900, salestax: 2600, cogs: 16500, milesH1: 650, milesH2: 850, bracket: 22 }),
-    { net: "$20,083", mileage: "$1,117", tax: "$6,944", quarterly: "$1,736" }
+    runCalc({ taxYear: "2026", gross: 48000, fees: 5800, refunds: 1900, salestax: 2600, cogs: 16500, milesH1: 650, milesH2: 850, miles2027: 1000, bracket: 22 }),
+    { net: "$20,083", mileage: "$1,117", tax: "$6,944", quarterly: "$1,736", oasdiNote: "$184,500 for 2026" }
+  );
+  assert.deepEqual(
+    runCalc({ taxYear: "2027", gross: 48000, fees: 5800, refunds: 1900, salestax: 2600, cogs: 16500, milesH1: 650, milesH2: 850, miles2027: 1000, rate2027: 76.5, bracket: 22 }),
+    { net: "$20,435", mileage: "$765", tax: "$7,065", quarterly: "$1,766", oasdiNote: "$192,300 for 2027" }
   );
   // Schedule SE Line 4c floor: net * 0.9235 < 400 -> $0 SE tax
   assert.equal(runCalc({ gross: 399, bracket: 10 }).tax, "$40");
   assert.equal(runCalc({ gross: 400, bracket: 10 }).tax, "$40");
   assert.equal(runCalc({ gross: 433, bracket: 10 }).tax, "$43");
   assert.equal(runCalc({ gross: 434, bracket: 10 }).tax, "$102");
-  // OASDI cap & Addl Medicare
-  assert.deepEqual(runCalc({ gross: 210000, bracket: 32 }), { net: "$210,000", mileage: "$0", tax: "$91,954", quarterly: "$22,989" });
-  assert.deepEqual(runCalc({ gross: 300000, bracket: 32 }), { net: "$300,000", mileage: "$0", tax: "$123,472", quarterly: "$30,868" });
-  assert.deepEqual(runCalc({ gross: 500000, bracket: 32 }), { net: "$500,000", mileage: "$0", tax: "$193,634", quarterly: "$48,408" });
-  assert.deepEqual(runCalc({ gross: 1000000, bracket: 32 }), { net: "$1,000,000", mileage: "$0", tax: "$369,038", quarterly: "$92,259" });
+  // OASDI cap & Addl Medicare: 2026 ($184,500 cap) vs 2027 ($192,300 cap)
+  assert.deepEqual(runCalc({ taxYear: "2026", gross: 210000, bracket: 32 }), { net: "$210,000", mileage: "$0", tax: "$91,142", quarterly: "$22,785", oasdiNote: "$184,500 for 2026" });
+  assert.deepEqual(runCalc({ taxYear: "2027", gross: 210000, bracket: 32 }), { net: "$210,000", mileage: "$0", tax: "$91,954", quarterly: "$22,989", oasdiNote: "$192,300 for 2027" });
+  assert.deepEqual(runCalc({ taxYear: "2027", gross: 300000, bracket: 32 }), { net: "$300,000", mileage: "$0", tax: "$123,472", quarterly: "$30,868", oasdiNote: "$192,300 for 2027" });
+  assert.deepEqual(runCalc({ taxYear: "2027", gross: 500000, bracket: 32 }), { net: "$500,000", mileage: "$0", tax: "$193,634", quarterly: "$48,408", oasdiNote: "$192,300 for 2027" });
+  assert.deepEqual(runCalc({ taxYear: "2027", gross: 1000000, bracket: 32 }), { net: "$1,000,000", mileage: "$0", tax: "$369,038", quarterly: "$92,259", oasdiNote: "$192,300 for 2027" });
 });
 
 // 2. freelancer-1099nec-2027-calculator
@@ -462,10 +476,13 @@ test("cpa-2027-study-calculator", () => {
 test("mcat-2027-study-calculator", () => {
   const html = readPage("mcat-2027-study-calculator");
   assert.equal(countCanonical(html), 1, "expected exactly 1 canonical link");
-  assert.ok(html.includes("https://grumpster21.gumroad.com/l/pkisnyi"), "must preserve MCAT Planner Gumroad CTA");
-  assert.ok(html.includes("https://grumpster21.gumroad.com/l/ooacjd"), "must preserve free Mistake Log Gumroad CTA");
+  assert.ok(html.includes("https://grumpster21.gumroad.com/l/pkisnyi?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=mcat_2027"), "must include MCAT Planner Gumroad CTA with UTMs");
+  assert.ok(html.includes("https://grumpster21.gumroad.com/l/ooacjd?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=mcat_2027"), "must include free Mistake Log Gumroad CTA with UTMs");
+  assert.ok(!html.includes("bqhccj") && !html.includes("$18"), "must not reference undercut $18 bundle");
   assert.ok(!html.includes("AAMC full-length buffer"), "must remove outdated AAMC full-length buffer copy");
-  assert.ok(html.includes("118–132"), "must include equal-weight 118–132 scoring note");
+  assert.ok(html.includes("118–132") && html.includes("472–528"), "must include equal-weight 118–132 / 472–528 scoring note");
+  assert.ok(html.includes("35 U.S.") && html.includes("230 Total Questions") && html.includes("60-day, 30-day"), "must include verified AAMC 2027 facts");
+  assert.ok(html.includes("Notion&rsquo;s Free Plan") && html.includes("Not affiliated with, endorsed by, or sponsored by the AAMC or MCAT&reg;"), "must include Notion Free Plan badge and AAMC disclaimer");
 
   const scriptMatch = html.match(/<script>([\s\S]*?)<\/script>/);
   const body = scriptMatch[1].replace(/\['hours','weeks','days'\][\s\S]*$/, "return { update };");

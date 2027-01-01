@@ -48,6 +48,11 @@
     .btn-sec { background: #1e293b; color: #f8fafc; border: 1px solid #334155; }
     .btn-sec:hover { background: #334155; }
     .note { background: var(--warn-bg); border: 1px solid var(--warn-border); color: var(--warn-ink); border-radius: 10px; padding: 12px 14px; font-size: 0.85rem; margin-top: 20px; }
+    .callout { background: var(--ok-bg); border: 1px solid var(--ok-border); border-left: 4px solid var(--accent); border-radius: 12px; padding: 14px 16px; margin-bottom: 18px; font-size: 0.9rem; color: var(--ink); }
+    .callout strong { color: var(--accent-dark); }
+    .helper { font-size: 0.8rem; color: var(--muted); margin: 4px 0 0; }
+    .table-note { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.86rem; color: var(--muted); }
+    .cta-trust { margin-top: 10px; font-size: 0.8rem; color: #94a3b8; }
     footer { margin-top: 28px; font-size: 0.82rem; color: var(--muted); text-align: center; }
     footer a { color: var(--accent-dark); }
   </style>
@@ -78,8 +83,12 @@
   <header>
     <span class="badge">Free &bull; 100% Client-Side &bull; No Signup</span>
     <h1>2027 Online Seller 1099-K Tax &amp; Split Mileage Calculator</h1>
-    <p class="sub">Bridge gross Form 1099-K Box 1a totals down to net Schedule C profit, compute 2026 mid-year split IRS business mileage (72.5&cent; / 76.0&cent;), and track every 2027 Form 1040-ES quarterly deadline.</p>
+    <p class="sub">Bridge gross Form 1099-K Box 1a totals down to net Schedule C profit, compute 2026 mid-year split IRS business mileage (72.5&cent; / 76.0&cent;) or 2027 mileage (76.5&cent;), and track every 2027 Form 1040-ES quarterly deadline.</p>
   </header>
+
+  <div class="callout" role="note" aria-label="Form 1099-K reporting thresholds">
+    <strong>Will you get a 2026 Form 1099-K?</strong> Federally, marketplaces and third-party settlement organizations (TPSOs such as Etsy, eBay, PayPal, and Venmo) issue Form 1099-K only if gross payments exceed <strong>$20,000 AND 200 transactions</strong> (reinstated under P.L. 119-21). Direct payment card transactions have a <strong>$0 federal threshold</strong>. Several states enforce lower thresholds&mdash;including <strong>MA ($600)</strong>, <strong>IL (&gt;$1,000 &amp; 4+ txns)</strong>, <strong>NJ ($1,000)</strong>, <strong>VT ($2,000)</strong>, and <strong>MD ($2,000 for 2026)</strong>. Regardless of whether you receive Form 1099-K, IRS rules require reporting all taxable business profit on Schedule C.
+  </div>
 
   <div class="grid">
     <div class="card">
@@ -98,14 +107,24 @@
 
     <div class="card">
       <h2>2. Business Mileage &amp; Tax Rate Inputs</h2>
-      <label for="milesH1">Business Miles (Jan 1 &ndash; Jun 30, 2026 @ 72.5&cent;/mi)</label>
-      <input id="milesH1" type="number" min="0" step="10" value="650">
-      <label for="milesH2">Business Miles (Jul 1 &ndash; Dec 31, 2026 @ 76.0&cent;/mi)</label>
-      <input id="milesH2" type="number" min="0" step="10" value="850">
-      <label for="miles2027">2027 Estimated Business Miles</label>
-      <input id="miles2027" type="number" min="0" step="10" value="0">
-      <label for="rate2027">2027 IRS Mileage Rate (cents/mi, IRS IR-2026-155)</label>
-      <input id="rate2027" type="number" min="0" step="0.5" value="76.5">
+      <label for="taxYear">Tax Year to Reconcile</label>
+      <select id="taxYear">
+        <option value="2026" selected>2026 Tax Return (OASDI Cap $184,500)</option>
+        <option value="2027">2027 Planning (OASDI Cap $192,300)</option>
+      </select>
+      <p class="helper">Select the tax year you are reconciling so 2026 and 2027 mileage never double-count.</p>
+      <div id="miles2026Group">
+        <label for="milesH1">Business Miles (Jan 1 &ndash; Jun 30, 2026 @ 72.5&cent;/mi)</label>
+        <input id="milesH1" type="number" min="0" step="10" value="650">
+        <label for="milesH2">Business Miles (Jul 1 &ndash; Dec 31, 2026 @ 76.0&cent;/mi)</label>
+        <input id="milesH2" type="number" min="0" step="10" value="850">
+      </div>
+      <div id="miles2027Group" hidden>
+        <label for="miles2027">2027 Estimated Business Miles</label>
+        <input id="miles2027" type="number" min="0" step="10" value="0">
+        <label for="rate2027">2027 IRS Mileage Rate (cents/mi, IRS IR-2026-155)</label>
+        <input id="rate2027" type="number" min="0" step="0.5" value="76.5">
+      </div>
       <label for="bracket">Estimated Federal Income Tax Bracket (%)</label>
       <select id="bracket">
         <option value="10">10% Marginal Bracket</option>
@@ -148,21 +167,25 @@
       </thead>
       <tbody id="deadlineBody"></tbody>
     </table>
+    <p class="table-note">
+      <strong>Form 1040-ES Trigger &amp; Safe Harbor:</strong> Estimated taxes generally apply if you expect to owe <strong>$1,000+</strong> after withholding. Safe harbor: pay <strong>90%</strong> of current-year tax or <strong>100%</strong> of prior-year tax (<strong>110%</strong> if prior-year AGI &gt; $150,000). <strong>Early-file exception:</strong> You may skip the January 15, 2027 Q4 payment if you file your 2026 Form 1040 and pay in full by <strong>February 1, 2027</strong>.
+    </p>
   </div>
 
   <div class="cta-box">
     <div>
       <h3>Want the Full 5-Tab Excel Workbook + 2027 Tax Prep Guide?</h3>
       <p>Download the zero-macro <strong>2027 Online Seller &amp; 1099-K Tax Reconciliation Workbook</strong> (Dashboard, 1099-K Bridge, Schedule C Expense Ledger, Schedule C Summary, Quarterly Tax &amp; Split Mileage Log) or grab the free 1-page printable checklist.</p>
+      <p class="cta-trust">Instant download (.xlsx + PDF) &bull; Educational tool only &mdash; not affiliated with the IRS, Etsy, or eBay; not tax advice.</p>
     </div>
     <div class="btns">
-      <a class="btn btn-primary" href="https://grumpster21.gumroad.com/l/seller-1099k-tax-workbook-2027" target="_blank" rel="noopener">Get 2027 Workbook ($16.99) &rarr;</a>
-      <a class="btn btn-sec" href="https://grumpster21.gumroad.com/l/seller-1099k-checklist-2027" target="_blank" rel="noopener">Free 1-Page Checklist &rarr;</a>
+      <a class="btn btn-primary" href="https://grumpster21.gumroad.com/l/seller-1099k-tax-workbook-2027?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=seller_1099k_2027" target="_blank" rel="noopener noreferrer">Get 2027 Workbook ($16.99) &rarr;</a>
+      <a class="btn btn-sec" href="https://grumpster21.gumroad.com/l/seller-1099k-checklist-2027?utm_source=ghpages&amp;utm_medium=calc&amp;utm_campaign=seller_1099k_2027" target="_blank" rel="noopener noreferrer">Free 1-Page Checklist &rarr;</a>
     </div>
   </div>
 
   <div class="note">
-    <strong>Informational Estimate Only:</strong> This calculator provides bookkeeping and estimated tax math for planning purposes only and does not constitute tax, legal, or accounting advice. Self-employment tax applies when net earnings from self-employment (92.35% of net profit, Schedule SE Line 4c) are &ge; $400 (IRC &sect; 1402(b)(2)), modeled at 12.4% OASDI up to the $192,300 2027 wage base + 2.9% Medicare + 0.9% Additional Medicare Tax above $200,000 Single (IRC &sect; 1401(b)(2)), with half of regular OASDI + Medicare deductible (IRC &sect; 164(f)). <strong>Federal income tax here is your bracket times your profit after that deduction, with no standard deduction, QBI deduction, credits or withholding.</strong> If selling is your only income, your real tax is likely lower. <strong>Wages from a job are not counted either:</strong> if your Social Security wages plus 92.35% of this profit go over the $192,300 wage base, the Social Security part of your self-employment tax can be lower than shown. Verify exact filing obligations with IRS Publication 509 or a qualified CPA/EA.
+    <strong>Informational Estimate Only:</strong> This calculator provides bookkeeping and estimated tax math for planning purposes only and does not constitute tax, legal, or accounting advice. Self-employment tax applies when net earnings from self-employment (92.35% of net profit, Schedule SE Line 4c) are &ge; $400 (IRC &sect; 1402(b)(2)), modeled at 12.4% OASDI up to the active wage base (<strong id="activeOasdiNote">$184,500 for 2026</strong>; $184,500 for 2026 / $192,300 for 2027) + 2.9% Medicare + 0.9% Additional Medicare Tax above $200,000 Single (IRC &sect; 1401(b)(2)), with half of regular OASDI + Medicare deductible (IRC &sect; 164(f)). <strong>Federal income tax here is your bracket times your profit after that deduction, with no standard deduction, QBI deduction, credits or withholding.</strong> If selling is your only income, your real tax is likely lower. <strong>Wages from a job are not counted either:</strong> if your Social Security wages plus 92.35% of this profit go over the active OASDI wage base ($184,500 for 2026 / $192,300 for 2027), the Social Security part of your self-employment tax can be lower than shown. Verify exact filing obligations with IRS Publication 509 or a qualified CPA/EA.
   </div>
 
   <footer>
@@ -191,14 +214,22 @@ function calc() {
   const salestax = val("salestax");
   const cogs = val("cogs");
 
+  const taxYearEl = document.getElementById("taxYear");
+  const taxYear = taxYearEl && taxYearEl.value === "2027" ? "2027" : "2026";
+  const g2026 = document.getElementById("miles2026Group");
+  const g2027 = document.getElementById("miles2027Group");
+  if (g2026) g2026.hidden = taxYear !== "2026";
+  if (g2027) g2027.hidden = taxYear !== "2027";
+
   const m1 = val("milesH1"), m2 = val("milesH2"), m27 = val("miles2027"), r27 = val("rate2027") / 100;
-  const mileageDed = m1 * 0.725 + m2 * 0.76 + m27 * r27;
-  const totalMiles = m1 + m2 + m27;
+  const mileageDed = taxYear === "2026" ? (m1 * 0.725 + m2 * 0.76) : (m27 * r27);
+  const totalMiles = taxYear === "2026" ? (m1 + m2) : m27;
+  const oasdiCap = taxYear === "2026" ? 184500 : 192300;
 
   const net = Math.max(0, gross - fees - refunds - salestax - cogs - mileageDed);
   const rawSeBase = net * 0.9235;
   const seBase = rawSeBase < 400 ? 0 : rawSeBase;
-  const oasdi = Math.min(seBase, 192300) * 0.124;
+  const oasdi = Math.min(seBase, oasdiCap) * 0.124;
   const hi = seBase * 0.029;
   const addlMed = Math.max(0, seBase - 200000) * 0.009;
   const seTax = oasdi + hi + addlMed;
@@ -211,10 +242,12 @@ function calc() {
   document.getElementById("outNet").textContent = fmt(net);
   document.getElementById("outMargin").textContent = gross > 0 ? `${((net / gross) * 100).toFixed(1)}% of Gross 1099-K` : "Enter gross 1099-K";
   document.getElementById("outMileage").textContent = fmt(mileageDed);
-  document.getElementById("outMilesSub").textContent = `${totalMiles.toLocaleString("en-US")} total business miles`;
+  document.getElementById("outMilesSub").textContent = `${totalMiles.toLocaleString("en-US")} total business miles (${taxYear})`;
   document.getElementById("outTax").textContent = fmt(totalTax);
   document.getElementById("outSafeHarbor").textContent = totalTax >= 1000 ? "$1,000+: check if 1040-ES payments apply" : "Below $1,000 federal threshold";
   document.getElementById("outQuarterly").textContent = fmt(quarterly);
+  const capNote = document.getElementById("activeOasdiNote");
+  if (capNote) capNote.textContent = `${fmt(oasdiCap)} for ${taxYear}`;
 }
 
 function renderDeadlines() {
@@ -238,7 +271,10 @@ function renderDeadlines() {
   }).join("");
 }
 
-document.querySelectorAll("input, select").forEach(el => el.addEventListener("input", calc));
+document.querySelectorAll("input, select").forEach(el => {
+  el.addEventListener("input", calc);
+  el.addEventListener("change", calc);
+});
 renderDeadlines();
 calc();
 </script>
