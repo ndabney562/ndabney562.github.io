@@ -659,6 +659,36 @@ test("kitledger-5-page-audit-fixes", () => {
   assert.equal(eoqDefault.eoqVal.textContent, "852 units", "default EOQ math must remain 852 units");
 });
 
+// 15. QuarterDue live web calculator LLC rules (GQ-2026-12-29-52)
+test("quarterdue-tax-calculator-llc-rules", () => {
+  const html = readPage("quarterdue-tax-calculator");
+  assert.ok(html.includes("https://apps.ilsos.gov/llcarpt/"), "IL portal URL must match QuarterDue Swift PR #10");
+  assert.ok(!html.includes("https://apps.ilsos.gov/llcar/\""), "stale IL /llcar/ URL must be removed");
+  assert.ok(html.includes("https://www.nj.gov/treasury/revenue/"), "NJ portal URL must match QuarterDue Swift PR #10");
+
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const ids = { countrySelect: "US", taxRefDate: "2027-01-01", stateSelect: "TX", formationDate: "2025-03-10", entityName: "Test LLC" };
+  const ctx = {
+    document: {
+      getElementById(id) {
+        return { value: ids[id] ?? "", innerHTML: "", textContent: "", addEventListener() {}, appendChild() {} };
+      },
+      createElement() { return { value: "", textContent: "", click() {} }; },
+      querySelectorAll() { return []; },
+    },
+    Date, Math, Number, String, Object, URL, Blob,
+  };
+  vm.runInNewContext(script + "\nthis.__exports = { LLC_RULES, computeLLC, utcDate };", ctx);
+  const { LLC_RULES, computeLLC, utcDate } = ctx.__exports;
+  const tx = LLC_RULES.find((r) => r.code === "TX");
+  assert.ok(tx && tx.rollWeekend === true, "TX rule must enable weekend rollover");
+  const tx2027 = computeLLC(tx, utcDate(2025, 3, 10), utcDate(2027, 1, 1));
+  assert.equal(tx2027.toISOString().slice(0, 10), "2027-05-17", "TX 2027 May 15 Saturday must roll to Monday May 17");
+  // Also confirm ref on Sunday May 16, 2027 still shows Monday May 17, 2027 (not rolling to 2028)
+  const txMay16 = computeLLC(tx, utcDate(2025, 3, 10), utcDate(2027, 5, 16));
+  assert.equal(txMay16.toISOString().slice(0, 10), "2027-05-17", "TX due date on Sun May 16 must still show Mon May 17, 2027");
+});
+
 if (failures.length > 0) {
   console.error(`\n${failures.length} test group(s) FAILED.`);
   process.exit(1);
