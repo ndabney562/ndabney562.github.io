@@ -516,8 +516,9 @@
         const tm = fm + 2;
         const dm = ((tm - 1) % 12) + 1;
         const yo = Math.floor((tm - 1) / 12);
-        due = lastDay(y + yo, dm);
-        if (due < ref) due = lastDay(y + 1 + yo, dm);
+        const dy = Math.max(ry, fy + 1 + yo);
+        due = lastDay(dy, dm);
+        if (due < ref) due = lastDay(dy + 1, dm);
       }
       return due;
     }
