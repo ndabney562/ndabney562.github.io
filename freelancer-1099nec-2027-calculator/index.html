@@ -18,6 +18,8 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr)
 .btn{display:inline-block;padding:11px 16px;border-radius:9px;text-decoration:none;font-weight:700;margin-right:10px;margin-top:10px;}
 .bp{background:var(--em);color:#052e16;}.bs{background:var(--bg);color:var(--txt);border:1px solid var(--bdr);}
 .disc{margin-top:16px;font-size:.78rem;color:#64748b;}
+.sh{margin-top:28px;}h2{font-size:1.25rem;line-height:1.3;margin-bottom:8px;}.check{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;}.check input{width:18px;height:18px;flex:none;}.check label{margin:0;}
+.note{margin-top:10px;font-size:.9rem;}.nc{margin-top:14px;font-size:.82rem;color:var(--mut);}.nc ul{padding-left:18px;margin-top:4px;}.nc a{color:var(--ind);}#sh-result{overflow-wrap:anywhere;}
 </style>  <meta property="og:type" content="website">
   <meta property="og:title" content="2027 Freelancer 1099-NEC Self-Employment &amp; Quarterly Tax Calculator">
   <meta property="og:description" content="Free 2027 1099-NEC quarterly estimated tax calculator using the verified $192,300 Social Security wage base, 15.3% SE tax formula.">
@@ -53,6 +55,27 @@ input{width:100%;padding:10px 12px;border-radius:8px;border:1px solid var(--bdr)
 <div class="kpi"><div class="l">Est. Quarterly 1040-ES</div><div class="v" id="qtr">$6,051</div></div>
 </div></div>
 <p class="disc">Informational estimator only; not affiliated with the IRS. Applies the $400 net-earnings SE floor (92.35% of net profit, Schedule SE Line 4c / IRC &sect; 1402(b)(2)), $192,300 2027 OASDI cap, and 0.9% Additional Medicare Tax above $200,000 Single (IRC &sect; 1401(b)(2)). Consult a CPA for individualized tax filing advice.</p>
+<section class="card sh" aria-labelledby="sh-title">
+<h2 id="sh-title">How much do I need to pay by January 15 to reach the federal safe harbor?</h2>
+<p class="sub">For tax year 2026 (final estimated payment due January 15, 2027). Use your 2026 and 2025 figures, not the 2027 estimates above.</p>
+<div class="grid">
+<div><label for="sh-current">Expected total 2026 federal tax ($)</label><input id="sh-current" type="number" min="0" inputmode="decimal" oninput="calcSafeHarbor()"/></div>
+<div><label for="sh-prior">Total 2025 federal tax ($), blank if unknown</label><input id="sh-prior" type="number" min="0" inputmode="decimal" oninput="calcSafeHarbor()"/></div>
+<div><label for="sh-paid">2026 withholding + estimated payments already made ($)</label><input id="sh-paid" type="number" min="0" inputmode="decimal" oninput="calcSafeHarbor()"/></div>
+</div>
+<div class="check"><input id="sh-highagi" type="checkbox" onchange="calcSafeHarbor()"/><label for="sh-highagi">My 2025 adjusted gross income was over $150,000 (over $75,000 if married filing separately for 2026)</label></div>
+<div class="kpi" aria-live="polite"><div class="l">Pay by January 15, 2027</div><div class="v" id="sh-result">&mdash;</div><p class="note" id="sh-note">Enter your expected 2026 tax to see the amount.</p></div>
+<div class="nc"><strong>What this number does not cover:</strong>
+<ul>
+<li>Penalties for earlier 2026 installments that were late or too small. Paying now does not erase them.</li>
+<li>Tax above the safe harbor, which is still due April 15, 2027.</li>
+<li>State estimated taxes.</li>
+<li>Farmers and fishers, who have different rules.</li>
+<li>The 2025 rule needs a 2025 return covering all 12 months.</li>
+</ul>
+<p>You may not need this payment if you will owe under $1,000 after withholding and refundable credits, or if you file your 2026 return and pay in full by January 31, 2027. Enter tax as total tax after refundable credits, including self-employment tax. Source: <a href="https://www.irs.gov/publications/p505">IRS Publication 505</a>.</p>
+</div>
+</section>
 </div><script>
 function fmt(n){return '$'+Math.round(n).toLocaleString('en-US');}
 function calc(){
@@ -71,5 +94,31 @@ function calc(){
   document.getElementById('se').textContent=fmt(se);
   document.getElementById('qtr').textContent=fmt((se+fed)/4);
 }
+function calcSafeHarbor(){
+  const raw=id=>String(document.getElementById(id).value||'').trim();
+  const num=v=>Math.max(0,+v||0);
+  const out=document.getElementById('sh-result');
+  const note=document.getElementById('sh-note');
+  if(raw('sh-current')===''){
+    out.textContent='\u2014';
+    note.textContent='Enter your expected 2026 tax to see the amount.';
+    return;
+  }
+  const current=num(raw('sh-current'))*90/100;
+  const pct=document.getElementById('sh-highagi').checked?110:100;
+  const known=raw('sh-prior')!=='';
+  const prior=known?num(raw('sh-prior'))*pct/100:Infinity;
+  const target=Math.min(current,prior);
+  const due=Math.max(0,target-num(raw('sh-paid')));
+  let why;
+  if(!known) why='The 90% of 2026 tax rule ('+fmt(current)+') set this amount because 2025 tax is blank.';
+  else if(prior<current) why='The '+pct+'% of 2025 tax rule ('+fmt(prior)+') set this amount because it is smaller than 90% of 2026 tax.';
+  else if(current<prior) why='The 90% of 2026 tax rule ('+fmt(current)+') set this amount because it is smaller than '+pct+'% of 2025 tax.';
+  else why='90% of 2026 tax and '+pct+'% of 2025 tax are equal ('+fmt(target)+'), so either rule sets this amount.';
+  if(due===0) why+=' Your payments so far already reach that target.';
+  out.textContent=fmt(due);
+  note.textContent=why;
+}
 calc();
+calcSafeHarbor();
 </script></body></html>
