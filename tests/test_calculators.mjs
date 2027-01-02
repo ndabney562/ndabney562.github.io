@@ -145,6 +145,56 @@ test("freelancer-1099nec-2027-calculator", () => {
   assert.deepEqual(runCalc(1000000, 0, 37), { net: "$1,000,000", se: "$57,138", qtr: "$104,443" });
 });
 
+// 2b. freelancer page: January 15 federal safe harbor (tax year 2026)
+test("freelancer-safe-harbor", () => {
+  const html = readPage("freelancer-1099nec-2027-calculator");
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const id of ["sh-current", "sh-prior", "sh-highagi", "sh-paid"]) {
+    assert.ok(html.includes(`id="${id}"`), `missing input ${id}`);
+    assert.ok(html.includes(`<label for="${id}">`), `missing label for ${id}`);
+  }
+
+  const els = {};
+  const document = {
+    getElementById(id) {
+      return (els[id] ??= { value: "", checked: false, textContent: "" });
+    },
+  };
+  const ctx = { document, Math, Number, String };
+  vm.runInNewContext(script, ctx);
+  assert.equal(els["sh-result"].textContent, "\u2014", "blank form shows no amount");
+
+  function run(current, prior, paid, high = false) {
+    document.getElementById("sh-current").value = current;
+    document.getElementById("sh-prior").value = prior;
+    document.getElementById("sh-paid").value = paid;
+    document.getElementById("sh-highagi").checked = high;
+    ctx.calcSafeHarbor();
+    return [els["sh-result"].textContent, els["sh-note"].textContent];
+  }
+  function check(args, amount, notePattern) {
+    const [result, note] = run(...args);
+    assert.equal(result, amount, `amount for ${JSON.stringify(args)}`);
+    assert.match(note, notePattern, `note for ${JSON.stringify(args)}`);
+  }
+
+  check(["20000", "15000", "10000"], "$5,000", /^The 100% of 2025 tax/);
+  check(["20000", "15000", "10000", true], "$6,500", /^The 110% of 2025 tax/);
+  check(["20000", "30000", "10000"], "$8,000", /^The 90% of 2026 tax.*smaller than 100%/);
+  check(["20000", "", "10000"], "$8,000", /2025 tax is blank/);
+  check(["20000", "", "10000", true], "$8,000", /2025 tax is blank/);
+  check(["20000", "0", "0"], "$0", /^The 100% of 2025 tax rule \(\$0\)/);
+  check(["20000", "15000", ""], "$15,000", /100% of 2025/);
+  check(["20000", "15000", "15000"], "$0", /already reach/);
+  check(["20000", "15000", "99000"], "$0", /already reach/);
+  check(["10000", "9000", "0"], "$9,000", /are equal/);
+  check(["0", "15000", "0"], "$0", /90% of 2026/);
+  check(["1000.60", "", "0"], "$901", /90%/);
+  check(["-500", "", "-100"], "$0", /90%/);
+  check(["2000000", "1000000", "250000", true], "$850,000", /110%/);
+  check(["", "15000", "0"], "\u2014", /Enter your expected 2026 tax/);
+});
+
 // 3. dotdue-usdot-calculator
 test("dotdue-usdot-calculator", () => {
   const html = readPage("dotdue-usdot-calculator");
@@ -738,4 +788,4 @@ if (failures.length > 0) {
   console.error(`\n${failures.length} test group(s) FAILED.`);
   process.exit(1);
 }
-console.log("\nAll 14 calculator test groups PASSED.");
+console.log("\nAll 15 calculator test groups PASSED.");
