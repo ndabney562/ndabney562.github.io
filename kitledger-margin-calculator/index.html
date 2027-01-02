@@ -512,7 +512,7 @@
       <div class="kpi-card">
         <div class="kpi-label">Faire Reorder Margin</div>
         <div class="kpi-value" id="kpiFaireNet">$0.00</div>
-        <div class="kpi-sub" id="kpiFaireSub">After 15% + 2.4% payout</div>
+        <div class="kpi-sub" id="kpiFaireSub">After 15% + 2.4% + $0.30 payout (30-day)</div>
       </div>
       <div class="kpi-card">
         <div class="kpi-label">Monthly Break-Even</div>
@@ -777,20 +777,24 @@
       return { ...item, lineTotal };
     });
 
-    const laborCost = (Math.max(0, state.laborMins) / 60) * Math.max(0, state.laborRate);
+    const laborMins = Math.max(0, Number(state.laborMins) || 0);
+    const laborRate = Math.max(0, Number(state.laborRate) || 0);
+    const laborCost = (laborMins / 60) * laborRate;
     const landedCogs = matCost + laborCost;
 
-    const effDtcPrice = Math.max(0, state.retail) * (1 - Math.max(0, state.discount) / 100);
+    const retail = Math.max(0, Number(state.retail) || 0);
+    const discPct = Math.min(100, Math.max(0, Number(state.discount) || 0));
+    const effDtcPrice = retail * (1 - discPct / 100);
     const plan = PLAN_FEES[state.plan] || PLAN_FEES.basic;
     const dtcFee = effDtcPrice > 0 ? effDtcPrice * plan.pct + plan.flat : 0;
-    const dtcShipping = Math.max(0, state.shipping);
+    const dtcShipping = Math.max(0, Number(state.shipping) || 0);
     const dtcNet = effDtcPrice - landedCogs - dtcFee - dtcShipping;
     const dtcMargin = effDtcPrice > 0 ? (dtcNet / effDtcPrice) * 100 : 0;
 
-    const wsPrice = Math.max(0, state.wholesale);
-    const minQty = Math.max(1, Math.round(state.faireMinQty) || 1);
+    const wsPrice = Math.max(0, Number(state.wholesale) || 0);
+    const minQty = Math.max(1, Math.round(Number(state.faireMinQty) || 1));
 
-    // Direct Wholesale (0% commission, invoice/ACH or Faire Direct 0% + 2.4% 30-day payout)
+    // Direct Wholesale (0% commission, direct invoice/ACH — excludes Faire Direct 2.4% + $0.30 payout fee)
     const directWsNet = wsPrice - landedCogs;
     const directWsMargin = wsPrice > 0 ? (directWsNet / wsPrice) * 100 : 0;
 
@@ -804,7 +808,8 @@
     const faireNewNet = wsPrice - landedCogs - faireNewFee;
     const faireNewMargin = wsPrice > 0 ? (faireNewNet / wsPrice) * 100 : 0;
 
-    const breakevenUnits = dtcNet > 0 ? Math.ceil(Math.max(0, state.overhead) / dtcNet) : null;
+    const overhead = Math.max(0, Number(state.overhead) || 0);
+    const breakevenUnits = dtcNet > 0 ? Math.ceil(overhead / dtcNet) : null;
 
     // Target 50% net margin recommended DTC price (before discount)
     const targetDenom = 1 - plan.pct - 0.50;
