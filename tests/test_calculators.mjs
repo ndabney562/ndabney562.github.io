@@ -596,8 +596,71 @@ for (const slug of [
   });
 }
 
+// 14. KitLedger 5-page math & competitor-pricing audit fixes (GQ-2026-12-30-23)
+test("kitledger-5-page-audit-fixes", () => {
+  // 14a. kitledger-stocksmith-savings
+  const ssHtml = readPage("kitledger-stocksmith-savings");
+  assert.ok(!ssHtml.includes("Inventora Hobby") && !ssHtml.includes("inventora_hobby"), "must rename Inventora Hobby -> Starter");
+  assert.ok(ssHtml.includes("inventora_starter") && ssHtml.includes("Inventora Starter"), "missing Inventora Starter");
+  assert.ok(ssHtml.includes("Prediko Core") && ssHtml.includes("+$20/mo"), "missing Prediko Core +$20/mo BOM add-on");
+  assert.ok(ssHtml.includes("Assemblified Essential ($6/mo) / Enhanced ($12/mo)") && ssHtml.includes("monthly: 6"), "missing Assemblified $6/$12 correction");
+  assert.ok(ssHtml.includes("Pro $24/mo single-channel") && ssHtml.includes("unlimited users"), "missing Stocksmith Pro $24/mo & Studio unlimited users");
+
+  // 14b. kitledger-candle-batch-calculator
+  const cbHtml = readPage("kitledger-candle-batch-calculator");
+  assert.ok(cbHtml.includes('id="outBatchCost">$136.96</div>'), "static outBatchCost must match $136.96 recipe sum");
+  assert.ok(!cbHtml.includes('id="outBatchCost">$136.93</div>'), "stale $136.93 batch cost still present");
+
+  // 14c. kitledger-margin-calculator (NaN guard + discount clamp + Faire subtitle)
+  const mgHtml = readPage("kitledger-margin-calculator");
+  assert.ok(mgHtml.includes("After 15% + 2.4% + $0.30 payout (30-day)"), "Faire KPI subtitle must include + $0.30 payout");
+  assert.ok(!mgHtml.includes("invoice/ACH or Faire Direct 0%"), "Direct Wholesale comment must not equate Faire Direct to $0 fee");
+  assert.ok(mgHtml.includes("Math.min(100, Math.max(0, Number(state.discount) || 0))"), "discount must clamp 0..100 with NaN guard");
+
+  // 14d. kitledger-safety-stock-calculator (dAvg <= 0 -> N/A)
+  const safHtml = readPage("kitledger-safety-stock-calculator");
+  const safScript = safHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const makeSafOut = (vals) => {
+    const out = {};
+    const document = {
+      getElementById(id) {
+        if (id in vals) return { value: String(vals[id]), addEventListener() {} };
+        if (!out[id]) out[id] = { textContent: "" };
+        return out[id];
+      },
+    };
+    vm.runInNewContext(safScript, { document, Math, parseFloat });
+    return out;
+  };
+  const safZero = makeSafOut({ sku: "Jar", z: "1.645", dAvg: "0", dStd: "0", lSup: "14", lCure: "4", lStd: "0", onHand: "100" });
+  assert.equal(safZero.outDays.textContent, "N/A", "zero daily usage must display N/A, not 0 d");
+  const safZeroEmpty = makeSafOut({ sku: "Jar", z: "1.645", dAvg: "0", dStd: "0", lSup: "14", lCure: "4", lStd: "0", onHand: "0" });
+  assert.equal(safZeroEmpty.outDays.textContent, "N/A", "zero daily usage with 0 onHand must display N/A, not ORDER NOW");
+
+  // 14e. kitledger-eoq-calculator (zero/blank inputs -> em-dash, no phantom EOQ)
+  const eoqHtml = readPage("kitledger-eoq-calculator");
+  const eoqScript = eoqHtml.match(/<script>([\s\S]*?)<\/script>/)[1];
+  const makeEoqOut = (vals) => {
+    const out = {};
+    const document = {
+      getElementById(id) {
+        if (id in vals) return { value: String(vals[id]), addEventListener() {} };
+        if (!out[id]) out[id] = { textContent: "", innerHTML: "", addEventListener() {} };
+        return out[id];
+      },
+    };
+    vm.runInNewContext(eoqScript, { document, Math, Number, parseFloat, Object });
+    return out;
+  };
+  const eoqZero = makeEoqOut({ demand: "4800", orderCost: "85", unitCost: "4.50", holdPct: "0", currentQty: "400" });
+  assert.equal(eoqZero.eoqVal.textContent, "—", "holdPct=0 must show em-dash, not phantom EOQ");
+  assert.equal(eoqZero.daysBetween.textContent, "—", "holdPct=0 must not show phantom 5,162 days");
+  const eoqDefault = makeEoqOut({ demand: "4800", orderCost: "85", unitCost: "4.50", holdPct: "25", currentQty: "400" });
+  assert.equal(eoqDefault.eoqVal.textContent, "852 units", "default EOQ math must remain 852 units");
+});
+
 if (failures.length > 0) {
   console.error(`\n${failures.length} test group(s) FAILED.`);
   process.exit(1);
 }
-console.log("\nAll 13 calculator test groups PASSED.");
+console.log("\nAll 14 calculator test groups PASSED.");

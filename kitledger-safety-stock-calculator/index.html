@@ -133,7 +133,7 @@ function calc() {
   document.getElementById("outSS").textContent = ss.toLocaleString() + " u";
   document.getElementById("outROP").textContent = rop.toLocaleString() + " u";
   document.getElementById("outLT").textContent = lTot + " d";
-  document.getElementById("outDays").textContent = onHand <= rop ? "ORDER NOW" : days + " d";
+  document.getElementById("outDays").textContent = dAvg <= 0 ? "N/A" : (onHand <= rop ? "ORDER NOW" : days + " d");
   return {sku:document.getElementById("sku").value, z, dAvg, dStd, lTot, lStd, onHand, ss, rop, days};
 }
 function exportCSV() {
