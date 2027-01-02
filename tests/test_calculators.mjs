@@ -687,6 +687,51 @@ test("quarterdue-tax-calculator-llc-rules", () => {
   // Also confirm ref on Sunday May 16, 2027 still shows Monday May 17, 2027 (not rolling to 2028)
   const txMay16 = computeLLC(tx, utcDate(2025, 3, 10), utcDate(2027, 5, 16));
   assert.equal(txMay16.toISOString().slice(0, 10), "2027-05-17", "TX due date on Sun May 16 must still show Mon May 17, 2027");
+
+  // Colorado (plus2MoEnd): due last day of 2nd month after anniversary month
+  const co = LLC_RULES.find((r) => r.code === "CO");
+  const iso = (d) => (d ? d.toISOString().slice(0, 10) : null);
+  // Reported bug: Nov 10, 2020 LLC checked on Jan 2, 2027 -> due Jan 31, 2027 (not Jan 31, 2028)
+  assert.equal(iso(computeLLC(co, utcDate(2020, 11, 10), utcDate(2027, 1, 2))), "2027-01-31", "CO Nov 2020 LLC on Jan 2, 2027 must be due Jan 31, 2027");
+  assert.equal(iso(computeLLC(co, utcDate(2020, 11, 10), utcDate(2027, 1, 31))), "2027-01-31", "CO Nov 2020 LLC on due date Jan 31, 2027 must still be due Jan 31, 2027");
+  assert.equal(iso(computeLLC(co, utcDate(2020, 11, 10), utcDate(2027, 2, 1))), "2028-01-31", "CO Nov 2020 LLC on Feb 1, 2027 must roll to Jan 31, 2028");
+  // Dec formation rolls into Feb of following year
+  assert.equal(iso(computeLLC(co, utcDate(2020, 12, 15), utcDate(2027, 1, 2))), "2027-02-28", "CO Dec 2020 LLC on Jan 2, 2027 must be due Feb 28, 2027");
+  assert.equal(iso(computeLLC(co, utcDate(2020, 12, 15), utcDate(2027, 3, 1))), "2028-02-29", "CO Dec 2020 LLC on Mar 1, 2027 must roll to leap-year Feb 29, 2028");
+  // First report is never shown before first anniversary + 2 months
+  assert.equal(iso(computeLLC(co, utcDate(2026, 11, 10), utcDate(2027, 1, 2))), "2028-01-31", "CO Nov 2026 LLC first report must not be due before Jan 31, 2028");
+  assert.equal(iso(computeLLC(co, utcDate(2026, 12, 15), utcDate(2027, 1, 2))), "2028-02-29", "CO Dec 2026 LLC first report must not be due before Feb 29, 2028");
+  assert.equal(iso(computeLLC(co, utcDate(2025, 11, 10), utcDate(2027, 1, 2))), "2027-01-31", "CO Nov 2025 LLC first report is due Jan 31, 2027");
+  assert.equal(iso(computeLLC(co, utcDate(2027, 1, 1), utcDate(2027, 1, 2))), "2028-03-31", "CO Jan 2027 LLC first report is due Mar 31, 2028");
+  // Non-rollover Colorado months (Jan-Oct)
+  assert.equal(iso(computeLLC(co, utcDate(2020, 1, 15), utcDate(2027, 1, 2))), "2027-03-31", "CO Jan LLC due Mar 31");
+  assert.equal(iso(computeLLC(co, utcDate(2020, 3, 15), utcDate(2027, 6, 1))), "2028-05-31", "CO Mar LLC after May 31 rolls to next year");
+  assert.equal(iso(computeLLC(co, utcDate(2020, 10, 15), utcDate(2027, 1, 2))), "2027-12-31", "CO Oct LLC due Dec 31");
+
+  // Regression check across the other 14 states
+  const ref2027 = utcDate(2027, 1, 2);
+  const form2020 = utcDate(2020, 11, 10);
+  const expectedOtherStates = {
+    DE: "2027-06-01",
+    FL: "2027-05-01",
+    WY: "2027-11-01",
+    CA: "2028-11-30",
+    TX: "2027-05-17",
+    NY: "2028-11-30",
+    NV: "2027-11-30",
+    PA: "2027-09-30",
+    GA: "2027-04-01",
+    MA: "2027-11-10",
+    IL: "2027-10-31",
+    NJ: "2027-11-30",
+    NC: "2027-04-15",
+    OH: null,
+  };
+  for (const [code, expected] of Object.entries(expectedOtherStates)) {
+    const rule = LLC_RULES.find((r) => r.code === code);
+    assert.ok(rule, `missing rule for ${code}`);
+    assert.equal(iso(computeLLC(rule, form2020, ref2027)), expected, `${code} due date mismatch`);
+  }
 });
 
 if (failures.length > 0) {
