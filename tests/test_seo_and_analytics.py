@@ -151,6 +151,37 @@ class TestSeoAndAnalytics(unittest.TestCase):
         self.assertIn("Auto AI Gen Repo (Archived)", text)
         self.assertIn("View Auto AI Gen Repo (Archived) ↗", text)
 
+    def test_index_static_html_deorphans_all_calculators_and_has_itemlist(self) -> None:
+        text = (REPO_ROOT / "index.html").read_text(encoding="utf-8")
+        section_match = re.search(
+            r'<section\s+id=["\']calculators["\'][^>]*>(.*?)</section>',
+            text,
+            re.S | re.I,
+        )
+        self.assertIsNotNone(section_match, "index.html must contain static <section id='calculators'>")
+        section_html = section_match.group(1)
+        static_hrefs = set(re.findall(r'<a\s+[^>]*href=["\'](https://ndabney562\.github\.io/[^"\']+)["\']', section_html))
+
+        expected_tool_urls = {
+            url
+            for url in self.sitemap_urls
+            if url != f"{SITE}/" and not any(url.endswith(f"/{slug}/") for slug in NO_JSONLD_ALLOWED)
+        }
+        missing_static = expected_tool_urls - static_hrefs
+        self.assertEqual(missing_static, set(), f"Orphaned tool URLs missing static <a href> in #calculators: {sorted(missing_static)}")
+
+        blocks = re.findall(
+            r'<script\s+type=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+            text,
+            re.S | re.I,
+        )
+        itemlists = [json.loads(b) for b in blocks if json.loads(b).get("@type") == "ItemList"]
+        self.assertEqual(len(itemlists), 1, "index.html must include exactly one JSON-LD ItemList")
+        itemlist = itemlists[0]
+        listed_urls = {el["url"] for el in itemlist.get("itemListElement", [])}
+        self.assertEqual(listed_urls, expected_tool_urls, "JSON-LD ItemList must match all live calculator/tool URLs")
+        self.assertEqual(itemlist.get("numberOfItems"), len(expected_tool_urls))
+
     def test_duecheck_smart_app_banner(self) -> None:
         text = (REPO_ROOT / "duecheck-inspection-checker" / "index.html").read_text(encoding="utf-8")
         self.assertIn('<meta name="apple-itunes-app" content="app-id=6841108187">', text)

@@ -204,7 +204,7 @@
       margin-top: 4px;
     }
 
-    section { padding: 48px 0; }
+    section { padding: 48px 0; scroll-margin-top: 76px; }
     .section-head {
       display: flex;
       align-items: flex-end;
@@ -490,6 +490,51 @@
     }
     .project-links a:hover, .project-links button:hover { text-decoration: underline; }
 
+    .calc-groups {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .calc-group {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+    .calc-group h3 {
+      font-size: 1.05rem;
+      letter-spacing: -0.015em;
+      margin-bottom: 12px;
+      color: var(--text);
+    }
+    .calc-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .calc-list li {
+      border-top: 1px solid var(--border);
+      padding-top: 10px;
+    }
+    .calc-list li:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+    .calc-list a {
+      display: inline-block;
+      color: var(--accent);
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+    .calc-list a:hover { text-decoration: underline; }
+    .calc-desc {
+      display: block;
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -573,6 +618,7 @@
       .flagship-card { grid-template-columns: 1fr; }
       .case-grid { grid-template-columns: 1fr; }
       .project-grid { grid-template-columns: repeat(2, 1fr); }
+      .calc-groups { grid-template-columns: 1fr; }
     }
     @media (max-width: 620px) {
       .nav-links { display: none; }
@@ -600,6 +646,51 @@
   "description": "Native Apple apps, continuous-scale 3D worlds, arcade games, and local multi-AI engineering systems built by Noah Dabney."
 }
   </script>
+  <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "ItemList",
+  "name": "Free Offline Web Calculators, Compliance Tools & 2027 Exam Prep Quizzes",
+  "url": "https://ndabney562.github.io/#calculators",
+  "numberOfItems": 34,
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "KitLedger BOM & Reorder Point Calculator", "url": "https://ndabney562.github.io/kitledger-bom-calculator/"},
+    {"@type": "ListItem", "position": 2, "name": "KitLedger Candle & Skincare Batch Pour Calculator", "url": "https://ndabney562.github.io/kitledger-candle-batch-calculator/"},
+    {"@type": "ListItem", "position": 3, "name": "KitLedger EOQ & Order Frequency Calculator", "url": "https://ndabney562.github.io/kitledger-eoq-calculator/"},
+    {"@type": "ListItem", "position": 4, "name": "KitLedger Maker Margin, Bundle & Wholesale Calculator", "url": "https://ndabney562.github.io/kitledger-margin-calculator/"},
+    {"@type": "ListItem", "position": 5, "name": "KitLedger Safety Stock & Lead-Time Buffer Calculator", "url": "https://ndabney562.github.io/kitledger-safety-stock-calculator/"},
+    {"@type": "ListItem", "position": 6, "name": "Stocksmith & Inventora vs. KitLedger Savings Calculator", "url": "https://ndabney562.github.io/kitledger-stocksmith-savings/"},
+    {"@type": "ListItem", "position": 7, "name": "KitLedger Stocky CSV Pre-Flight Checker", "url": "https://ndabney562.github.io/kitledger-stocky-checker/"},
+    {"@type": "ListItem", "position": 8, "name": "QuarterDue Quarterly Tax & US State LLC Calculator (2026–2027)", "url": "https://ndabney562.github.io/quarterdue-tax-calculator/"},
+    {"@type": "ListItem", "position": 9, "name": "CarrierDue IFTA Quarterly Fuel Tax & Fleet MPG Calculator", "url": "https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/"},
+    {"@type": "ListItem", "position": 10, "name": "CarrierDue USDOT MCS-150, IFTA, UCR & Form 2290 Calculator", "url": "https://ndabney562.github.io/dotdue-usdot-calculator/"},
+    {"@type": "ListItem", "position": 11, "name": "DueCheck Car Inspection Due Date & Late Rules Checker", "url": "https://ndabney562.github.io/duecheck-inspection-checker/"},
+    {"@type": "ListItem", "position": 12, "name": "2027 Online Seller 1099-K Tax Reconciliation & Mileage Calculator", "url": "https://ndabney562.github.io/seller-1099k-tax-calculator-2027/"},
+    {"@type": "ListItem", "position": 13, "name": "2027 Freelancer 1099-NEC Self-Employment & Quarterly Tax Calculator", "url": "https://ndabney562.github.io/freelancer-1099nec-2027-calculator/"},
+    {"@type": "ListItem", "position": 14, "name": "2027 Owner-Operator UCR, DOT Per-Diem & MCS-150 Calculator", "url": "https://ndabney562.github.io/owner-operator-2027-calculator/"},
+    {"@type": "ListItem", "position": 15, "name": "MCAT 2027 Study Hours & Section Pacing Calculator", "url": "https://ndabney562.github.io/mcat-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 16, "name": "LSAT 2027 Dual-Format Pacing & Blind Review Gap Calculator", "url": "https://ndabney562.github.io/lsat-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 17, "name": "LSAT 2027 Interactive Blind Review & Logical Flaw Drill", "url": "https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/"},
+    {"@type": "ListItem", "position": 18, "name": "USMLE Step 1 2027 NBME CBSSA Readiness & Organ-System Calculator", "url": "https://ndabney562.github.io/usmle-step1-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 19, "name": "USMLE Step 1 2027 High-Yield Organ-System Vignette Diagnostic", "url": "https://ndabney562.github.io/usmle-step1-2027-vignette-quiz/"},
+    {"@type": "ListItem", "position": 20, "name": "PMP 2027 New ECO (33/41/26) Weighted Score & ATP Audit Calculator", "url": "https://ndabney562.github.io/pmp-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 21, "name": "2027 PMP Exam Diagnostic Quiz — New 33/41/26 ECO Readiness Check", "url": "https://ndabney562.github.io/pmp-2027-eco-diagnostic-quiz/"},
+    {"@type": "ListItem", "position": 22, "name": "CFA Level I 2027 Study Hours & 102-LM Pacing Calculator", "url": "https://ndabney562.github.io/cfa-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 23, "name": "CFA Level I 2027 Ethics & Formula Trap Diagnostic Quiz", "url": "https://ndabney562.github.io/cfa-2027-ethics-formula-quiz/"},
+    {"@type": "ListItem", "position": 24, "name": "NextGen UBE 2027 9-Hour Pacing & Jurisdiction Calculator", "url": "https://ndabney562.github.io/nextgen-ube-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 25, "name": "NextGen UBE 2027 Integrated Issue-Spotter & 8-Subject Readiness Quiz", "url": "https://ndabney562.github.io/nextgen-ube-2027-readiness-quiz/"},
+    {"@type": "ListItem", "position": 26, "name": "NCLEX-RN 2027 Next Gen (NGN) Study & Question Pace Calculator", "url": "https://ndabney562.github.io/nclex-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 27, "name": "CPA Exam 2027 Evolution Study Pace Calculator", "url": "https://ndabney562.github.io/cpa-2027-study-calculator/"},
+    {"@type": "ListItem", "position": 28, "name": "CISSP April 15, 2027 Outline Refresh Cutoff & Domain Weight Calculator", "url": "https://ndabney562.github.io/cissp-2027-cutoff-calculator/"},
+    {"@type": "ListItem", "position": 29, "name": "CompTIA Security+ SY0-701 vs. SY0-801 Cutoff & Study Pace Calculator", "url": "https://ndabney562.github.io/security-plus-sy0-801-cutoff-calculator/"},
+    {"@type": "ListItem", "position": 30, "name": "CourtGrid Pickleball Round-Robin & Open Play Generator", "url": "https://ndabney562.github.io/courtgrid-pickleball/"},
+    {"@type": "ListItem", "position": 31, "name": "CourtBracket Pickleball Tournament Bracket & Court Sign Generator", "url": "https://ndabney562.github.io/courtgrid-bracket/"},
+    {"@type": "ListItem", "position": 32, "name": "CourtGrid Pickleball DUPR Session & Unforced-Error Tracker", "url": "https://ndabney562.github.io/courtgrid-dupr-tracker/"},
+    {"@type": "ListItem", "position": 33, "name": "Dink & Paw Co Custom Pickleball Club & League Bulk Apparel Quote Calculator", "url": "https://ndabney562.github.io/dinkpaw-b2b-club-quote/"},
+    {"@type": "ListItem", "position": 34, "name": "Heavy Hugs Weighted Stuffed Animal Gift Guide", "url": "https://ndabney562.github.io/cozy-weighted-guide/"}
+  ]
+}
+  </script>
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "cc0e6df794744fc39da6452daf4b5b0b"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
@@ -613,6 +704,7 @@
         <a href="#flagships">Flagships</a>
         <a href="#case-studies">Architecture</a>
         <a href="#catalog">All Projects</a>
+        <a href="#calculators">Free Calculators</a>
       </nav>
       <div class="nav-actions">
         <button class="btn icon-btn" id="theme-toggle" type="button" aria-label="Toggle color theme" title="Toggle light/dark mode">◐</button>
@@ -630,6 +722,7 @@
       </p>
       <div class="hero-cta">
         <a class="btn btn-primary" href="#flagships">Explore Flagship Builds</a>
+        <a class="btn" href="#calculators">Free Calculators</a>
         <a class="btn" href="#case-studies">Read Architecture Case Studies</a>
         <a class="btn" href="#catalog">Browse All Projects</a>
       </div>
@@ -852,6 +945,177 @@
       </div>
 
       <div class="project-grid" id="project-grid"></div>
+    </section>
+
+    <section id="calculators" aria-labelledby="calculators-heading">
+      <div class="section-head">
+        <div>
+          <h2 id="calculators-heading">Free Offline Calculators &amp; 2027 Prep Tools</h2>
+          <p>34 static, client-side web calculators and diagnostic quizzes with official tax, statutory, Shopify maker, and 2027 exam citations—no login required.</p>
+        </div>
+      </div>
+
+      <div class="calc-groups">
+        <div class="calc-group">
+          <h3>Shopify &amp; Maker Inventory Calculators (KitLedger)</h3>
+          <ul class="calc-list">
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-bom-calculator/">BOM &amp; Reorder Point Calculator</a>
+              <span class="calc-desc">Max buildable units, bottleneck components, production lead time, and unit COGS with CSV export.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-candle-batch-calculator/">Candle &amp; Skincare Batch Pour + Profit Calculator</a>
+              <span class="calc-desc">Exact wax/base weights, fragrance load percentages, landed COGS, and retail vs. wholesale margins.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-eoq-calculator/">EOQ &amp; Order Frequency Calculator</a>
+              <span class="calc-desc">Economic Order Quantity, supplier order cadence, and holding vs. ordering cost savings.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-margin-calculator/">Maker Margin, Bundle &amp; Wholesale Pricing Calculator</a>
+              <span class="calc-desc">Landed COGS, wholesale keystone vs. DTC margins, Faire fees, and multi-SKU bundle profitability.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-safety-stock-calculator/">Safety Stock &amp; Lead-Time Buffer Calculator</a>
+              <span class="calc-desc">Statistical safety stock and reorder points accounting for demand variance and cure/shipping lead times.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-stocksmith-savings/">Stocksmith &amp; Inventora vs. KitLedger Savings Calculator</a>
+              <span class="calc-desc">Compare annual Shopify BOM and raw-materials software costs by recipe and material count.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/kitledger-stocky-checker/">Stocky CSV Pre-Flight Checker &amp; BOM Cleaner</a>
+              <span class="calc-desc">Auto-map Stocky CSV exports, flag missing lead times or duplicate SKUs, and export a clean CSV.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="calc-group">
+          <h3>Tax, Trucking &amp; Compliance Calculators</h3>
+          <ul class="calc-list">
+            <li>
+              <a href="https://ndabney562.github.io/quarterdue-tax-calculator/">QuarterDue Quarterly Tax &amp; US State LLC Calculator (2026–2027)</a>
+              <span class="calc-desc">IRS 1040-ES, international quarterly taxes, and Top-15 US state LLC annual report due dates with .ics export.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/carrierdue-ifta-fuel-calculator/">CarrierDue IFTA Quarterly Fuel Tax &amp; Fleet MPG Calculator</a>
+              <span class="calc-desc">Calculate taxable gallons and net fuel tax owed or credit across all 48 US IFTA jurisdictions.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/dotdue-usdot-calculator/">CarrierDue USDOT MCS-150, IFTA, UCR &amp; Form 2290 Calculator</a>
+              <span class="calc-desc">Instant USDOT decoder and federal trucking compliance deadlines with calendar .ics export.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/duecheck-inspection-checker/">DueCheck Car Inspection Due Date &amp; Late Rules Checker</a>
+              <span class="calc-desc">Official vehicle inspection due dates for UK MOT, German HU, French CT, Japanese Shaken, and 13 US states.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/seller-1099k-tax-calculator-2027/">2027 Online Seller 1099-K Tax Reconciliation &amp; Mileage Calculator</a>
+              <span class="calc-desc">Gross-to-net Form 1099-K reconciliation, IRS split business mileage, and 2027 1040-ES countdown for Etsy/Shopify sellers.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/freelancer-1099nec-2027-calculator/">2027 Freelancer 1099-NEC Self-Employment &amp; Quarterly Tax Calculator</a>
+              <span class="calc-desc">2027 1099-NEC estimated tax planner using the verified Social Security wage base and 15.3% SE tax formula.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/owner-operator-2027-calculator/">2027 Owner-Operator UCR, DOT Per-Diem &amp; MCS-150 Calculator</a>
+              <span class="calc-desc">Compute the contiguous-U.S. $80/day DOT per-diem allowance (80% deductible = $64/full day; $86 / $68.80 outside contiguous U.S.), 2027 UCR fee brackets, MCS-150 month/year, and IFTA dates.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="calc-group">
+          <h3>2027 Exam Prep Calculators &amp; Practice Quizzes</h3>
+          <ul class="calc-list">
+            <li>
+              <a href="https://ndabney562.github.io/mcat-2027-study-calculator/">MCAT 2027 Study Hours &amp; Section Pacing Calculator</a>
+              <span class="calc-desc">Verified 2027 AAMC test dates, 60/30/10-day fee cutoffs, and weekly Chem/Phys, CARS, B/B, and P/S pacing.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/lsat-2027-study-calculator/">LSAT 2027 Dual-Format Pacing &amp; Blind Review Gap Calculator</a>
+              <span class="calc-desc">Supports Jan–Jun 2027 (4-section) and Aug 2027+ (3-section) formats with official LSAC dates.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/lsat-2027-flaw-drill-quiz/">LSAT 2027 Blind Review &amp; Logical Flaw Drill Quiz</a>
+              <span class="calc-desc">Interactive two-pass Timed vs. Blind Review drill to pinpoint recurring Logical Reasoning flaw gaps.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/usmle-step1-2027-study-calculator/">USMLE Step 1 2027 NBME CBSSA Readiness &amp; Organ-System Calculator</a>
+              <span class="calc-desc">Plan daily 40-Q UWorld/AMBOSS blocks, compare NBME CBSSA EPC trends, and map 11 organ-system weights.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/usmle-step1-2027-vignette-quiz/">USMLE Step 1 2027 High-Yield Organ-System Vignette Diagnostic</a>
+              <span class="calc-desc">10-question NBME-style clinical vignette quiz across Cardio, Pulm, Renal, Neuro, and Micro/Pharm.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/pmp-2027-study-calculator/">PMP 2027 New ECO (33/41/26) Weighted Score &amp; ATP Audit Calculator</a>
+              <span class="calc-desc">Calibrate People 33% / Process 41% / Business 26% scores, 180-Q pacing, and 35-hour ATP rules.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/pmp-2027-eco-diagnostic-quiz/">2027 PMP Exam Diagnostic Quiz (33/41/26 ECO)</a>
+              <span class="calc-desc">12 situational scenarios with instant PMI-mindset feedback and weighted readiness scoring.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/cfa-2027-study-calculator/">CFA Level I 2027 Study Hours &amp; 102-LM Pacing Calculator</a>
+              <span class="calc-desc">Map 102 Learning Modules, Practical Skills Module deadlines, and 2027 official topic weights.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/cfa-2027-ethics-formula-quiz/">CFA Level I 2027 Ethics &amp; Formula Trap Diagnostic Quiz</a>
+              <span class="calc-desc">12-question 3-option CFAI diagnostic targeting Ethics, FSA, Fixed Income, and Quant exam traps.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/nextgen-ube-2027-study-calculator/">NextGen UBE 2027 9-Hour Pacing &amp; Jurisdiction Calculator</a>
+              <span class="calc-desc">22-jurisdiction adoption checker, 72-hour NCBE cutoff tracker, and 8-subject bar study calculator.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/nextgen-ube-2027-readiness-quiz/">NextGen UBE 2027 Issue-Spotter &amp; 8-Subject Readiness Quiz</a>
+              <span class="calc-desc">10-question bar diagnostic with 90-second pacing, strike-throughs, and black-letter law rules.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/nclex-2027-study-calculator/">NCLEX-RN 2027 Next Gen (NGN) Study &amp; Question Pace Calculator</a>
+              <span class="calc-desc">Weekly and daily study schedule across all eight 2026–2029 NCSBN Client Needs categories.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/cpa-2027-study-calculator/">CPA Exam 2027 Evolution Study Pace Calculator</a>
+              <span class="calc-desc">Plan FAR, AUD, REG, and BAR/ISC/TCP Discipline hours under the 2027 CPA Evolution blueprints.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/cissp-2027-cutoff-calculator/">CISSP April 15, 2027 Outline Cutoff &amp; Domain Weight Calculator</a>
+              <span class="calc-desc">Check 2024 vs. April 15, 2027 ISC2 outline cutoffs and exact 8-domain weight changes.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/security-plus-sy0-801-cutoff-calculator/">CompTIA Security+ SY0-701 vs. SY0-801 Cutoff Calculator</a>
+              <span class="calc-desc">Decide whether to finish English SY0-701 before June 11, 2027 (translated SY0-701 through Aug 13, 2027) or start on English-only SY0-801.</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="calc-group">
+          <h3>Pickleball, Club &amp; Gift Utility Tools</h3>
+          <ul class="calc-list">
+            <li>
+              <a href="https://ndabney562.github.io/courtgrid-pickleball/">CourtGrid Pickleball Round-Robin &amp; Open Play Generator</a>
+              <span class="calc-desc">Balanced rotating-partner round-robin schedules for 4 to 24 players with live standings and printable sheets.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/courtgrid-bracket/">CourtBracket Pickleball Tournament Bracket &amp; Court Sign Generator</a>
+              <span class="calc-desc">Seeded 4–16 team knockout brackets with automatic byes, bronze match, and fence signs.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/courtgrid-dupr-tracker/">CourtGrid Pickleball DUPR Session &amp; Unforced-Error Tracker</a>
+              <span class="calc-desc">Track 3rd-shot drops, serve return depth, unforced errors, and match win rate offline with CSV export.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/dinkpaw-b2b-club-quote/">Dink &amp; Paw Co Club &amp; League Bulk Apparel Quote Calculator</a>
+              <span class="calc-desc">Instant custom pickleball club, league, and tournament bulk apparel quote estimator.</span>
+            </li>
+            <li>
+              <a href="https://ndabney562.github.io/cozy-weighted-guide/">Heavy Hugs Weighted Stuffed Animal Gift Guide</a>
+              <span class="calc-desc">Side-by-side comparison of weighted stuffed animals by price, weight, and washing care.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
     </section>
   </main>
 
