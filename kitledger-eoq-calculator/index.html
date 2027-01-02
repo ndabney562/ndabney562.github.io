@@ -142,16 +142,26 @@
     }
 
     function readInputs() {
-      const D = Math.max(1, parseFloat(el.demand.value) || 1);
-      const S = Math.max(0.01, parseFloat(el.orderCost.value) || 0.01);
-      const C = Math.max(0.01, parseFloat(el.unitCost.value) || 0.01);
-      const hp = Math.max(0.01, parseFloat(el.holdPct.value) || 1) / 100;
-      const H = C * hp;
-      return { D, S, C, H };
+      const D = parseFloat(el.demand.value);
+      const S = parseFloat(el.orderCost.value);
+      const C = parseFloat(el.unitCost.value);
+      const hpRaw = parseFloat(el.holdPct.value);
+      const valid = Number.isFinite(D) && D > 0 && Number.isFinite(S) && S > 0 && Number.isFinite(C) && C > 0 && Number.isFinite(hpRaw) && hpRaw > 0;
+      const hp = valid ? hpRaw / 100 : 0;
+      const H = valid ? C * hp : 0;
+      return { valid, D, S, C, H };
     }
 
     function update() {
-      const { D, S, C, H } = readInputs();
+      const { valid, D, S, C, H } = readInputs();
+      if (!valid) {
+        document.getElementById("eoqVal").textContent = "—";
+        document.getElementById("ordersYr").textContent = "—";
+        document.getElementById("daysBetween").textContent = "—";
+        document.getElementById("savingsVal").textContent = "—";
+        document.getElementById("sensBody").innerHTML = '<tr><td colspan="4" style="text-align:center;opacity:0.75;">Enter positive values for demand, order cost, unit cost, and holding %.</td></tr>';
+        return;
+      }
       const curQ = Math.max(1, parseFloat(el.currentQty.value) || 1);
 
       const eoq = Math.sqrt((2 * D * S) / H);
@@ -184,7 +194,8 @@
       update();
     });
     document.getElementById("exportCsv").addEventListener("click", () => {
-      const { D, S, C, H } = readInputs();
+      const { valid, D, S, C, H } = readInputs();
+      if (!valid) return;
       const eoq = Math.round(Math.sqrt((2*D*S)/H));
       const csv = `Metric,Value\nAnnual Demand,${D}\nOrder Cost,$${S}\nUnit Cost,$${C}\nAnnual Holding Cost/Unit,$${H.toFixed(2)}\nOptimal EOQ,${eoq}\nOrders per Year,${(D/eoq).toFixed(2)}\nDays Between Orders,${Math.round(365/(D/eoq))}\n`;
       const a = document.createElement("a");
