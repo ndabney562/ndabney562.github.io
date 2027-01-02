@@ -16,12 +16,20 @@ test('all 3 live CourtGrid pages tag every Dink & Paw Etsy CTA with Share & Save
     const html = fs.readFileSync(path.join(root, file), 'utf8');
     const hrefs = [...html.matchAll(/href="(https:\/\/dinkpawco\.etsy\.com[^"]*)"/g)].map(m => m[1]);
     assert.ok(hrefs.length >= minLinks, `${file}: expected >=${minLinks} Etsy links, got ${hrefs.length}`);
-    for (const url of hrefs) {
-      assert.match(url, new RegExp(`utm_source=${source}`), `${file}: missing utm_source=${source} in ${url}`);
-      assert.match(url, /utm_medium=webtool/, `${file}: missing utm_medium=webtool in ${url}`);
-      assert.match(url, /utm_campaign=[a-z0-9-]+/, `${file}: missing utm_campaign in ${url}`);
-      assert.match(url, /utm_content=[a-z0-9-]+/, `${file}: missing utm_content in ${url}`);
+    for (const rawHref of hrefs) {
+      const decoded = rawHref.replaceAll('&amp;', '&');
+      const parsed = new URL(decoded);
+      assert.equal(parsed.protocol, 'https:', `${file}: expected https in ${rawHref}`);
+      assert.equal(parsed.hostname, 'dinkpawco.etsy.com', `${file}: unexpected host in ${rawHref}`);
+      assert.equal(parsed.searchParams.get('utm_source'), source, `${file}: expected utm_source=${source} in ${rawHref}`);
+      assert.equal(parsed.searchParams.get('utm_medium'), 'webtool', `${file}: expected utm_medium=webtool in ${rawHref}`);
+      assert.match(parsed.searchParams.get('utm_campaign') ?? '', /^[a-z0-9-]+$/, `${file}: invalid utm_campaign in ${rawHref}`);
+      assert.match(parsed.searchParams.get('utm_content') ?? '', /^[a-z0-9-]+$/, `${file}: invalid utm_content in ${rawHref}`);
     }
-    assert.match(html, /dinkpawco\.etsy\.com\/listing\/4610119292/, `${file}: missing bestselling Golden Retriever tee link`);
+    const hasBestseller = hrefs.some(rawHref => {
+      const parsed = new URL(rawHref.replaceAll('&amp;', '&'));
+      return parsed.hostname === 'dinkpawco.etsy.com' && parsed.pathname.startsWith('/listing/4610119292');
+    });
+    assert.ok(hasBestseller, `${file}: missing bestselling Golden Retriever tee link`);
   }
 });
